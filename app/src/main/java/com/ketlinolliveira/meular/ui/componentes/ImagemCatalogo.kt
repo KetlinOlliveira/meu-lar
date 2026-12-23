@@ -22,11 +22,22 @@ import com.ketlinolliveira.meular.ui.tema.Cores
 /**
  * Imagem de um item do catálogo: res/drawable-nodpi/item_{id}.
  * Enquanto a imagem não existir, aparece um substituto neutro.
- * A imagem é decorativa: o nome do item ao lado já diz o que é.
+ * As imagens são decorativas: o nome ao lado já diz o que é.
  */
 @Composable
 fun ImagemItem(catalogoId: String?, modifier: Modifier = Modifier) {
-    val id = idDrawable(catalogoId?.let { "item_$it" })
+    ImagemOuSubstituto(catalogoId?.let { "item_$it" }, modifier)
+}
+
+/** Imagem de um cômodo: res/drawable-nodpi/comodo_{tipo}, ou o substituto neutro. */
+@Composable
+fun ImagemComodo(tipo: String, modifier: Modifier = Modifier) {
+    ImagemOuSubstituto("comodo_$tipo", modifier)
+}
+
+@Composable
+private fun ImagemOuSubstituto(nome: String?, modifier: Modifier) {
+    val id = idDrawable(nome)
     Box(modifier.background(Cores.Fundo), contentAlignment = Alignment.Center) {
         if (id != 0) {
             Image(painterResource(id), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())

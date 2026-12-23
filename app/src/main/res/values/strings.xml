@@ -54,11 +54,95 @@
     <!-- Telas provisórias -->
     <string name="inicio_titulo">Olá!</string>
     <string name="inicio_provisorio">Aqui vão aparecer quanto falta, quando a casa fica pronta e os próximos passos.</string>
-    <string name="casa_titulo">Sua casa</string>
-    <string name="casa_provisorio">Aqui vão aparecer os cômodos e os itens de cada um.</string>
     <string name="perfil_titulo">Perfil</string>
     <string name="perfil_provisorio">Aqui vão aparecer quem mora com você e o convite.</string>
     <string name="em_construcao">Em construção</string>
+
+    <!-- Aba Casa -->
+    <string name="casa_titulo">Casa</string>
+    <string name="casa_montada">%1$d%% montada</string>
+    <string name="casa_montada_sem_essenciais">Sem essenciais na lista</string>
+    <string name="casa_falta_essencial" tools:ignore="Typos">faltam %1$s do essencial · %2$d de %3$d</string>
+    <plurals name="casa_sem_preco">
+        <item quantity="one">%1$d item sem preço</item>
+        <item quantity="many">%1$d itens sem preço</item>
+        <item quantity="other">%1$d itens sem preço</item>
+    </plurals>
+    <string name="casa_estimativa_nacional">Valores são estimativa nacional.</string>
+    <string name="casa_comodo_contagem">%1$d/%2$d</string>
+    <string name="casa_comodo_contagem_descricao">%1$s, resolvidos %2$d de %3$d</string>
+    <string name="casa_comodo_progresso">%1$d de %2$d</string>
+    <string name="casa_comodo_falta">faltam %1$s</string>
+    <string name="casa_comodo_nada_falta">nada faltando</string>
+    <string name="casa_novo_comodo">Novo cômodo</string>
+    <string name="casa_adicionar_item">Adicionar item</string>
+    <string name="casa_opcoes_comodo">Opções do cômodo</string>
+    <string name="casa_renomear_comodo">Renomear cômodo</string>
+    <string name="casa_remover_comodo">Remover cômodo</string>
+    <string name="casa_filtro_todos">Todos · %1$d</string>
+    <string name="casa_filtro_essenciais">Essenciais · %1$d</string>
+    <string name="casa_filtro_importantes">Importantes · %1$d</string>
+    <string name="casa_filtro_pode_esperar">Pode esperar · %1$d</string>
+    <string name="casa_lista_vazia">Nada faltando aqui.</string>
+    <string name="casa_lista_vazia_filtro">Nada faltando com esse filtro.</string>
+    <string name="casa_cerca_de">cerca de %1$s</string>
+    <string name="casa_sem_preco_item">sem preço</string>
+    <string name="casa_resolvidos">Já resolvidos · %1$d</string>
+    <string name="casa_nao_preciso">Não preciso · %1$d</string>
+    <string name="casa_secao_mostrar">Mostrar</string>
+    <string name="casa_secao_esconder">Esconder</string>
+    <string name="casa_situacao_comprei">Comprei</string>
+    <string name="casa_situacao_comprei_valor">Comprei por %1$s</string>
+    <string name="casa_situacao_ja_tenho">Já tenho</string>
+    <string name="casa_situacao_nao_preciso">Não preciso</string>
+    <string name="casa_vazia_titulo">Nenhum cômodo ainda</string>
+    <string name="casa_vazia_texto">Crie um cômodo para começar a lista.</string>
+    <string name="casa_erro_titulo">Não deu para abrir sua casa</string>
+    <string name="casa_erro_texto">Confira a internet e tente de novo.</string>
+    <string name="tentar_de_novo">Tentar de novo</string>
+    <string name="casa_falha_gravacao">Não deu para salvar a última mudança. Ela foi desfeita.</string>
+
+    <!-- Painel do item -->
+    <string name="item_estimativa">Estimativa nacional: cerca de %1$s</string>
+    <string name="item_sem_estimativa">Ainda sem preço pesquisado.</string>
+    <string name="item_seu_preco">Seu preço</string>
+    <string name="item_preco">Preço</string>
+    <string name="item_seu_preco_dica">Em branco usa a estimativa</string>
+    <string name="item_preco_dica">Em branco fica sem preço</string>
+    <string name="item_voltar_estimativa">Voltar à estimativa</string>
+    <string name="item_faixa">Preços pesquisados: de %1$s a %2$s</string>
+    <string name="item_fonte">Fonte: %1$s</string>
+    <string name="item_data">Pesquisado em %1$s</string>
+    <string name="item_confianca_media">Esta é uma estimativa aproximada.</string>
+    <string name="item_quanto_pagou">Quanto você pagou?</string>
+    <string name="item_descontar">Descontar do que já guardamos</string>
+    <string name="item_descontar_valor">Sai %1$s dos %2$s guardados.</string>
+    <string name="item_descontado">%1$s saíram do guardado. Voltam se você desfizer.</string>
+    <string name="item_comprei">Comprei</string>
+    <string name="item_ja_tenho">Já tenho</string>
+    <string name="item_nao_preciso">Não preciso</string>
+    <string name="item_voltar_lista">Voltar para a lista</string>
+    <string name="item_editar">Editar item</string>
+    <string name="item_excluir">Excluir item</string>
+    <string name="item_excluir_pergunta">Excluir “%1$s”?</string>
+    <string name="item_excluir_texto">O item sai da lista e não dá para desfazer.</string>
+    <string name="excluir">Excluir</string>
+
+    <!-- Diálogos de edição -->
+    <string name="item_novo_titulo">Novo item</string>
+    <string name="item_nome">Nome do item</string>
+    <string name="item_prioridade">Prioridade</string>
+    <string name="item_preco_opcional">Preço (opcional)</string>
+    <string name="salvar">Salvar</string>
+    <string name="comodo_nome">Nome do cômodo</string>
+    <string name="comodo_remover_pergunta">Remover “%1$s”?</string>
+    <plurals name="comodo_remover_texto">
+        <item quantity="one">%1$d item deste cômodo será perdido, inclusive o que já foi marcado. Não dá para desfazer.</item>
+        <item quantity="many">%1$d itens deste cômodo serão perdidos, inclusive os que já foram marcados. Não dá para desfazer.</item>
+        <item quantity="other">%1$d itens deste cômodo serão perdidos, inclusive os que já foram marcados. Não dá para desfazer.</item>
+    </plurals>
+    <string name="comodo_remover_vazio">O cômodo não tem itens.</string>
+    <string name="remover">Remover</string>
 
     <!-- Questionário -->
     <string name="continuar">Continuar</string>
