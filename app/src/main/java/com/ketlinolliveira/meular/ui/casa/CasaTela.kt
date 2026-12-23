@@ -227,8 +227,9 @@ private fun LazyListScope.linhas(itens: List<com.ketlinolliveira.meular.dominio.
     }
 }
 
+/** Tela inteira com título, texto e um botão: erro ou estado vazio. */
 @Composable
-private fun Mensagem(titulo: String, texto: String, acao: String, onAcao: () -> Unit) {
+internal fun Mensagem(titulo: String, texto: String, acao: String, onAcao: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize().padding(Medidas.EspacoTela),
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),

@@ -3,14 +3,15 @@ package com.ketlinolliveira.meular.ui.casa
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ketlinolliveira.meular.dados.CargaCasa
 import com.ketlinolliveira.meular.dados.RepositorioCasa
+import com.ketlinolliveira.meular.dados.observarCasaAtiva
 import com.ketlinolliveira.meular.dados.RepositorioConta
 import com.ketlinolliveira.meular.dados.catalogo.RepositorioCatalogo
 import com.ketlinolliveira.meular.dominio.AcoesComodo
 import com.ketlinolliveira.meular.dominio.AcoesItem
 import com.ketlinolliveira.meular.dominio.Calculos
 import com.ketlinolliveira.meular.dominio.Casa
-import com.ketlinolliveira.meular.dominio.CasaCompleta
 import com.ketlinolliveira.meular.dominio.Catalogo
 import com.ketlinolliveira.meular.dominio.Comodo
 import com.ketlinolliveira.meular.dominio.Item
@@ -31,12 +32,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Clock
@@ -81,6 +79,7 @@ class CasaViewModel @Inject constructor(
     private val casas: RepositorioCasa,
     private val catalogos: RepositorioCatalogo,
     private val relogio: Clock,
+    private val abertura: AberturaCasa,
 ) : ViewModel() {
 
     private val tentativa = MutableStateFlow(0)
@@ -95,29 +94,15 @@ class CasaViewModel @Inject constructor(
     val falhas: Flow<Unit> = casas.falhasDeGravacao
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val carga: Flow<Carga> = tentativa.flatMapLatest {
-        conta.sessao.flatMapLatest { sessao ->
-            if (sessao !is Sessao.Logado) {
-                flowOf(Carga.Carregando)
-            } else {
-                conta.observarUsuario(sessao.uid)
-                    .map { it?.casaAtivaId }
-                    .distinctUntilChanged()
-                    .flatMapLatest { casaId ->
-                        if (casaId == null) flowOf(Carga.Carregando)
-                        else casas.observarCasa(casaId).map<CasaCompleta, Carga> { Carga.Pronta(casaId, it) }
-                    }
-            }
-        }.catch { emit(Carga.Erro) }
-    }
+    private val carga: Flow<CargaCasa> = tentativa.flatMapLatest { observarCasaAtiva(conta, casas) }
 
     val estado: StateFlow<EstadoCasa> = combine(
         carga, catalogo, comodoEscolhido, filtroEscolhido, itemEscolhido,
     ) { c, cat, comodoId, filtro, itemId ->
         when (c) {
-            Carga.Carregando -> EstadoCasa.Carregando
-            Carga.Erro -> EstadoCasa.Erro
-            is Carga.Pronta -> EstadoCasa.Pronta(montarTela(c, cat, comodoId, filtro?.let(Prioridade::valueOf), itemId))
+            CargaCasa.Carregando -> EstadoCasa.Carregando
+            CargaCasa.Erro -> EstadoCasa.Erro
+            is CargaCasa.Pronta -> EstadoCasa.Pronta(montarTela(c, cat, comodoId, filtro?.let(Prioridade::valueOf), itemId))
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EstadoCasa.Carregando)
 
@@ -126,6 +111,15 @@ class CasaViewModel @Inject constructor(
 
     init {
         viewModelScope.launch { catalogo.value = catalogos.catalogo() }
+        // O Início pediu para abrir um cômodo (e talvez um item): atende e apaga o pedido.
+        viewModelScope.launch {
+            abertura.pedido.filterNotNull().collect { pedido ->
+                estadoSalvo[CHAVE_COMODO] = pedido.comodoId
+                estadoSalvo[CHAVE_FILTRO] = null
+                estadoSalvo[CHAVE_ITEM] = pedido.itemId
+                abertura.atendido(pedido)
+            }
+        }
     }
 
     fun tentarDeNovo() {
@@ -246,7 +240,7 @@ class CasaViewModel @Inject constructor(
 
     // --- por dentro ---
 
-    private fun montarTela(c: Carga.Pronta, cat: Catalogo?, comodoId: String?, filtro: Prioridade?, itemId: String?): TelaCasa {
+    private fun montarTela(c: CargaCasa.Pronta, cat: Catalogo?, comodoId: String?, filtro: Prioridade?, itemId: String?): TelaCasa {
         val (casa, comodos, itens) = c.dados
         val comodo = comodos.firstOrNull { it.id == comodoId } ?: comodos.firstOrNull()
         val aberto = itens.firstOrNull { it.id == itemId }
@@ -304,12 +298,6 @@ class CasaViewModel @Inject constructor(
 
     private fun uid(): String? = (conta.sessaoAtual as? Sessao.Logado)?.uid
     private fun agora(): Instant = relogio.instant()
-
-    private sealed interface Carga {
-        data object Carregando : Carga
-        data object Erro : Carga
-        data class Pronta(val casaId: String, val dados: CasaCompleta) : Carga
-    }
 
     private companion object {
         const val CHAVE_COMODO = "comodo"

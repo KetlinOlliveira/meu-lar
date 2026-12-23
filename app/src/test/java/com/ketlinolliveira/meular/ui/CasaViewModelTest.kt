@@ -19,6 +19,7 @@ import com.ketlinolliveira.meular.dominio.Situacao
 import com.ketlinolliveira.meular.dominio.TipoImovel
 import com.ketlinolliveira.meular.dominio.Usuario
 import com.ketlinolliveira.meular.dominio.item
+import com.ketlinolliveira.meular.ui.casa.AberturaCasa
 import com.ketlinolliveira.meular.ui.casa.CasaViewModel
 import com.ketlinolliveira.meular.ui.casa.EstadoCasa
 import com.ketlinolliveira.meular.ui.casa.TelaCasa
@@ -47,6 +48,7 @@ class CasaViewModelTest {
     private val agora = Instant.parse("2026-12-20T12:00:00Z")
     private val conta = RepositorioContaFalso(Sessao.Logado("ana", "ana@exemplo.com"))
     private val casas = RepositorioCasaFalso()
+    private val abertura = AberturaCasa()
 
     private val casa = Casa(
         id = "c1", donoId = "ana", membros = listOf("ana"), fase = Fase.VOU_ME_MUDAR,
@@ -73,7 +75,7 @@ class CasaViewModelTest {
     }
 
     private fun TestScope.viewModel(estadoSalvo: SavedStateHandle = SavedStateHandle()): CasaViewModel {
-        val vm = CasaViewModel(estadoSalvo, conta, casas, RepositorioCatalogoFalso(), Clock.fixed(agora, ZoneOffset.UTC))
+        val vm = CasaViewModel(estadoSalvo, conta, casas, RepositorioCatalogoFalso(), Clock.fixed(agora, ZoneOffset.UTC), abertura)
         // A tela só monta enquanto alguém observa, como a aba aberta faria.
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.estado.collect {} }
         return vm
@@ -101,7 +103,10 @@ class CasaViewModelTest {
     @Test
     fun `sem permissao mostra erro e sem casa fica carregando`() = runTest {
         casas.negarLeitura = true
-        assertEquals(EstadoCasa.Erro, viewModel().estado.value)
+        val vm = viewModel()
+        assertEquals("tenta de novo antes de desistir", EstadoCasa.Carregando, vm.estado.value)
+        advanceTimeBy(10_000); runCurrent()
+        assertEquals(EstadoCasa.Erro, vm.estado.value)
 
         casas.negarLeitura = false
         conta.usuarios.value = mapOf("ana" to Usuario("ana", "Ana", "ana@exemplo.com", null))
@@ -242,5 +247,25 @@ class CasaViewModelTest {
         val salvo = SavedStateHandle()
         viewModel(salvo).abrirComodo("sala")
         assertEquals("sala", viewModel(salvo).tela.comodoAberto?.id)
+    }
+
+    @Test
+    fun `pedido do inicio abre o comodo e o painel do item`() = runTest {
+        val vm = viewModel()
+        vm.filtrar(Prioridade.IMPORTANTE)
+        abertura.abrir("sala", "sofa")
+        val tela = vm.tela
+        assertEquals("sala", tela.comodoAberto?.id)
+        assertEquals("sofa", tela.itemAberto?.id)
+        assertNull("filtro volta para Todos", tela.filtro)
+        assertNull("pedido atendido", abertura.pedido.value)
+    }
+
+    @Test
+    fun `recusa passageira logo depois de criar a casa nao vira erro`() = runTest {
+        casas.leiturasNegadas = 2
+        val vm = viewModel()
+        advanceTimeBy(2_000); runCurrent()
+        assertTrue(vm.estado.value is EstadoCasa.Pronta)
     }
 }
