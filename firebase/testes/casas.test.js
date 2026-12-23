@@ -271,10 +271,13 @@ describe('alterar a casa e os itens', () => {
     }));
   });
 
-  test('membro apaga item e cômodo', async () => {
+  test('membro apaga o cômodo junto com os itens dele', async () => {
     await prepararCasaDaAna();
-    await assertSucceeds(deleteDoc(doc(ana(), 'casas/casaAna/itens/cozinha_fogao')));
-    await assertSucceeds(deleteDoc(doc(ana(), 'casas/casaAna/comodos/cozinha')));
+    const db = ana();
+    const lote = writeBatch(db);
+    lote.delete(doc(db, 'casas/casaAna/comodos/cozinha'));
+    lote.delete(doc(db, 'casas/casaAna/itens/cozinha_fogao'));
+    await assertSucceeds(lote.commit());
   });
 
   test('item do catálogo com id fora do padrão é recusado', async () => {
