@@ -202,4 +202,28 @@ class CalculosTest {
         assertEquals(listOf("a"), Calculos.proximosPassos(itens).map { it.id })
         assertTrue(Calculos.proximosPassos(emptyList()).isEmpty())
     }
+
+    @Test
+    fun `ja gasto soma valor pago e usa o preco vigente quando falta`() {
+        val itens = listOf(
+            item("a", situacao = Situacao.COMPREI, estimado = 10_000, pago = 8_000),
+            item("b", situacao = Situacao.COMPREI, estimado = 5_000),
+            item("c", situacao = Situacao.COMPREI),
+            item("d", situacao = Situacao.JA_TENHO, estimado = 99_000),
+            item("e", estimado = 1_000),
+        )
+        assertEquals(Total(13_000, semPreco = 1), Calculos.jaGasto(itens))
+    }
+
+    @Test
+    fun `falta da casa inteira soma todas as prioridades em falta`() {
+        val itens = listOf(
+            item("a", estimado = 10_000),
+            item("b", Prioridade.IMPORTANTE, estimado = 2_000, editado = 3_000),
+            item("c", Prioridade.PODE_ESPERAR),
+            item("d", situacao = Situacao.COMPREI, estimado = 50_000),
+            item("e", situacao = Situacao.NAO_PRECISO, estimado = 50_000),
+        )
+        assertEquals(Total(13_000, semPreco = 1), Calculos.faltaCasaInteira(itens))
+    }
 }

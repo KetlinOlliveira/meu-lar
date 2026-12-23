@@ -35,6 +35,10 @@ data class Catalogo(
 
     /** true enquanto o estado não tem fator com fonte. A tela diz "estimativa nacional". */
     fun ehEstimativaNacional(uf: String): Boolean = fatoresUf[uf.uppercase()]?.fonte == null
+
+    /** false enquanto nenhum estado tem fator com fonte diferente de 1,00: trocar de estado não muda preço. */
+    val precosVariamPorEstado: Boolean
+        get() = fatoresUf.values.any { it.fonte != null && it.fator.compareTo(BigDecimal.ONE) != 0 }
 }
 
 /** quando: texto explicativo. A regra de verdade está em GeradorPlano. */

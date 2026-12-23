@@ -82,6 +82,15 @@ object Calculos {
         if (item.situacao == Situacao.COMPREI) item.valorPagoCentavos ?: item.precoVigenteCentavos else item.precoVigenteCentavos
     }
 
+    /** Já gasto = o que foi pago nos itens comprados. Comprado sem valor pago usa o preço vigente. */
+    fun jaGasto(itens: List<Item>): Total = somar(itens.filter { it.situacao == Situacao.COMPREI }) { item ->
+        item.valorPagoCentavos ?: item.precoVigenteCentavos
+    }
+
+    /** Quanto falta para a casa inteira: preços vigentes de tudo que está em FALTA, de todas as prioridades. */
+    fun faltaCasaInteira(itens: List<Item>): Total =
+        somar(itens.filter { it.situacao == Situacao.FALTA }) { it.precoVigenteCentavos }
+
     /**
      * Ordem de compra: prioridade, depois preço vigente crescente, depois ordem.
      * Sem preço vai para o fim da sua prioridade. O id desempata, para a ordem nunca variar.
