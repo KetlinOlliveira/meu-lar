@@ -33,6 +33,13 @@ data class Casa(
     }
 }
 
+/** A casa com os cômodos (na ordem) e os itens, como estão agora no aparelho. */
+data class CasaCompleta(
+    val casa: Casa,
+    val comodos: List<Comodo>,
+    val itens: List<Item>,
+)
+
 /** As respostas do questionário sobre o imóvel. */
 data class Imovel(
     val pretende: Pretende,
