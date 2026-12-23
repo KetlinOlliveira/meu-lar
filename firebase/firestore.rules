@@ -62,8 +62,9 @@ service cloud.firestore {
     }
 
     function casaValida(c) {
+      // listaSlug é opcional: casas criadas antes da lista de presentes não têm o campo.
       return c.keys().hasOnly(['donoId', 'membros', 'fase', 'comQuem', 'uf', 'dataMudanca',
-          'guardarPorMesCentavos', 'jaGuardadoCentavos', 'ultimoConvite', 'imovel'])
+          'guardarPorMesCentavos', 'jaGuardadoCentavos', 'ultimoConvite', 'imovel', 'listaSlug'])
         && c.keys().hasAll(['donoId', 'membros', 'fase', 'comQuem', 'uf', 'dataMudanca',
           'guardarPorMesCentavos', 'jaGuardadoCentavos', 'ultimoConvite', 'imovel'])
         && c.donoId is string
@@ -78,7 +79,8 @@ service cloud.firestore {
         && (c.guardarPorMesCentavos == null || (c.guardarPorMesCentavos is int && c.guardarPorMesCentavos > 0))
         && c.jaGuardadoCentavos is int && c.jaGuardadoCentavos >= 0
         && (c.ultimoConvite == null || c.ultimoConvite is string)
-        && imovelValido(c.imovel);
+        && imovelValido(c.imovel)
+        && (c.get('listaSlug', null) == null || c.listaSlug is string);
     }
 
     function comodoValido(c) {
@@ -154,14 +156,20 @@ service cloud.firestore {
         && request.resource.data.donoId == request.auth.uid
         && request.resource.data.membros == [request.auth.uid]
         && request.resource.data.ultimoConvite == null
+        && request.resource.data.get('listaSlug', null) == null
         && casaValida(request.resource.data);
 
       // Dono, membros e convite não mudam por aqui. Regravar a casa igual (lote repetido) passa.
+      // listaSlug é gravado uma vez, junto com a lista, e só aponta para uma lista desta casa.
       allow update: if logadoComSenha()
         && request.auth.uid in resource.data.membros
         && casaValida(request.resource.data)
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['fase', 'comQuem', 'uf', 'dataMudanca', 'guardarPorMesCentavos', 'jaGuardadoCentavos', 'imovel']);
+          .hasOnly(['fase', 'comQuem', 'uf', 'dataMudanca', 'guardarPorMesCentavos', 'jaGuardadoCentavos', 'imovel', 'listaSlug'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['listaSlug'])
+          || (resource.data.get('listaSlug', null) == null
+            && request.resource.data.listaSlug is string
+            && getAfter(caminhoLista(request.resource.data.listaSlug)).data.casaId == casaId));
 
       // Sem delete da casa por enquanto.
 
@@ -194,6 +202,157 @@ service cloud.firestore {
         allow delete: if membro(casaId)
           && (resource.data.origem == 'MANUAL'
             || !existsAfter(/databases/$(database)/documents/casas/$(casaId)/comodos/$(resource.data.comodoId)));
+      }
+    }
+
+    // ---------- Lista de presentes ----------
+    // A página pública lê só a lista (uma cópia), nunca a casa. Visitantes entram com login
+    // anônimo; os donos, com senha. Nomes, recados e contribuições só os membros leem.
+
+    function logado() {
+      return request.auth != null;
+    }
+
+    function caminhoLista(slug) {
+      return /databases/$(database)/documents/listas/$(slug);
+    }
+
+    function membroDaLista(slug) {
+      return membro(get(caminhoLista(slug)).data.casaId);
+    }
+
+    // No lote que cria a lista, ela ainda não existe para get(); getAfter() já a vê.
+    function membroDaListaDepois(slug) {
+      return membroDepois(getAfter(caminhoLista(slug)).data.casaId);
+    }
+
+    function listaAberta(slug) {
+      return get(caminhoLista(slug)).data.ativa == true;
+    }
+
+    function textoOuNull(valor, maximo) {
+      return valor == null || textoEntre(valor, 1, maximo);
+    }
+
+    // Só ASCII visível: é o que vai no BR Code do Pix.
+    function ascii(valor) {
+      return valor.matches('[ -~]+');
+    }
+
+    // Limites do Manual do BR Code: chave até 77, nome (59) até 25, cidade (60) até 15.
+    function pixValido(p) {
+      return p == null || (p is map
+        && p.keys().hasOnly(['chave', 'nome', 'cidade'])
+        && p.keys().hasAll(['chave', 'nome', 'cidade'])
+        && textoEntre(p.chave, 1, 77) && ascii(p.chave)
+        && textoEntre(p.nome, 1, 25) && ascii(p.nome)
+        && textoEntre(p.cidade, 1, 15) && ascii(p.cidade));
+    }
+
+    function listaValida(l) {
+      return l.keys().hasOnly(['casaId', 'titulo', 'mensagem', 'ativa', 'pix'])
+        && l.keys().hasAll(['casaId', 'titulo', 'mensagem', 'ativa', 'pix'])
+        && l.casaId is string
+        && textoEntre(l.titulo, 1, 60)
+        && l.mensagem is string && l.mensagem.size() <= 280
+        && l.ativa is bool
+        && pixValido(l.pix);
+    }
+
+    // icone é o nome de um arquivo de imagem da página: só letras minúsculas, números e "_".
+    function itemListaValido(i) {
+      return i.keys().hasOnly(['nome', 'icone', 'precoCentavos', 'reservado'])
+        && i.keys().hasAll(['nome', 'icone', 'precoCentavos', 'reservado'])
+        && textoEntre(i.nome, 1, 80)
+        && textoEntre(i.icone, 1, 60) && i.icone.matches('[a-z0-9_]+')
+        && centavosOuNull(i.precoCentavos)
+        && i.reservado is bool;
+    }
+
+    match /listas/{slug} {
+      // get pelo slug: qualquer pessoa logada (anônima também) lê a lista aberta.
+      // Pausada, só os membros. Listar listas é negado: não há allow list.
+      allow get: if logado() && (resource.data.ativa == true || membro(resource.data.casaId));
+
+      // Slug aleatório de 12 caracteres (SecureRandom, no app).
+      allow create: if slug.matches('[a-z0-9]{12}')
+        && membroDepois(request.resource.data.casaId)
+        && listaValida(request.resource.data);
+
+      // Só os membros mudam título, mensagem, Pix e pausa. A casa da lista não muda.
+      allow update: if membro(resource.data.casaId)
+        && listaValida(request.resource.data)
+        && request.resource.data.casaId == resource.data.casaId;
+
+      match /itens/{itemId} {
+        allow get, list: if logado() && (listaAberta(slug) || membroDaLista(slug));
+
+        allow create: if membroDaListaDepois(slug)
+          && itemListaValido(request.resource.data)
+          && request.resource.data.reservado == false;
+
+        // Item reservado não sai da lista (cancele a reserva antes).
+        allow delete: if membroDaLista(slug) && resource.data.reservado == false;
+
+        // Só "reservado" muda. De false para true, só junto com a reserva nova, no mesmo lote
+        // (quem visita não mexe em nome, preço nem imagem). De true para false, só um membro,
+        // apagando a reserva no mesmo lote.
+        allow update: if logado()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reservado'])
+          && ((listaAberta(slug)
+                && resource.data.reservado == false
+                && request.resource.data.reservado == true
+                && !exists(/databases/$(database)/documents/listas/$(slug)/reservas/$(itemId))
+                && existsAfter(/databases/$(database)/documents/listas/$(slug)/reservas/$(itemId)))
+            || (membroDaLista(slug)
+                && resource.data.reservado == true
+                && request.resource.data.reservado == false
+                && !existsAfter(/databases/$(database)/documents/listas/$(slug)/reservas/$(itemId))));
+      }
+
+      // A reserva tem o id do item: existe uma só por item, então duas pessoas não reservam o mesmo.
+      match /reservas/{itemId} {
+        allow get, list: if membroDaLista(slug);
+
+        allow create: if logado()
+          && listaAberta(slug)
+          && request.resource.data.keys().hasOnly(['nome', 'mensagem', 'uid'])
+          && request.resource.data.keys().hasAll(['nome', 'mensagem', 'uid'])
+          && textoEntre(request.resource.data.nome, 1, 60)
+          && textoOuNull(request.resource.data.mensagem, 280)
+          && request.resource.data.uid == request.auth.uid
+          && get(/databases/$(database)/documents/listas/$(slug)/itens/$(itemId)).data.reservado == false
+          && getAfter(/databases/$(database)/documents/listas/$(slug)/itens/$(itemId)).data.reservado == true;
+
+        // Cancelar: um membro apaga e libera o item no mesmo lote.
+        allow delete: if membroDaLista(slug)
+          && getAfter(/databases/$(database)/documents/listas/$(slug)/itens/$(itemId)).data.reservado == false;
+      }
+
+      match /contribuicoes/{contribuicaoId} {
+        allow get, list: if membroDaLista(slug);
+
+        // "Já fiz o Pix": registra como INFORMADA. Quem confirma são os donos, pelo extrato.
+        // Valor de R$ 0,01 a R$ 100.000,00.
+        allow create: if logado()
+          && listaAberta(slug)
+          && get(caminhoLista(slug)).data.pix != null
+          && request.resource.data.keys().hasOnly(['nome', 'valorCentavos', 'mensagem', 'situacao', 'uid'])
+          && request.resource.data.keys().hasAll(['nome', 'valorCentavos', 'mensagem', 'situacao', 'uid'])
+          && textoEntre(request.resource.data.nome, 1, 60)
+          && request.resource.data.valorCentavos is int
+          && request.resource.data.valorCentavos >= 1
+          && request.resource.data.valorCentavos <= 10000000
+          && textoOuNull(request.resource.data.mensagem, 280)
+          && request.resource.data.situacao == 'INFORMADA'
+          && request.resource.data.uid == request.auth.uid;
+
+        // Confirmar acontece uma vez só: de INFORMADA para CONFIRMADA. Assim, somar ao guardado
+        // no mesmo lote não soma duas vezes (o segundo lote é recusado inteiro).
+        allow update: if membroDaLista(slug)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['situacao'])
+          && resource.data.situacao == 'INFORMADA'
+          && request.resource.data.situacao == 'CONFIRMADA';
       }
     }
   }
