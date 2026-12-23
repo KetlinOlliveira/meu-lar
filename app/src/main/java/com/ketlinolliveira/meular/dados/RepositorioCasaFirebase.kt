@@ -139,6 +139,48 @@ class RepositorioCasaFirebase @Inject constructor(
         }
     }
 
+    override fun salvarCasa(antes: Casa, depois: Casa) {
+        val mudou = diferenca(antes.paraFirestore(), depois.paraFirestore())
+        if (mudou.isEmpty()) return
+        gravar { lote -> lote.update(firestore.collection(CASAS).document(depois.id), mudou) }
+    }
+
+    override fun aplicarPlano(antes: CasaCompleta, casa: Casa, plano: Plano, uid: String) {
+        val refCasa = firestore.collection(CASAS).document(casa.id)
+        val casaMudou = diferenca(antes.casa.paraFirestore(), casa.paraFirestore()) - "jaGuardadoCentavos"
+
+        val comodosAntes = antes.comodos.associateBy { it.id }
+        val comodosGravar = plano.comodos.filter { comodosAntes[it.id] != it }
+        val comodosApagar = antes.comodos.map { it.id } - plano.comodos.map { it.id }.toSet()
+
+        val itensAntes = antes.itens.associateBy { it.id }
+        val itensNovos = plano.itens.filter { it.id !in itensAntes }
+        val itensMudados = plano.itens.mapNotNull { depois ->
+            val velho = itensAntes[depois.id] ?: return@mapNotNull null
+            val mudou = diferenca(velho.paraFirestore(uid), depois.paraFirestore(uid))
+            if (mudou.isEmpty()) null else depois.id to (mudou + ("atualizadoPor" to uid))
+        }
+        val itensApagar = antes.itens.map { it.id } - plano.itens.map { it.id }.toSet()
+
+        val gravacoes = (if (casaMudou.isEmpty()) 0 else 1) + comodosGravar.size + comodosApagar.size +
+            itensNovos.size + itensMudados.size + itensApagar.size
+        if (gravacoes == 0) return
+        check(gravacoes <= LIMITE_LOTE) { "Mudanças demais para um lote: $gravacoes gravações" }
+
+        gravar { lote ->
+            if (casaMudou.isNotEmpty()) lote.update(refCasa, casaMudou)
+            comodosGravar.forEach { lote.set(refCasa.collection(COMODOS).document(it.id), it.paraFirestore()) }
+            comodosApagar.forEach { lote.delete(refCasa.collection(COMODOS).document(it)) }
+            itensNovos.forEach { lote.set(refCasa.collection(ITENS).document(it.id), it.paraFirestore(uid)) }
+            itensMudados.forEach { (id, campos) -> lote.update(refCasa.collection(ITENS).document(id), campos) }
+            itensApagar.forEach { lote.delete(refCasa.collection(ITENS).document(it)) }
+        }
+    }
+
+    /** Só os campos que mudaram: se a outra pessoa mexeu em outro campo ao mesmo tempo, nada se perde. */
+    private fun diferenca(antes: Map<String, Any?>, depois: Map<String, Any?>): Map<String, Any?> =
+        depois.filter { (campo, valor) -> antes[campo] != valor }
+
     /** Monta o lote e manda, sem esperar o servidor. */
     private inline fun gravar(montar: (WriteBatch) -> Unit) {
         val lote = firestore.batch()

@@ -49,4 +49,17 @@ interface RepositorioCasa {
 
     /** Remove o cômodo e os itens dele numa gravação só. */
     fun removerComodo(casaId: String, comodoId: String, idsItens: List<String>)
+
+    /**
+     * Grava os dados da casa que mudaram (fase, ritmo, guardado...). Não mexe em cômodos nem itens.
+     * antes é a casa como a tela a via: só os campos diferentes vão para o Firestore.
+     */
+    fun salvarCasa(antes: Casa, depois: Casa)
+
+    /**
+     * Grava num lote só a casa e a diferença entre o plano de antes e o novo: cria o que é novo,
+     * atualiza só os campos que mudaram e apaga cômodos e itens que saíram.
+     * Nunca mexe no guardado da casa (esse muda por salvarCasa ou pelos descontos das compras).
+     */
+    fun aplicarPlano(antes: CasaCompleta, casa: Casa, plano: Plano, uid: String)
 }

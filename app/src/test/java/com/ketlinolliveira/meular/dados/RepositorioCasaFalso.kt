@@ -9,6 +9,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
@@ -47,9 +48,17 @@ class RepositorioCasaFalso : RepositorioCasa {
         return true
     }
 
-    override fun observarCasa(casaId: String): Flow<CasaCompleta> =
-        if (negarLeitura) flow { error("sem permissão") }
-        else abertas.map { it[casaId] }.filterNotNull()
+    /** Quantas leituras seguidas falham antes de dar certo, como logo depois de criar a casa. */
+    var leiturasNegadas = 0
+
+    override fun observarCasa(casaId: String): Flow<CasaCompleta> = flow {
+        if (negarLeitura) error("sem permissão")
+        if (leiturasNegadas > 0) {
+            leiturasNegadas--
+            error("sem permissão por enquanto")
+        }
+        emitAll(abertas.map { it[casaId] }.filterNotNull())
+    }
 
     private var ids = 0
     override fun novoIdItem(casaId: String) = "item${++ids}"
@@ -76,6 +85,23 @@ class RepositorioCasaFalso : RepositorioCasa {
             comodos = atual.comodos.filterNot { it.id == comodoId },
             itens = atual.itens.filterNot { it.id in idsItens },
         )
+    }
+
+    /** Cada salvarCasa e aplicarPlano, na ordem, para os testes conferirem. */
+    val casasSalvas = mutableListOf<Casa>()
+    val planosAplicados = mutableListOf<Plano>()
+
+    override fun salvarCasa(antes: Casa, depois: Casa) {
+        casasSalvas += depois
+        mudar(depois.id) { it.copy(casa = depois) }
+    }
+
+    override fun aplicarPlano(antes: CasaCompleta, casa: Casa, plano: Plano, uid: String) {
+        planosAplicados += plano
+        // Como no Firestore: o guardado não muda por aqui.
+        mudar(casa.id) { atual ->
+            CasaCompleta(casa.copy(jaGuardadoCentavos = atual.casa.jaGuardadoCentavos), plano.comodos.sortedBy { it.ordem }, plano.itens)
+        }
     }
 
     private fun mudar(casaId: String, mudanca: (CasaCompleta) -> CasaCompleta) {

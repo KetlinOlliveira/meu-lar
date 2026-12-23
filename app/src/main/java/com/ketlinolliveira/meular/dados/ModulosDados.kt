@@ -32,7 +32,7 @@ object ModuloFirebase {
 
     /** Relógio do aparelho. Nos testes entra um relógio parado. */
     @Provides
-    fun relogio(): Clock = Clock.systemUTC()
+    fun relogio(): Clock = Clock.systemDefaultZone()
 
     // 10.0.2.2 é o computador, visto de dentro do emulador do Android.
     private const val HOST_EMULADOR = "10.0.2.2"
