@@ -1,0 +1,45 @@
+rules_version = '2';
+
+// Regras do Firestore do Meu Lar.
+// Tudo é negado por padrão: só pode o que tiver um "allow" abaixo.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Visitantes da lista de presentes usam login anônimo.
+    // Dados da conta e da casa exigem login com e-mail e senha.
+    function logadoComSenha() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+
+    function ehDono(uid) {
+      return logadoComSenha() && request.auth.uid == uid;
+    }
+
+    // nome pode ficar null quando o cadastro não conseguiu gravá-lo.
+    function nomeValido(nome) {
+      return nome == null || (nome is string && nome.size() >= 1 && nome.size() <= 60);
+    }
+
+    // usuarios/{uid}: cada pessoa lê e grava só o próprio documento.
+    match /usuarios/{uid} {
+      allow get: if ehDono(uid);
+
+      allow create: if ehDono(uid)
+        && request.resource.data.keys().hasOnly(['nome', 'email', 'casaAtivaId'])
+        && request.resource.data.keys().hasAll(['nome', 'email', 'casaAtivaId'])
+        && nomeValido(request.resource.data.nome)
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.casaAtivaId == null;
+
+      // O e-mail não muda por aqui. casaAtivaId será amarrado às casas na próxima etapa.
+      allow update: if ehDono(uid)
+        && request.resource.data.keys().hasOnly(['nome', 'email', 'casaAtivaId'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nome', 'casaAtivaId'])
+        && nomeValido(request.resource.data.nome)
+        && (request.resource.data.casaAtivaId == null || request.resource.data.casaAtivaId is string);
+
+      // Sem list (ninguém lista usuários) e sem delete.
+    }
+  }
+}

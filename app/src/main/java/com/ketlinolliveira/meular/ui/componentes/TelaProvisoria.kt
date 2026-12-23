@@ -28,6 +28,7 @@ import com.ketlinolliveira.meular.ui.tema.Medidas
 fun TelaProvisoria(
     titulo: String,
     texto: String,
+    antes: @Composable ColumnScope.() -> Unit = {},
     extra: @Composable ColumnScope.() -> Unit = {},
 ) {
     Column(
@@ -38,6 +39,7 @@ fun TelaProvisoria(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(titulo, style = MaterialTheme.typography.headlineMedium)
+        antes()
         Cartao(modifier = Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.ic_construcao), contentDescription = null, tint = Cores.Acao, modifier = Modifier.size(20.dp))

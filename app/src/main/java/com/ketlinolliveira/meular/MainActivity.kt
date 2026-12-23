@@ -6,7 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.ketlinolliveira.meular.ui.navegacao.NavegacaoPrincipal
+import com.ketlinolliveira.meular.ui.navegacao.Raiz
 import com.ketlinolliveira.meular.ui.tema.MeuLarTema
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -21,7 +21,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             MeuLarTema {
-                NavegacaoPrincipal()
+                Raiz()
             }
         }
     }

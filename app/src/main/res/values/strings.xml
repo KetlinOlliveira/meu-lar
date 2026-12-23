@@ -8,13 +8,56 @@
     <string name="aba_perfil">Perfil</string>
     <string name="voltar">Voltar</string>
 
+    <!-- Conta -->
+    <string name="entrar_titulo">Que bom te ver</string>
+    <string name="entrar_subtitulo">Entre para continuar montando sua casa.</string>
+    <string name="entrar_acao">Entrar</string>
+    <string name="entrar_carregando">Entrando…</string>
+    <string name="entrar_esqueci">Esqueci minha senha</string>
+    <string name="entrar_sem_conta">Ainda não tem conta?</string>
+    <string name="criar_titulo">Criar conta</string>
+    <string name="criar_subtitulo">Com a conta, sua casa fica salva e você pode dividir com quem mora junto.</string>
+    <string name="criar_acao">Criar conta</string>
+    <string name="criar_carregando">Criando conta…</string>
+    <string name="recuperar_titulo">Recuperar senha</string>
+    <string name="recuperar_subtitulo">Digite o e-mail da conta. Vamos mandar um link para criar uma senha nova.</string>
+    <string name="recuperar_acao">Enviar link</string>
+    <string name="recuperar_carregando">Enviando…</string>
+    <string name="recuperar_enviado">Se houver uma conta com %1$s, o link já está a caminho. Confira também a caixa de spam.</string>
+    <string name="recuperar_voltar">Voltar para entrar</string>
+    <string name="campo_nome">Nome</string>
+    <string name="campo_email">E-mail</string>
+    <string name="campo_senha">Senha</string>
+    <string name="campo_senha_dica" tools:ignore="PluralsCandidate">Pelo menos %1$d caracteres</string>
+    <string name="senha_mostrar">Mostrar senha</string>
+    <string name="senha_ocultar">Ocultar senha</string>
+
+    <!-- Erros de campo -->
+    <string name="erro_campo_obrigatorio">Preencha este campo.</string>
+    <string name="erro_campo_email">Confira o e-mail. Ele precisa ter @ e um domínio, como nome@exemplo.com.</string>
+    <string name="erro_campo_senha_curta" tools:ignore="PluralsCandidate">A senha precisa de pelo menos %1$d caracteres.</string>
+    <string name="erro_campo_nome_longo" tools:ignore="PluralsCandidate">Use no máximo %1$d caracteres.</string>
+
+    <!-- Erros de conta -->
+    <string name="erro_senha_fraca">Essa senha é fácil de adivinhar. Tente uma mais longa, misturando letras e números.</string>
+    <string name="erro_email_em_uso">Já existe uma conta com esse e-mail. Tente entrar ou recuperar a senha.</string>
+    <string name="erro_dados_incorretos">E-mail ou senha incorretos. Confira e tente de novo.</string>
+    <string name="erro_email_invalido">Esse e-mail não é válido. Confira se digitou certo.</string>
+    <string name="erro_sem_internet">Sem conexão com a internet. Confira o Wi-Fi ou os dados móveis e tente de novo.</string>
+    <string name="erro_muitas_tentativas">Muitas tentativas seguidas. Espere alguns minutos e tente de novo.</string>
+    <string name="erro_desconhecido">Algo deu errado. Tente de novo daqui a pouco.</string>
+
+    <!-- Perfil -->
+    <string name="perfil_nome_pendente">Nome pendente</string>
+    <string name="perfil_sair">Sair da conta</string>
+
     <!-- Telas provisórias -->
     <string name="inicio_titulo">Olá!</string>
     <string name="inicio_provisorio">Aqui vão aparecer quanto falta, quando a casa fica pronta e os próximos passos.</string>
     <string name="casa_titulo">Sua casa</string>
     <string name="casa_provisorio">Aqui vão aparecer os cômodos e os itens de cada um.</string>
     <string name="perfil_titulo">Perfil</string>
-    <string name="perfil_provisorio">Aqui vão aparecer sua conta, quem mora com você e o convite.</string>
+    <string name="perfil_provisorio">Aqui vão aparecer quem mora com você e o convite.</string>
     <string name="em_construcao">Em construção</string>
 
     <!-- Prioridade -->

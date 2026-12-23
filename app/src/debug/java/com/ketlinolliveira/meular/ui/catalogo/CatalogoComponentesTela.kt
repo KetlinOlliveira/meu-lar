@@ -30,10 +30,13 @@ import androidx.compose.ui.unit.dp
 import com.ketlinolliveira.meular.R
 import com.ketlinolliveira.meular.dominio.Dinheiro
 import com.ketlinolliveira.meular.dominio.Prioridade
+import com.ketlinolliveira.meular.ui.componentes.Aviso
 import com.ketlinolliveira.meular.ui.componentes.BarraProgresso
 import com.ketlinolliveira.meular.ui.componentes.BotaoPrincipal
 import com.ketlinolliveira.meular.ui.componentes.BotaoSecundario
 import com.ketlinolliveira.meular.ui.componentes.CampoDinheiro
+import com.ketlinolliveira.meular.ui.componentes.CampoSenha
+import com.ketlinolliveira.meular.ui.componentes.CampoTexto
 import com.ketlinolliveira.meular.ui.componentes.Cartao
 import com.ketlinolliveira.meular.ui.componentes.ContadorMaisMenos
 import com.ketlinolliveira.meular.ui.componentes.EtiquetaPrioridade
@@ -151,6 +154,19 @@ fun CatalogoComponentesTela(onVoltar: () -> Unit) {
                 "Preço: ${preco?.let { "$it centavos" } ?: "vazio (null)"}\nJá guardado: ${guardado?.let { "$it centavos" } ?: "vazio (null)"}",
                 color = Cores.TextoSecundario,
             )
+        }
+
+        Secao("Campo de texto e senha") {
+            var email by remember { mutableStateOf("") }
+            var senha by remember { mutableStateOf("") }
+            CampoTexto("E-mail", email, { email = it }, Modifier.fillMaxWidth())
+            CampoTexto("Com erro", "ana@", {}, Modifier.fillMaxWidth(), erro = "Confira o e-mail.")
+            CampoSenha("Senha", senha, { senha = it }, Modifier.fillMaxWidth(), dica = "Pelo menos 6 caracteres")
+        }
+
+        Secao("Aviso") {
+            Aviso("E-mail ou senha incorretos. Confira e tente de novo.")
+            Aviso("Se houver uma conta com ana@exemplo.com, o link já está a caminho.", erro = false)
         }
 
         Secao("Barra de progresso") {
