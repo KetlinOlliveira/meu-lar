@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Só o que o sistema usa fora do Compose. As cores do app ficam em ui/tema/Cores.kt. -->
+    <!-- Só o que o sistema usa fora do Compose (ícone do app, tela de abertura). As cores do app ficam em ui/tema/Cores.kt. -->
     <color name="fundo">#FF15111F</color>
+    <color name="cartao">#FF2C3848</color>
     <color name="acao">#FFFCB072</color>
+    <color name="apoio">#FF9FD8C4</color>
 </resources>
