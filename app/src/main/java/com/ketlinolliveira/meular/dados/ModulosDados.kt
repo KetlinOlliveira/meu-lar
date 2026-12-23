@@ -10,6 +10,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import java.time.Clock
 import javax.inject.Singleton
 
 /** Ensina o Hilt a entregar o Firebase. O cache offline do Firestore já vem ligado no Android. */
@@ -28,6 +29,10 @@ object ModuloFirebase {
     fun firestore(): FirebaseFirestore = FirebaseFirestore.getInstance().apply {
         if (BuildConfig.USAR_EMULADOR) useEmulator(HOST_EMULADOR, PORTA_FIRESTORE)
     }
+
+    /** Relógio do aparelho. Nos testes entra um relógio parado. */
+    @Provides
+    fun relogio(): Clock = Clock.systemUTC()
 
     // 10.0.2.2 é o computador, visto de dentro do emulador do Android.
     private const val HOST_EMULADOR = "10.0.2.2"
