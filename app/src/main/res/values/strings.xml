@@ -340,7 +340,4 @@
     <string name="resumo_nada_muda">Nada muda nos cômodos e itens.</string>
     <string name="resumo_preserva">Compras, preços e itens que você criou continuam como estão.</string>
     <string name="confirmar">Confirmar</string>
-    <string name="inicio_provisorio">Aqui vão aparecer quanto falta, quando a casa fica pronta e os próximos passos.</string>
-    <string name="perfil_provisorio">Aqui vão aparecer quem mora com você e o convite.</string>
-    <string name="em_construcao">Em construção</string>
 </resources>

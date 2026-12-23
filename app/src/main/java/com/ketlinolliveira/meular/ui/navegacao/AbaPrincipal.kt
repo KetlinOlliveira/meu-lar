@@ -3,6 +3,8 @@ package com.ketlinolliveira.meular.ui.navegacao
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.ketlinolliveira.meular.R
+import com.ketlinolliveira.meular.ui.perfil.EditarCasaViewModel
+import com.ketlinolliveira.meular.ui.perfil.SecaoEdicao
 
 /**
  * Abas da navegação inferior, na ordem em que aparecem.
@@ -22,4 +24,7 @@ enum class AbaPrincipal(
 /** Rotas fora das abas (não mostram a barra inferior). */
 object Rotas {
     const val CATALOGO = "catalogo"
+    const val EDITAR = "editar/{${EditarCasaViewModel.ARG_SECAO}}"
+
+    fun editar(secao: SecaoEdicao) = "editar/${secao.name}"
 }

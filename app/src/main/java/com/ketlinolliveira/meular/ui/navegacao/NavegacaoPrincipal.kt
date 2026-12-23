@@ -14,16 +14,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.ketlinolliveira.meular.ui.casa.CasaTela
 import com.ketlinolliveira.meular.ui.catalogo.CatalogoDebug
 import com.ketlinolliveira.meular.ui.componentes.ItemNavegacao
 import com.ketlinolliveira.meular.ui.componentes.NavegacaoInferiorFlutuante
 import com.ketlinolliveira.meular.ui.inicio.InicioTela
+import com.ketlinolliveira.meular.ui.perfil.EditarCasaTela
+import com.ketlinolliveira.meular.ui.perfil.EditarCasaViewModel
 import com.ketlinolliveira.meular.ui.perfil.PerfilTela
+import com.ketlinolliveira.meular.ui.perfil.SecaoEdicao
 import com.ketlinolliveira.meular.ui.tema.Cores
 import com.ketlinolliveira.meular.ui.tema.animacoesDesligadas
 
@@ -66,9 +71,13 @@ fun NavegacaoPrincipal(navController: NavHostController = rememberNavController(
             AbaPrincipal.entries.forEach { aba ->
                 composable(aba.rota) {
                     when (aba) {
-                        AbaPrincipal.INICIO -> InicioTela()
+                        AbaPrincipal.INICIO -> InicioTela(
+                            onAbrirCasa = { navController.irParaAba(AbaPrincipal.CASA) },
+                            onInformarGuardar = { navController.navigate(Rotas.editar(SecaoEdicao.RITMO)) },
+                        )
                         AbaPrincipal.CASA -> CasaTela()
                         AbaPrincipal.PERFIL -> PerfilTela(
+                            onEditar = { navController.navigate(Rotas.editar(it)) },
                             onAbrirCatalogo = if (CatalogoDebug.DISPONIVEL) {
                                 { navController.navigate(Rotas.CATALOGO) }
                             } else {
@@ -77,6 +86,12 @@ fun NavegacaoPrincipal(navController: NavHostController = rememberNavController(
                         )
                     }
                 }
+            }
+            composable(
+                Rotas.EDITAR,
+                arguments = listOf(navArgument(EditarCasaViewModel.ARG_SECAO) { type = NavType.StringType }),
+            ) {
+                EditarCasaTela(onFechar = { navController.popBackStack() })
             }
             if (CatalogoDebug.DISPONIVEL) {
                 composable(Rotas.CATALOGO) {

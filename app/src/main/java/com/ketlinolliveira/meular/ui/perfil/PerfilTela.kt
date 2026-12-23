@@ -1,44 +1,129 @@
 package com.ketlinolliveira.meular.ui.perfil
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ketlinolliveira.meular.R
+import com.ketlinolliveira.meular.dominio.Casa
+import com.ketlinolliveira.meular.dominio.Uf
+import com.ketlinolliveira.meular.ui.casa.dinheiroCurto
+import com.ketlinolliveira.meular.ui.componentes.BotaoPrincipal
 import com.ketlinolliveira.meular.ui.componentes.BotaoSecundario
 import com.ketlinolliveira.meular.ui.componentes.Cartao
-import com.ketlinolliveira.meular.ui.componentes.TelaProvisoria
+import com.ketlinolliveira.meular.ui.questionario.DialogoUf
+import com.ketlinolliveira.meular.ui.questionario.FORMATO_DATA
+import com.ketlinolliveira.meular.ui.questionario.rotulo
+import com.ketlinolliveira.meular.ui.questionario.titulo
 import com.ketlinolliveira.meular.ui.tema.Cores
+import com.ketlinolliveira.meular.ui.tema.FormatoCartao
+import com.ketlinolliveira.meular.ui.tema.Medidas
 
-/** onAbrirCatalogo chega null na versão release, e o botão não aparece. */
+/**
+ * onEditar abre a edição de uma parte das respostas (ou o refazer do plano).
+ * onAbrirCatalogo chega null na versão release, e o botão não aparece.
+ */
 @Composable
 fun PerfilTela(
+    onEditar: (SecaoEdicao) -> Unit,
     onAbrirCatalogo: (() -> Unit)?,
     viewModel: PerfilViewModel = hiltViewModel(),
 ) {
-    val usuario by viewModel.usuario.collectAsStateWithLifecycle()
+    val estado by viewModel.estado.collectAsStateWithLifecycle()
+    var escolhendoUf by rememberSaveable { mutableStateOf(false) }
 
-    TelaProvisoria(
-        titulo = stringResource(R.string.perfil_titulo),
-        texto = stringResource(R.string.perfil_provisorio),
-        antes = {
-            usuario?.let {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(Medidas.EspacoTela),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            stringResource(R.string.perfil_titulo),
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.semantics { heading() },
+        )
+
+        when (val atual = estado) {
+            EstadoPerfil.Carregando -> Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = Cores.Acao)
+            }
+            EstadoPerfil.Erro -> Text(stringResource(R.string.casa_erro_texto), color = Cores.TextoSecundario)
+            is EstadoPerfil.Pronto -> {
                 Cartao(modifier = Modifier.fillMaxWidth()) {
+                    val nome = atual.usuario.nome
                     Text(
-                        it.nome ?: stringResource(R.string.perfil_nome_pendente),
+                        nome ?: stringResource(R.string.perfil_nome_pendente),
                         style = MaterialTheme.typography.titleLarge,
-                        color = if (it.nome == null) Cores.TextoSecundario else Cores.Texto,
+                        color = if (nome == null) Cores.TextoSecundario else Cores.Texto,
                     )
-                    Text(it.email, style = MaterialTheme.typography.bodyLarge, color = Cores.TextoSecundario)
+                    Text(atual.usuario.email, style = MaterialTheme.typography.bodyLarge, color = Cores.TextoSecundario)
+                }
+
+                Text(
+                    stringResource(R.string.perfil_sua_casa),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.semantics { heading() },
+                )
+                RespostasDaCasa(
+                    casa = atual.casa,
+                    precosVariamPorEstado = atual.precosVariamPorEstado,
+                    onEditar = onEditar,
+                    onEscolherUf = { escolhendoUf = true },
+                )
+
+                BotaoPrincipal(
+                    texto = stringResource(R.string.perfil_refazer),
+                    onClick = { onEditar(SecaoEdicao.REFAZER) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(
+                    stringResource(R.string.perfil_refazer_dica),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Cores.TextoSecundario,
+                )
+
+                if (escolhendoUf) {
+                    DialogoUf(
+                        uf = Uf.entries.firstOrNull { it.name == atual.casa.uf },
+                        onEscolher = { viewModel.mudarUf(it); escolhendoUf = false },
+                        onFechar = { escolhendoUf = false },
+                        aviso = if (atual.precosVariamPorEstado) null else stringResource(R.string.perfil_uf_sem_variacao),
+                    )
                 }
             }
-        },
-    ) {
+        }
+
         if (onAbrirCatalogo != null) {
             BotaoSecundario(
                 texto = stringResource(R.string.catalogo_abrir),
@@ -53,3 +138,86 @@ fun PerfilTela(
         )
     }
 }
+
+/** Uma linha por resposta, com o valor atual. Tocar abre o passo do questionário que a edita. */
+@Composable
+private fun RespostasDaCasa(
+    casa: Casa,
+    precosVariamPorEstado: Boolean,
+    onEditar: (SecaoEdicao) -> Unit,
+    onEscolherUf: () -> Unit,
+) {
+    val naoInformado = stringResource(R.string.perfil_nao_informado)
+    val uf = Uf.entries.firstOrNull { it.name == casa.uf }
+    val imovel = casa.imovel
+    Surface(shape = FormatoCartao, color = Cores.Cartao, contentColor = Cores.Texto, modifier = Modifier.fillMaxWidth()) {
+        Column {
+            LinhaResposta(stringResource(R.string.perfil_fase), stringResource(casa.fase.titulo())) { onEditar(SecaoEdicao.FASE) }
+            Divisor()
+            LinhaResposta(stringResource(R.string.perfil_com_quem), stringResource(casa.comQuem.rotulo())) { onEditar(SecaoEdicao.RITMO) }
+            Divisor()
+            LinhaResposta(
+                rotulo = stringResource(R.string.perfil_uf),
+                valor = if (uf != null) stringResource(R.string.imovel_uf_nome, uf.nome, uf.name) else casa.uf,
+                dica = if (precosVariamPorEstado) null else stringResource(R.string.perfil_uf_sem_variacao),
+                onClick = onEscolherUf,
+            )
+            Divisor()
+            LinhaResposta(
+                stringResource(R.string.perfil_data),
+                casa.dataMudanca?.format(FORMATO_DATA) ?: naoInformado,
+            ) { onEditar(SecaoEdicao.RITMO) }
+            Divisor()
+            LinhaResposta(
+                stringResource(R.string.perfil_guardar_mes),
+                casa.guardarPorMesCentavos?.let(::dinheiroCurto) ?: stringResource(R.string.mensal_nao_sei),
+            ) { onEditar(SecaoEdicao.RITMO) }
+            Divisor()
+            LinhaResposta(stringResource(R.string.perfil_ja_guardado), dinheiroCurto(casa.jaGuardadoCentavos)) {
+                onEditar(SecaoEdicao.RITMO)
+            }
+            Divisor()
+            LinhaResposta(
+                stringResource(R.string.perfil_imovel),
+                listOf(
+                    stringResource(imovel.pretende.rotulo()),
+                    stringResource(imovel.tipo.rotulo()),
+                    stringResource(imovel.mobilia.rotulo()),
+                ).joinToString(" · "),
+            ) { onEditar(SecaoEdicao.IMOVEL) }
+            Divisor()
+            LinhaResposta(
+                stringResource(R.string.perfil_quartos),
+                pluralStringResource(R.plurals.perfil_quartos_valor, imovel.quartos, imovel.quartos) + " · " +
+                    pluralStringResource(R.plurals.perfil_banheiros_valor, imovel.banheiros, imovel.banheiros),
+            ) { onEditar(SecaoEdicao.IMOVEL) }
+        }
+    }
+}
+
+@Composable
+private fun LinhaResposta(rotulo: String, valor: String, dica: String? = null, onClick: () -> Unit) {
+    Surface(onClick = onClick, color = Cores.Cartao, contentColor = Cores.Texto, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.heightIn(min = Medidas.ToqueMinimo).padding(horizontal = 20.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(rotulo, style = MaterialTheme.typography.bodyMedium, color = Cores.TextoSecundario)
+                Text(valor, style = MaterialTheme.typography.bodyLarge)
+                if (dica != null) Text(dica, style = MaterialTheme.typography.bodySmall, color = Cores.TextoSecundario)
+            }
+            // A seta só enfeita: a linha inteira é o botão.
+            Icon(
+                painterResource(R.drawable.ic_voltar),
+                contentDescription = null,
+                tint = Cores.TextoSecundario,
+                modifier = Modifier.size(20.dp).rotate(180f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun Divisor() = HorizontalDivider(color = Cores.Contorno.copy(alpha = 0.5f), modifier = Modifier.padding(horizontal = 20.dp))
