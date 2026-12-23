@@ -1,6 +1,9 @@
 package com.ketlinolliveira.meular.ui.componentes
 
 import android.annotation.SuppressLint
+import android.content.res.Resources
+import android.graphics.BitmapFactory
+import android.util.LruCache
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -8,39 +11,53 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ketlinolliveira.meular.R
 import com.ketlinolliveira.meular.ui.tema.Cores
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Imagem de um item do catálogo: res/drawable-nodpi/item_{id}.
  * Enquanto a imagem não existir, aparece um substituto neutro.
  * As imagens são decorativas: o nome ao lado já diz o que é.
+ * ladoDp é o maior lado em que a imagem aparece, para decodificar só o tamanho necessário.
  */
 @Composable
-fun ImagemItem(catalogoId: String?, modifier: Modifier = Modifier) {
-    ImagemOuSubstituto(catalogoId?.let { "item_$it" }, modifier)
+fun ImagemItem(catalogoId: String?, modifier: Modifier = Modifier, ladoDp: Dp = 140.dp) {
+    ImagemOuSubstituto(catalogoId?.let { "item_$it" }, ladoDp, modifier)
 }
 
 /** Imagem de um cômodo: res/drawable-nodpi/comodo_{tipo}, ou o substituto neutro. */
 @Composable
-fun ImagemComodo(tipo: String, modifier: Modifier = Modifier) {
-    ImagemOuSubstituto("comodo_$tipo", modifier)
+fun ImagemComodo(tipo: String, modifier: Modifier = Modifier, ladoDp: Dp = 140.dp) {
+    ImagemOuSubstituto("comodo_$tipo", ladoDp, modifier)
 }
 
 @Composable
-private fun ImagemOuSubstituto(nome: String?, modifier: Modifier) {
+private fun ImagemOuSubstituto(nome: String?, ladoDp: Dp, modifier: Modifier) {
     val id = idDrawable(nome)
     Box(modifier.background(Cores.Fundo), contentAlignment = Alignment.Center) {
         if (id != 0) {
-            Image(painterResource(id), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            val ladoPx = with(LocalDensity.current) { ladoDp.roundToPx() }
+            val imagem = imagemReduzida(id, ladoPx)
+            // Até decodificar (poucos milissegundos), fica só o fundo do quadro.
+            if (imagem != null) {
+                Image(imagem, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            }
         } else {
             Icon(painterResource(R.drawable.ic_casa), contentDescription = null, tint = Cores.Contorno, modifier = Modifier.size(36.dp))
         }
@@ -48,7 +65,42 @@ private fun ImagemOuSubstituto(nome: String?, modifier: Modifier) {
 }
 
 /**
- * Procura o drawable pelo nome. Assim, basta colocar item_{id}.png na pasta para a imagem aparecer,
+ * As imagens têm 512 ou 768 px e aparecem com 56 dp na lista. Decodificar inteiras, na thread da tela,
+ * travava a rolagem. Aqui elas são reduzidas na leitura e decodificadas fora da thread da tela,
+ * e as já prontas ficam guardadas para voltarem na hora.
+ */
+@Composable
+private fun imagemReduzida(id: Int, ladoPx: Int): ImageBitmap? {
+    val recursos = LocalResources.current
+    val chave = "$id:$ladoPx"
+    val imagem by produceState(initialValue = CacheImagens.cache.get(chave), chave) {
+        if (value == null) {
+            value = withContext(Dispatchers.IO) { decodificar(recursos, id, ladoPx) }?.also { CacheImagens.cache.put(chave, it) }
+        }
+    }
+    return imagem
+}
+
+private fun decodificar(recursos: Resources, id: Int, ladoPx: Int): ImageBitmap? {
+    val medidas = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeResource(recursos, id, medidas)
+    var reducao = 1
+    // inSampleSize só reduz em potências de 2; para quando mais uma redução ficaria menor que o pedido.
+    while (medidas.outWidth / (reducao * 2) >= ladoPx && medidas.outHeight / (reducao * 2) >= ladoPx) reducao *= 2
+    val opcoes = BitmapFactory.Options().apply { inSampleSize = reducao }
+    return BitmapFactory.decodeResource(recursos, id, opcoes)?.asImageBitmap()
+}
+
+private object CacheImagens {
+    // Até 1/8 da memória que o app pode usar, contada em KB.
+    private val limiteKb = (Runtime.getRuntime().maxMemory() / 1024 / 8).toInt()
+    val cache = object : LruCache<String, ImageBitmap>(limiteKb) {
+        override fun sizeOf(key: String, value: ImageBitmap) = value.width * value.height * 4 / 1024
+    }
+}
+
+/**
+ * Procura o drawable pelo nome. Assim, basta colocar item_{id}.webp na pasta para a imagem aparecer,
  * sem mexer no código. Devolve 0 quando não existe.
  */
 @SuppressLint("DiscouragedApi")
