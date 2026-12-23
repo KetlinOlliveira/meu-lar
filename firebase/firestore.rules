@@ -179,11 +179,13 @@ service cloud.firestore {
           && itemValido(itemId, request.resource.data)
           && request.resource.data.descontadoDoGuardadoCentavos == 0;
 
-        // Origem, catálogo e cômodo não mudam. O que muda no descontado do item muda,
-        // ao contrário, no guardado da casa, na mesma gravação: o dinheiro não some nem aparece.
+        // Catálogo e cômodo não mudam. A origem só troca entre CATALOGO e IMOVEL (a mobília mudou);
+        // item manual continua manual. O que muda no descontado do item muda, ao contrário,
+        // no guardado da casa, na mesma gravação: o dinheiro não some nem aparece.
         allow update: if membroDepois(casaId)
           && itemValido(itemId, request.resource.data)
-          && request.resource.data.origem == resource.data.origem
+          && (request.resource.data.origem == resource.data.origem
+            || (resource.data.origem in ['CATALOGO', 'IMOVEL'] && request.resource.data.origem in ['CATALOGO', 'IMOVEL']))
           && request.resource.data.catalogoId == resource.data.catalogoId
           && request.resource.data.comodoId == resource.data.comodoId
           && guardadoConfere(casaId);
