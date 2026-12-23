@@ -24,7 +24,8 @@ app/src/main/java/com/ketlinolliveira/meular/
   dominio/   modelos e cálculos, sem Android nem Firebase
   dados/     repositórios, Firestore, catálogo
   ui/        tema, componentes, uma pasta por tela
-app/src/main/assets/catalogo.json
+app/src/main/assets/catalogo.json   itens e cômodos que entram no plano
+app/src/main/assets/icones.json     galeria de ícones para criar itens e cômodos
 firebase/    firestore.rules, firebase.json, testes das regras
 web/         página pública da lista e do convite
 ```
@@ -37,8 +38,8 @@ usuarios/{uid}            nome, email, casaAtivaId
 casas/{casaId}            donoId, membros[uid] (máximo 2), fase, comQuem, uf, dataMudanca?,
                           guardarPorMesCentavos?, jaGuardadoCentavos, ultimoConvite?,
                           imovel { pretende, tipo, mobilia, quartos, banheiros, usoQuartos[] }
-casas/{casaId}/comodos/{comodoId}   tipo, nome, ordem
-casas/{casaId}/itens/{itemId}       comodoId, catalogoId?, nome, prioridade, ordem, situacao,
+casas/{casaId}/comodos/{comodoId}   tipo, nome, ordem, icone?
+casas/{casaId}/itens/{itemId}       comodoId, catalogoId?, nome, icone?, prioridade, ordem, situacao,
                           origem, precoEstimadoCentavos?, precoEditadoCentavos?, valorPagoCentavos?,
                           descontadoDoGuardadoCentavos, resolvidoEm?, atualizadoPor
 convites/{codigo}         casaId, criadoPor, expiraEm
@@ -55,6 +56,7 @@ listas/{slug}/contribuicoes/{id}    nome, valorCentavos, mensagem?, situacao, ui
 - `situacao`: FALTA, JA_TENHO, COMPREI, NAO_PRECISO
 - `origem`: CATALOGO, IMOVEL, MANUAL
 - `contribuicoes.situacao`: INFORMADA, CONFIRMADA
+- `comodos.tipo`: o id do cômodo no catálogo, ou `personalizado` para o que a pessoa criou.
 - Item do catálogo tem id fixo `{comodoId}_{catalogoId}`, para refazer o plano sem duplicar.
 
 ## Regras de cálculo
@@ -76,9 +78,18 @@ Layout inspirado no app Meu Kanto, identidade própria. Limpo, escuro, sem exage
 - Texto `#F4F1EC`, texto secundário `#A9B4C0`.
 - Essencial `#FF8A7A`, Importante `#F2D06B`, Pode esperar `#9FD8C4`. Sempre com ícone e nome, nunca só a cor.
 - Só tema escuro. Cantos de 20 dp nos cartões, botões em formato de pílula, toque mínimo de 48 dp.
-- Imagens em `res/drawable-nodpi/`, com nome `item_{id}` e `comodo_{id}`. Se faltar uma, use um substituto neutro.
+- Imagens em `res/drawable-nodpi/`, com nome `item_{id}`, `comodo_{id}` e `geral_{id}`.
 - Texto de interface em `strings.xml`. Moeda e data em pt-BR.
 - Respeite a opção do sistema de remover animações.
+
+## Ícones
+- `icone` guarda o nome do arquivo sem extensão, por exemplo `comodo_varanda`. Nunca guarde o número de `R.drawable`, que muda a cada compilação.
+- Ícone do cômodo = `icone`, senão `comodo_{tipo}`, senão `comodo_outro`. Refazer o plano preserva o `icone` e os cômodos `personalizado`.
+- Ícone do item = `icone`, senão `item_{catalogoId}`, senão `geral_caixa`.
+- Nome desconhecido, vindo de uma versão mais nova do app no outro celular, usa o substituto e não é apagado do banco.
+- `icones.json` lista a galeria: `arquivo`, `tipo` (COMODO, ITEM, GERAL), `nome`, `grupo`, `palavras`. Ícone na galeria não é item do plano: só entra nas contas quando a pessoa cria o item.
+- Novo ícone = imagem na pasta e linha em `icones.json`, sem mudar código.
+- Não há envio de imagem própria, pois o armazenamento de arquivos exige plano pago.
 
 ## Segurança
 - Só membros leem e gravam a casa e o que está dentro dela. As regras exigem login por senha, pois visitantes da lista usam login anônimo.
