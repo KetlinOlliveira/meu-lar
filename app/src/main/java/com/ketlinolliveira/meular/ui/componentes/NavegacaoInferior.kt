@@ -1,6 +1,8 @@
 package com.ketlinolliveira.meular.ui.componentes
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,15 +13,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,13 +66,19 @@ fun RowScope.ItemNavegacao(
     selecionado: Boolean,
     onClick: () -> Unit,
 ) {
-    val corConteudo = if (selecionado) Cores.TextoSobreAcao else Cores.TextoSecundario
+    // A pílula laranja muda de aba com uma transição curta de cor.
+    val corConteudo by animateColorAsState(
+        if (selecionado) Cores.TextoSobreAcao else Cores.TextoSecundario,
+        tween(Movimento.CURTO),
+        label = "corConteudo",
+    )
+    val corFundo by animateColorAsState(if (selecionado) Cores.Acao else Cores.Cartao, tween(Movimento.CURTO), label = "corFundo")
     Column(
         modifier = Modifier
             .weight(1f)
             .heightIn(min = 56.dp)
             .clip(FormatoPilula)
-            .background(if (selecionado) Cores.Acao else Cores.Cartao)
+            .background(corFundo)
             .selectable(selected = selecionado, role = Role.Tab, onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

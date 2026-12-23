@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -40,7 +41,10 @@ import com.ketlinolliveira.meular.ui.casa.Mensagem
 import com.ketlinolliveira.meular.ui.casa.dinheiroCurto
 import com.ketlinolliveira.meular.ui.componentes.BotaoSecundario
 import com.ketlinolliveira.meular.ui.componentes.Cartao
+import com.ketlinolliveira.meular.ui.componentes.EntradaSuave
 import com.ketlinolliveira.meular.ui.componentes.ImagemComodo
+import com.ketlinolliveira.meular.ui.componentes.fracaoAnimada
+import com.ketlinolliveira.meular.ui.componentes.valorAnimado
 import com.ketlinolliveira.meular.ui.tema.Cores
 import com.ketlinolliveira.meular.ui.tema.FormatoCartao
 import com.ketlinolliveira.meular.ui.tema.FormatoPilula
@@ -98,8 +102,8 @@ private fun ConteudoInicio(
                 modifier = Modifier.semantics { heading() },
             )
         }
-        item(key = "essencial") { CartaoEssencial(tela, onInformarGuardar) }
-        item(key = "casa_inteira") { CartaoCasaInteira(tela) }
+        item(key = "essencial") { EntradaSuave(indice = 0) { CartaoEssencial(tela, onInformarGuardar) } }
+        item(key = "casa_inteira") { EntradaSuave(indice = 1) { CartaoCasaInteira(tela) } }
 
         item(key = "passos_titulo") { Titulo(stringResource(R.string.inicio_proximos_passos)) }
         if (tela.proximosPassos.isEmpty()) {
@@ -107,8 +111,8 @@ private fun ConteudoInicio(
                 Text(stringResource(R.string.inicio_nada_falta), style = MaterialTheme.typography.bodyLarge, color = Cores.TextoSecundario)
             }
         } else {
-            items(tela.proximosPassos, key = { "passo_${it.id}" }) { item ->
-                LinhaItem(item, onClick = { onAbrirItem(item) })
+            itemsIndexed(tela.proximosPassos, key = { _, item -> "passo_${item.id}" }) { indice, item ->
+                EntradaSuave(Modifier.animateItem(), indice = 2 + indice) { LinhaItem(item, onClick = { onAbrirItem(item) }) }
             }
         }
 
@@ -119,7 +123,7 @@ private fun ConteudoInicio(
             }
         }
 
-        item(key = "convite") { CartaoConvite() }
+        item(key = "convite") { EntradaSuave(indice = 6) { CartaoConvite() } }
     }
 }
 
@@ -134,28 +138,40 @@ private fun CartaoEssencial(tela: TelaInicio, onInformarGuardar: () -> Unit) {
     Cartao(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val porcentagem = tela.progresso.porcentagem
+            val textoFinal = if (porcentagem != null) stringResource(R.string.casa_montada, porcentagem)
+            else stringResource(R.string.casa_montada_sem_essenciais)
+            val porcentagemExibida = valorAnimado(porcentagem ?: 0)
             Text(
-                if (porcentagem != null) stringResource(R.string.casa_montada, porcentagem)
-                else stringResource(R.string.casa_montada_sem_essenciais),
+                if (porcentagem != null) stringResource(R.string.casa_montada, porcentagemExibida) else textoFinal,
                 style = MaterialTheme.typography.headlineSmall,
                 color = Cores.Apoio,
+                // O leitor de tela lê o valor final, não os números enquanto correm.
+                modifier = Modifier.semantics { contentDescription = textoFinal },
             )
             if (porcentagem != null) {
+                val fracao = fracaoAnimada(porcentagem / 100f)
                 LinearProgressIndicator(
-                    progress = { porcentagem / 100f },
+                    progress = { fracao },
                     modifier = Modifier.fillMaxWidth().height(8.dp).clip(FormatoPilula),
                     color = Cores.Apoio,
                     trackColor = Cores.Contorno,
                     drawStopIndicator = {},
                 )
+                val faltaFinal = stringResource(
+                    R.string.casa_falta_essencial,
+                    dinheiroCurto(tela.faltaEssencial.centavos),
+                    tela.progresso.resolvidos,
+                    tela.progresso.validos,
+                )
                 Text(
                     stringResource(
                         R.string.casa_falta_essencial,
-                        dinheiroCurto(tela.faltaEssencial.centavos),
+                        dinheiroCurto(valorAnimado(tela.faltaEssencial.centavos)),
                         tela.progresso.resolvidos,
                         tela.progresso.validos,
                     ),
                     style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.semantics { contentDescription = faltaFinal },
                 )
                 TextoPrevisao(
                     previsao = tela.previsaoEssencial,
@@ -211,7 +227,12 @@ private fun CartaoCasaInteira(tela: TelaInicio) {
 private fun Valor(rotulo: String, centavos: Long, modifier: Modifier) {
     Column(modifier) {
         Text(rotulo, style = MaterialTheme.typography.bodyMedium, color = Cores.TextoSecundario)
-        Text(dinheiroCurto(centavos), style = MaterialTheme.typography.titleLarge)
+        val final = dinheiroCurto(centavos)
+        Text(
+            dinheiroCurto(valorAnimado(centavos)),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.semantics { contentDescription = final },
+        )
     }
 }
 

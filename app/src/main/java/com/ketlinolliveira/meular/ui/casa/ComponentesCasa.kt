@@ -1,5 +1,7 @@
 package com.ketlinolliveira.meular.ui.casa
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -60,8 +62,10 @@ import com.ketlinolliveira.meular.dominio.precoVigenteCentavos
 import com.ketlinolliveira.meular.ui.componentes.EtiquetaPrioridade
 import com.ketlinolliveira.meular.ui.componentes.ImagemComodo
 import com.ketlinolliveira.meular.ui.componentes.ImagemItem
+import com.ketlinolliveira.meular.ui.componentes.Movimento
 import com.ketlinolliveira.meular.ui.componentes.PilulaSelecionavel
 import com.ketlinolliveira.meular.ui.componentes.aparencia
+import com.ketlinolliveira.meular.ui.componentes.valorAnimado
 import com.ketlinolliveira.meular.ui.tema.Cores
 import com.ketlinolliveira.meular.ui.tema.FormatoCartao
 import com.ketlinolliveira.meular.ui.tema.FormatoPilula
@@ -81,23 +85,37 @@ internal fun TopoCasa(tela: TelaCasa) {
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
             val porcentagem = tela.progresso.porcentagem
-            Surface(shape = FormatoPilula, color = Cores.Apoio, contentColor = Cores.Fundo) {
+            val textoFinal = if (porcentagem != null) stringResource(R.string.casa_montada, porcentagem)
+            else stringResource(R.string.casa_montada_sem_essenciais)
+            val exibida = valorAnimado(porcentagem ?: 0)
+            Surface(
+                shape = FormatoPilula,
+                color = Cores.Apoio,
+                contentColor = Cores.Fundo,
+                modifier = Modifier.clearAndSetSemantics { contentDescription = textoFinal },
+            ) {
                 Text(
-                    if (porcentagem != null) stringResource(R.string.casa_montada, porcentagem)
-                    else stringResource(R.string.casa_montada_sem_essenciais),
+                    if (porcentagem != null) stringResource(R.string.casa_montada, exibida) else textoFinal,
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
                 )
             }
         }
+        val faltaFinal = stringResource(
+            R.string.casa_falta_essencial,
+            dinheiroCurto(tela.faltaEssencial.centavos),
+            tela.progresso.resolvidos,
+            tela.progresso.validos,
+        )
         Text(
             stringResource(
                 R.string.casa_falta_essencial,
-                dinheiroCurto(tela.faltaEssencial.centavos),
+                dinheiroCurto(valorAnimado(tela.faltaEssencial.centavos)),
                 tela.progresso.resolvidos,
                 tela.progresso.validos,
             ),
             style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.semantics { contentDescription = faltaFinal },
         )
         LinhaSemPreco(tela.faltaEssencial, comEstimativa = tela.estimativaNacional)
     }
@@ -220,9 +238,17 @@ internal fun CabecalhoComodo(
             }
         }
         val progresso = stringResource(R.string.casa_comodo_progresso, resumo.progresso.resolvidos, resumo.progresso.validos)
+        val faltaAnimada = valorAnimado(resumo.falta.centavos)
         val falta = if (resumo.emFalta == 0) stringResource(R.string.casa_comodo_nada_falta)
         else stringResource(R.string.casa_comodo_falta, dinheiroCurto(resumo.falta.centavos))
-        Text("$progresso · $falta", style = MaterialTheme.typography.bodyLarge, color = Cores.TextoSecundario)
+        val faltaExibida = if (resumo.emFalta == 0) falta
+        else stringResource(R.string.casa_comodo_falta, dinheiroCurto(faltaAnimada))
+        Text(
+            "$progresso · $faltaExibida",
+            style = MaterialTheme.typography.bodyLarge,
+            color = Cores.TextoSecundario,
+            modifier = Modifier.semantics { contentDescription = "$progresso · $falta" },
+        )
         LinhaSemPreco(resumo.falta, comEstimativa = false)
     }
 }
@@ -262,7 +288,7 @@ internal fun LinhaItem(item: Item, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            ImagemItem(item.catalogoId, Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)))
+            ImagemItem(item.catalogoId, Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)), ladoDp = 56.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(item.nome, style = MaterialTheme.typography.titleSmall)
                 EtiquetaPrioridade(item.prioridade)
@@ -290,6 +316,7 @@ private fun textoPrecoOuSituacao(item: Item): String = when (item.situacao) {
 @Composable
 internal fun CabecalhoSecao(titulo: String, aberta: Boolean, onAlternar: () -> Unit) {
     val acao = stringResource(if (aberta) R.string.casa_secao_esconder else R.string.casa_secao_mostrar)
+    val giro by animateFloatAsState(if (aberta) 180f else 0f, tween(Movimento.CURTO), label = "seta")
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -305,7 +332,7 @@ internal fun CabecalhoSecao(titulo: String, aberta: Boolean, onAlternar: () -> U
             painterResource(R.drawable.ic_seta_baixo),
             contentDescription = null,
             tint = Cores.TextoSecundario,
-            modifier = Modifier.rotate(if (aberta) 180f else 0f),
+            modifier = Modifier.rotate(giro),
         )
     }
 }

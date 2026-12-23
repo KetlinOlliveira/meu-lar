@@ -1,6 +1,5 @@
 package com.ketlinolliveira.meular.ui.componentes
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,8 +38,7 @@ fun BarraProgresso(
 ) {
     val limitada = porcentagem.coerceIn(0, 100)
     val textoPorcentagem = stringResource(R.string.progresso_porcentagem, limitada)
-    // animateFloatAsState respeita a opção do sistema de remover animações.
-    val fracao by animateFloatAsState(targetValue = limitada / 100f, label = "progresso")
+    val fracao = fracaoAnimada(limitada / 100f)
 
     Column(
         modifier = modifier.clearAndSetSemantics {

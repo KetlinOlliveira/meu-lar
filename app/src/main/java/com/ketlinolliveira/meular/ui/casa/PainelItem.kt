@@ -1,5 +1,7 @@
 package com.ketlinolliveira.meular.ui.casa
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,11 +17,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -99,7 +101,7 @@ internal fun PainelItem(
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            ImagemItem(item.catalogoId, Modifier.fillMaxWidth().height(96.dp).clip(FormatoCartao))
+            ImagemItem(item.catalogoId, Modifier.fillMaxWidth().height(96.dp).clip(FormatoCartao), ladoDp = 400.dp)
             Text(item.nome, style = MaterialTheme.typography.headlineSmall)
             EtiquetaPrioridade(item.prioridade)
 
@@ -136,11 +138,12 @@ internal fun PainelItem(
                 )
             }
             val pago = valorPago
-            if (emFalta && pago != null && pago > 0 && jaGuardadoCentavos > 0) {
+            // Aparece deslizando quando a pessoa digita quanto pagou (e há algo guardado).
+            AnimatedVisibility(visible = emFalta && pago != null && pago > 0 && jaGuardadoCentavos > 0) {
                 LinhaDescontar(
                     ligado = descontar,
                     onMudar = { descontar = it },
-                    descontoCentavos = minOf(pago, jaGuardadoCentavos),
+                    descontoCentavos = minOf(pago ?: 0L, jaGuardadoCentavos),
                     jaGuardadoCentavos = jaGuardadoCentavos,
                 )
             }
@@ -216,7 +219,7 @@ private fun LinhaDescontar(ligado: Boolean, onMudar: (Boolean) -> Unit, desconto
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).animateContentSize()) {
             Text(stringResource(R.string.item_descontar), style = MaterialTheme.typography.titleSmall)
             if (ligado) {
                 Text(

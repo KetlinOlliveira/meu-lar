@@ -5,6 +5,7 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -25,6 +26,7 @@ import androidx.navigation.navArgument
 import com.ketlinolliveira.meular.ui.casa.CasaTela
 import com.ketlinolliveira.meular.ui.catalogo.CatalogoDebug
 import com.ketlinolliveira.meular.ui.componentes.ItemNavegacao
+import com.ketlinolliveira.meular.ui.componentes.Movimento
 import com.ketlinolliveira.meular.ui.componentes.NavegacaoInferiorFlutuante
 import com.ketlinolliveira.meular.ui.inicio.InicioTela
 import com.ketlinolliveira.meular.ui.lista.EditarListaTela
@@ -45,8 +47,10 @@ fun NavegacaoPrincipal(navController: NavHostController = rememberNavController(
     val abaAtual = AbaPrincipal.entries.firstOrNull { aba -> destino?.hierarchy?.any { it.route == aba.rota } == true }
 
     val semAnimacao = animacoesDesligadas()
-    val entrar: EnterTransition = if (semAnimacao) EnterTransition.None else fadeIn(tween(180))
-    val sair: ExitTransition = if (semAnimacao) ExitTransition.None else fadeOut(tween(180))
+    // A tela que sai some rápido; a que entra aparece logo depois, crescendo de leve (98% para 100%).
+    val entrar: EnterTransition = if (semAnimacao) EnterTransition.None
+    else fadeIn(tween(Movimento.MEDIO - 90, delayMillis = 90)) + scaleIn(tween(Movimento.MEDIO - 90, delayMillis = 90), initialScale = 0.98f)
+    val sair: ExitTransition = if (semAnimacao) ExitTransition.None else fadeOut(tween(90))
 
     Scaffold(
         containerColor = Cores.Fundo,
