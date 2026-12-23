@@ -1,6 +1,9 @@
 package com.ketlinolliveira.meular.ui.questionario
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -32,14 +36,17 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ketlinolliveira.meular.R
 import com.ketlinolliveira.meular.ui.componentes.Aviso
 import com.ketlinolliveira.meular.ui.componentes.BotaoPrincipal
+import com.ketlinolliveira.meular.ui.componentes.Movimento
 import com.ketlinolliveira.meular.ui.tema.Cores
 import com.ketlinolliveira.meular.ui.tema.FormatoPilula
 import com.ketlinolliveira.meular.ui.tema.Medidas
+import kotlin.math.roundToInt
 
 /** Questionário de 4 passos de quem entra e ainda não tem plano. */
 @Composable
@@ -159,23 +166,30 @@ internal fun Cabecalho(passo: Int, total: Int, onVoltar: (() -> Unit)?) {
             // Mesmo espaço do botão, para a barra não pular de lugar entre os passos.
             Spacer(Modifier.size(Medidas.ToqueMinimo))
         }
-        // Barra em 4 partes, uma por passo
-        Row(
+        Column(
             modifier = Modifier
                 .weight(1f)
                 .clearAndSetSemantics {
                     contentDescription = descricao
                     progressBarRangeInfo = ProgressBarRangeInfo(passo.toFloat(), 0f..total.toFloat(), steps = total - 1)
                 },
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            repeat(total) { i ->
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .height(8.dp)
-                        .background(if (i < passo) Cores.Apoio else Cores.Contorno, FormatoPilula),
-                )
+            LugarDoMascote(passo, total)
+            // Barra em 4 partes, uma por passo
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                repeat(total) { i ->
+                    val cor by animateColorAsState(
+                        if (i < passo) Cores.Apoio else Cores.Contorno,
+                        tween(Movimento.MEDIO),
+                        label = "passo$i",
+                    )
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .height(8.dp)
+                            .background(cor, FormatoPilula),
+                    )
+                }
             }
         }
         Text(
@@ -184,5 +198,34 @@ internal fun Cabecalho(passo: Int, total: Int, onVoltar: (() -> Unit)?) {
             color = Cores.TextoSecundario,
             modifier = Modifier.padding(start = 4.dp, end = 12.dp).clearAndSetSemantics { },
         )
+    }
+}
+
+/** Tamanho reservado para o mascote. Cabe na altura da barra (48 dp) junto com a barra de passos. */
+private val TAMANHO_MASCOTE = 32.dp
+
+/**
+ * Lugar do mascote: em cima da barra de passos, sobre o passo atual, andando até o próximo quando a pessoa avança.
+ * Ainda não existe personagem, então o espaço fica reservado e vazio de propósito.
+ * Quando houver, a imagem entra no Box marcado abaixo (com contentDescription = null: a barra já se descreve).
+ */
+@Composable
+private fun LugarDoMascote(passo: Int, total: Int) {
+    val centroDoPasso by animateFloatAsState((passo - 0.5f) / total, tween(Movimento.MEDIO), label = "mascote")
+    Box(Modifier.fillMaxWidth().height(TAMANHO_MASCOTE)) {
+        Box(
+            Modifier.layout { medida, restricoes ->
+                val lado = TAMANHO_MASCOTE.roundToPx()
+                val largura = restricoes.maxWidth
+                val colocavel = medida.measure(Constraints.fixed(lado, lado))
+                layout(largura, lado) {
+                    // Lê a posição só na hora de posicionar: a animação não recompõe a barra inteira.
+                    val x = (largura * centroDoPasso - lado / 2f).roundToInt().coerceIn(0, (largura - lado).coerceAtLeast(0))
+                    colocavel.place(x, 0)
+                }
+            },
+        ) {
+            // Mascote aqui.
+        }
     }
 }
