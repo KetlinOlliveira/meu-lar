@@ -1,0 +1,10 @@
+{
+  "name": "meular-web",
+  "private": true,
+  "type": "module",
+  "description": "Página pública da lista de presentes do Meu Lar: HTML, CSS e JavaScript puros.",
+  "scripts": {
+    "test": "node --test",
+    "imagens": "node copiar-imagens.mjs"
+  }
+}

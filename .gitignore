@@ -32,3 +32,6 @@ signing.properties
 # Arquivos locais de ferramentas de desenvolvimento
 .claude/scheduled_tasks.lock
 .claude/settings.local.json
+
+# Configuração do Firebase da página (gerada por projeto)
+web/js/config.js

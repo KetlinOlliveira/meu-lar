@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15111F">
+  <!-- A lista é de quem recebeu o link: buscadores não devem guardar. -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Lista de presentes</title>
+  <link rel="icon" href="/img/geral_presente.webp">
+  <link rel="stylesheet" href="/css/estilo.css">
+  <script type="module" src="/js/lista.js"></script>
+</head>
+<body>
+  <main id="conteudo" class="pagina">
+    <p id="carregando" class="carregando" role="status">Carregando a lista…</p>
+
+    <section id="indisponivel" class="mensagem-simples" hidden>
+      <img src="/img/geral_presente.webp" alt="" width="96" height="96">
+      <h1>Lista indisponível</h1>
+      <p>Esta lista não existe ou foi pausada pelos donos. Confira o link com quem enviou.</p>
+    </section>
+
+    <section id="erro-conexao" class="mensagem-simples" hidden>
+      <h1>Não deu para abrir a lista</h1>
+      <p>Confira a internet e recarregue a página.</p>
+    </section>
+
+    <section id="lista" hidden>
+      <header class="topo">
+        <p class="sobretitulo">Lista de presentes</p>
+        <h1 id="titulo"></h1>
+        <p id="mensagem" class="mensagem"></p>
+      </header>
+
+      <div id="pix-geral" class="cartao pix-geral" hidden>
+        <p>Prefere ajudar com qualquer valor?</p>
+        <button type="button" id="contribuir-livre" class="botao principal">Contribuir com Pix</button>
+      </div>
+
+      <p class="nota">Os preços são aproximados, só para dar uma ideia. Reservar não cobra nada: é só para ninguém dar o mesmo presente.</p>
+
+      <h2 class="titulo-secao">Itens</h2>
+      <p id="sem-itens" class="nota" hidden>Ainda não há itens nesta lista.</p>
+      <ul id="itens" class="itens"></ul>
+    </section>
+  </main>
+
+  <template id="modelo-item">
+    <li class="cartao item">
+      <img class="item-imagem" alt="" width="72" height="72" loading="lazy">
+      <div class="item-texto">
+        <h3 class="item-nome"></h3>
+        <p class="item-preco"></p>
+        <p class="item-estado"></p>
+      </div>
+      <div class="item-acoes">
+        <button type="button" class="botao principal acao-reservar">Vou dar este</button>
+        <button type="button" class="botao secundario acao-pix">Contribuir com Pix</button>
+      </div>
+    </li>
+  </template>
+
+  <dialog id="dialogo-reserva" aria-labelledby="reserva-titulo">
+    <form id="form-reserva" class="dialogo" novalidate>
+      <h2 id="reserva-titulo">Reservar presente</h2>
+      <p id="reserva-item" class="destaque"></p>
+      <label for="reserva-nome">Seu nome</label>
+      <input id="reserva-nome" name="nome" type="text" maxlength="60" autocomplete="name" required>
+      <label for="reserva-recado">Recado (opcional)</label>
+      <textarea id="reserva-recado" name="recado" maxlength="280" rows="3"></textarea>
+      <p class="nota">Não precisa criar conta. Só os donos da lista veem seu nome e o recado.</p>
+      <p id="reserva-erro" class="erro" role="alert" hidden></p>
+      <p id="reserva-ok" class="sucesso" role="status" hidden></p>
+      <div class="dialogo-botoes">
+        <button type="submit" id="reserva-enviar" class="botao principal">Reservar</button>
+        <button type="button" class="botao secundario fechar">Voltar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialogo-pix" aria-labelledby="pix-titulo">
+    <div class="dialogo">
+      <h2 id="pix-titulo">Contribuir com Pix</h2>
+      <p id="pix-para" class="destaque"></p>
+
+      <form id="pix-passo-valor" novalidate>
+        <label for="pix-valor">Valor em reais</label>
+        <input id="pix-valor" name="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 150,00" required>
+        <p id="pix-valor-erro" class="erro" role="alert" hidden></p>
+        <div class="dialogo-botoes">
+          <button type="submit" class="botao principal">Gerar QR Code</button>
+          <button type="button" class="botao secundario fechar">Voltar</button>
+        </div>
+      </form>
+
+      <div id="pix-passo-codigo" hidden>
+        <p id="pix-resumo" class="destaque"></p>
+        <div class="qr-moldura">
+          <canvas id="pix-qr" role="img" aria-label="QR Code do Pix"></canvas>
+        </div>
+        <label for="pix-copia-cola">Pix copia e cola</label>
+        <textarea id="pix-copia-cola" rows="4" readonly></textarea>
+        <button type="button" id="pix-copiar" class="botao secundario">Copiar código</button>
+        <p id="pix-copiado" class="sucesso" role="status" hidden>Código copiado.</p>
+        <p class="nota">No app do banco, confira o nome de quem recebe e o valor antes de pagar.</p>
+        <div class="dialogo-botoes">
+          <button type="button" id="pix-ja-fiz" class="botao principal">Já fiz o Pix</button>
+          <button type="button" class="botao secundario fechar">Voltar</button>
+        </div>
+      </div>
+
+      <form id="pix-passo-aviso" hidden novalidate>
+        <p>Conte quem fez o Pix, para os donos saberem.</p>
+        <label for="pix-nome">Seu nome</label>
+        <input id="pix-nome" name="nome" type="text" maxlength="60" autocomplete="name" required>
+        <label for="pix-recado">Recado (opcional)</label>
+        <textarea id="pix-recado" name="recado" maxlength="280" rows="3"></textarea>
+        <p class="nota">A confirmação é feita pelos donos da lista, quando virem o Pix no extrato.</p>
+        <p id="pix-aviso-erro" class="erro" role="alert" hidden></p>
+        <div class="dialogo-botoes">
+          <button type="submit" id="pix-avisar" class="botao principal">Avisar os donos</button>
+          <button type="button" class="botao secundario fechar">Voltar</button>
+        </div>
+      </form>
+
+      <div id="pix-passo-fim" hidden>
+        <p class="sucesso" role="status">Obrigado! Os donos da lista vão confirmar quando virem o Pix no extrato.</p>
+        <div class="dialogo-botoes">
+          <button type="button" class="botao principal fechar">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
