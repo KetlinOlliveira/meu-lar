@@ -112,6 +112,15 @@ service cloud.firestore {
         && i.atualizadoPor == request.auth.uid;
     }
 
+    // Quanto o item passou a descontar do guardado = quanto o guardado da casa diminuiu.
+    function guardadoConfere(casaId) {
+      let mudancaNoItem = request.resource.data.descontadoDoGuardadoCentavos
+        - resource.data.descontadoDoGuardadoCentavos;
+      let mudancaNaCasa = get(caminhoCasa(casaId)).data.jaGuardadoCentavos
+        - getAfter(caminhoCasa(casaId)).data.jaGuardadoCentavos;
+      return mudancaNoItem == mudancaNaCasa;
+    }
+
     // usuarios/{uid}: cada pessoa lê e grava só o próprio documento.
     match /usuarios/{uid} {
       allow get: if ehDono(uid);
@@ -164,8 +173,25 @@ service cloud.firestore {
 
       match /itens/{itemId} {
         allow get, list: if membro(casaId);
-        allow create, update: if membroDepois(casaId) && itemValido(itemId, request.resource.data);
-        allow delete: if membro(casaId);
+
+        // Item novo não desconta nada do guardado.
+        allow create: if membroDepois(casaId)
+          && itemValido(itemId, request.resource.data)
+          && request.resource.data.descontadoDoGuardadoCentavos == 0;
+
+        // Origem, catálogo e cômodo não mudam. O que muda no descontado do item muda,
+        // ao contrário, no guardado da casa, na mesma gravação: o dinheiro não some nem aparece.
+        allow update: if membroDepois(casaId)
+          && itemValido(itemId, request.resource.data)
+          && request.resource.data.origem == resource.data.origem
+          && request.resource.data.catalogoId == resource.data.catalogoId
+          && request.resource.data.comodoId == resource.data.comodoId
+          && guardadoConfere(casaId);
+
+        // Item do catálogo não se apaga (usa "Não preciso"), a não ser junto com o cômodo dele.
+        allow delete: if membro(casaId)
+          && (resource.data.origem == 'MANUAL'
+            || !existsAfter(/databases/$(database)/documents/casas/$(casaId)/comodos/$(resource.data.comodoId)));
       }
     }
   }
