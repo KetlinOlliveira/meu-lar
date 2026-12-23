@@ -1,0 +1,97 @@
+package com.ketlinolliveira.meular.ui.navegacao
+
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.ketlinolliveira.meular.ui.casa.CasaTela
+import com.ketlinolliveira.meular.ui.catalogo.CatalogoDebug
+import com.ketlinolliveira.meular.ui.componentes.ItemNavegacao
+import com.ketlinolliveira.meular.ui.componentes.NavegacaoInferiorFlutuante
+import com.ketlinolliveira.meular.ui.inicio.InicioTela
+import com.ketlinolliveira.meular.ui.perfil.PerfilTela
+import com.ketlinolliveira.meular.ui.tema.Cores
+import com.ketlinolliveira.meular.ui.tema.animacoesDesligadas
+
+@Composable
+fun NavegacaoPrincipal(navController: NavHostController = rememberNavController()) {
+    val entrada by navController.currentBackStackEntryAsState()
+    val destino = entrada?.destination
+    val abaAtual = AbaPrincipal.entries.firstOrNull { aba -> destino?.hierarchy?.any { it.route == aba.rota } == true }
+
+    val semAnimacao = animacoesDesligadas()
+    val entrar: EnterTransition = if (semAnimacao) EnterTransition.None else fadeIn(tween(180))
+    val sair: ExitTransition = if (semAnimacao) ExitTransition.None else fadeOut(tween(180))
+
+    Scaffold(
+        containerColor = Cores.Fundo,
+        bottomBar = {
+            if (abaAtual != null) {
+                NavegacaoInferiorFlutuante {
+                    AbaPrincipal.entries.forEach { aba ->
+                        ItemNavegacao(
+                            rotulo = stringResource(aba.rotulo),
+                            icone = aba.icone,
+                            selecionado = aba == abaAtual,
+                            onClick = { navController.irParaAba(aba) },
+                        )
+                    }
+                }
+            }
+        },
+    ) { espaco ->
+        NavHost(
+            navController = navController,
+            startDestination = AbaPrincipal.INICIO.rota,
+            modifier = Modifier.padding(espaco),
+            enterTransition = { entrar },
+            exitTransition = { sair },
+            popEnterTransition = { entrar },
+            popExitTransition = { sair },
+        ) {
+            AbaPrincipal.entries.forEach { aba ->
+                composable(aba.rota) {
+                    when (aba) {
+                        AbaPrincipal.INICIO -> InicioTela()
+                        AbaPrincipal.CASA -> CasaTela()
+                        AbaPrincipal.PERFIL -> PerfilTela(
+                            onAbrirCatalogo = if (CatalogoDebug.DISPONIVEL) {
+                                { navController.navigate(Rotas.CATALOGO) }
+                            } else {
+                                null
+                            },
+                        )
+                    }
+                }
+            }
+            if (CatalogoDebug.DISPONIVEL) {
+                composable(Rotas.CATALOGO) {
+                    CatalogoDebug.Tela(onVoltar = { navController.popBackStack() })
+                }
+            }
+        }
+    }
+}
+
+/** Troca de aba sem empilhar telas: cada aba guarda e recupera o próprio estado. */
+private fun NavHostController.irParaAba(aba: AbaPrincipal) {
+    navigate(aba.rota) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}

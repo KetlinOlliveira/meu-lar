@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt-BR">
+    <string name="app_name">Meu Lar</string>
+
+    <!-- Navegação -->
+    <string name="aba_inicio">Início</string>
+    <string name="aba_casa">Casa</string>
+    <string name="aba_perfil">Perfil</string>
+    <string name="voltar">Voltar</string>
+
+    <!-- Telas provisórias -->
+    <string name="inicio_titulo">Olá!</string>
+    <string name="inicio_provisorio">Aqui vão aparecer quanto falta, quando a casa fica pronta e os próximos passos.</string>
+    <string name="casa_titulo">Sua casa</string>
+    <string name="casa_provisorio">Aqui vão aparecer os cômodos e os itens de cada um.</string>
+    <string name="perfil_titulo">Perfil</string>
+    <string name="perfil_provisorio">Aqui vão aparecer sua conta, quem mora com você e o convite.</string>
+    <string name="em_construcao">Em construção</string>
+
+    <!-- Prioridade -->
+    <string name="prioridade_essencial" tools:ignore="Typos">Essencial</string>
+    <string name="prioridade_importante">Importante</string>
+    <string name="prioridade_pode_esperar">Pode esperar</string>
+
+    <!-- Componentes -->
+    <string name="contador_diminuir">Diminuir %1$s</string>
+    <string name="contador_aumentar">Aumentar %1$s</string>
+    <string name="dinheiro_prefixo">R$</string>
+    <string name="dinheiro_vazio_dica">Deixe em branco se ainda não sabe</string>
+    <string name="progresso_porcentagem">%1$d%%</string>
+
+    <!-- Catálogo (só debug, mas o texto fica aqui para não duplicar) -->
+    <string name="catalogo_titulo">Catálogo de componentes</string>
+    <string name="catalogo_abrir">Abrir catálogo de componentes</string>
+</resources>

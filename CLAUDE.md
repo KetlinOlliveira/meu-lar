@@ -1,0 +1,89 @@
+# Meu Lar
+
+App Android para uma pessoa ou casal descobrir quanto custa montar a casa, o que comprar primeiro e quando ela fica pronta. Uso pessoal de duas pessoas e portfólio. Não será publicado na Play Store.
+
+## Como trabalhar comigo
+- Responda em português do Brasil. Nomes de domínio no código também em português, sem acento (`Comodo`, `precoEstimadoCentavos`).
+- É meu primeiro projeto em Kotlin. No fim de cada etapa, explique em até 10 linhas os conceitos novos que usou e onde estão no código.
+- Não invente dados. Preço, fator regional ou informação sem fonte fica nulo e aparece como pendente.
+- Faça só a etapa pedida. Se algo estiver ambíguo e mudar o resultado, pergunte antes.
+- Antes de adicionar uma biblioteca, confira a versão estável atual na documentação oficial. Não confie na memória para versões.
+- Terminou quando compila, os testes passam e você me disse como testar no celular. Se algo não foi testado, diga.
+
+## Tecnologia
+- Kotlin, Jetpack Compose, Material 3, Navigation Compose, ViewModel com StateFlow, Coroutines, Hilt. minSdk 26. Um módulo `app`.
+- Firebase no plano gratuito Spark: Authentication, Firestore, Hosting. Não use Cloud Functions nem Cloud Storage, pois exigem plano pago.
+- Firebase pelo BoM, com os módulos principais (`firebase-auth`, `firebase-firestore`). Os módulos `-ktx` foram descontinuados.
+- O cache offline do Firestore basta. Não use Room.
+- Página da lista de presentes: HTML, CSS e JavaScript puros em `web/`, no Firebase Hosting.
+- Testes: JUnit para o domínio, Firebase Emulator para as regras de segurança.
+
+## Pastas
+```
+app/src/main/java/com/ketlinolliveira/meular/
+  dominio/   modelos e cálculos, sem Android nem Firebase
+  dados/     repositórios, Firestore, catálogo
+  ui/        tema, componentes, uma pasta por tela
+app/src/main/assets/catalogo.json
+firebase/    firestore.rules, firebase.json, testes das regras
+web/         página pública da lista e do convite
+```
+Fluxo: tela → ViewModel → repositório → Firestore. A tela não acessa o Firebase.
+
+## Dados no Firestore
+Dinheiro é sempre inteiro em centavos (`Long`). Campo sem valor é `null`, nunca zero.
+```
+usuarios/{uid}            nome, email, casaAtivaId
+casas/{casaId}            donoId, membros[uid] (máximo 2), fase, comQuem, uf, dataMudanca?,
+                          guardarPorMesCentavos?, jaGuardadoCentavos, ultimoConvite?,
+                          imovel { pretende, tipo, mobilia, quartos, banheiros, usoQuartos[] }
+casas/{casaId}/comodos/{comodoId}   tipo, nome, ordem
+casas/{casaId}/itens/{itemId}       comodoId, catalogoId?, nome, prioridade, ordem, situacao,
+                          origem, precoEstimadoCentavos?, precoEditadoCentavos?, valorPagoCentavos?,
+                          descontadoDoGuardadoCentavos, resolvidoEm?, atualizadoPor
+convites/{codigo}         casaId, criadoPor, expiraEm
+listas/{slug}             casaId, titulo, mensagem, ativa, pix { chave, nome, cidade }?
+listas/{slug}/itens/{itemId}        nome, icone, precoCentavos?, reservado
+listas/{slug}/reservas/{itemId}     nome, mensagem?, uid
+listas/{slug}/contribuicoes/{id}    nome, valorCentavos, mensagem?, situacao, uid
+```
+- `fase`: SONHANDO, VOU_ME_MUDAR, COMPREI_NA_PLANTA, JA_MORO
+- `comQuem`: SOZINHO, PARCEIRO, AMIGOS
+- `pretende`: ALUGAR, COMPRAR. `tipo`: APARTAMENTO, CASA, KITNET, REPUBLICA. `mobilia`: VAZIO, SEMI, MOBILIADO
+- `usoQuartos`: DORMIR, VISITAS, CRIANCA, ESCRITORIO
+- `prioridade`: ESSENCIAL, IMPORTANTE, PODE_ESPERAR
+- `situacao`: FALTA, JA_TENHO, COMPREI, NAO_PRECISO
+- `origem`: CATALOGO, IMOVEL, MANUAL
+- `contribuicoes.situacao`: INFORMADA, CONFIRMADA
+- Item do catálogo tem id fixo `{comodoId}_{catalogoId}`, para refazer o plano sem duplicar.
+
+## Regras de cálculo
+- Preço vigente = `precoEditadoCentavos`, senão `precoEstimadoCentavos`.
+- Preço estimado = preço base do catálogo × fator do estado. Fator sem fonte = 1,00. Hoje todos estão assim, então a tela diz "estimativa nacional", nunca "preço da sua região".
+- O preço base do catálogo é o meio de uma faixa pesquisada. `precoMinCentavos`, `precoMaxCentavos`, `precoFonte`, `precoData` e `precoConfianca` (ALTA ou MEDIA) ficam no catálogo e não são copiados para o Firestore.
+- Resolvido = JA_TENHO ou COMPREI. NAO_PRECISO sai de todas as contas.
+- Porcentagem montada = essenciais resolvidos ÷ essenciais válidos, arredondada. Exemplo: 2 de 16 = 13%.
+- Falta do essencial = soma dos preços vigentes dos essenciais em FALTA.
+- Meses = teto((falta − já guardado) ÷ guardar por mês), mínimo 0. Exemplo: R$ 5.820, nada guardado, R$ 900 por mês, em dezembro de 2026 = 7 meses = julho de 2027.
+- Custo da casa inteira = soma dos valores pagos + preços vigentes de tudo que está em FALTA. Comprado sem valor pago informado usa o preço vigente.
+- Ordem de compra = prioridade, depois preço vigente crescente, depois `ordem`. Sem preço vai para o fim da sua prioridade.
+- Próximos passos = os 3 primeiros itens em FALTA nessa ordem, na casa inteira.
+- Todo total devolve também quantos itens ficaram sem preço, e a tela mostra essa quantidade. Havendo essencial sem preço, a previsão aparece como parcial.
+
+## Visual
+Layout inspirado no app Meu Kanto, identidade própria. Limpo, escuro, sem exagero.
+- Fundo `#15111F`, cartão `#2C3848`, ação `#FCB072` com texto `#15111F`, apoio `#9FD8C4`.
+- Texto `#F4F1EC`, texto secundário `#A9B4C0`.
+- Essencial `#FF8A7A`, Importante `#F2D06B`, Pode esperar `#9FD8C4`. Sempre com ícone e nome, nunca só a cor.
+- Só tema escuro. Cantos de 20 dp nos cartões, botões em formato de pílula, toque mínimo de 48 dp.
+- Imagens em `res/drawable-nodpi/`, com nome `item_{id}` e `comodo_{id}`. Se faltar uma, use um substituto neutro.
+- Texto de interface em `strings.xml`. Moeda e data em pt-BR.
+- Respeite a opção do sistema de remover animações.
+
+## Segurança
+- Só membros leem e gravam a casa e o que está dentro dela. As regras exigem login por senha, pois visitantes da lista usam login anônimo.
+- `convites` e `listas`: permitir `get` por código, negar `list`. Códigos aleatórios de `SecureRandom`, com pelo menos 10 caracteres.
+- Nunca versione `google-services.json`, chaves de assinatura, senhas nem a chave Pix.
+
+## Fora do escopo
+Comparar preços em lojas, assinatura, política de privacidade, termos de uso, receber ou confirmar Pix automaticamente.

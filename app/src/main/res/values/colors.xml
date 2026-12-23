@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Só o que o sistema usa fora do Compose. As cores do app ficam em ui/tema/Cores.kt. -->
+    <color name="fundo">#FF15111F</color>
+    <color name="acao">#FFFCB072</color>
+</resources>

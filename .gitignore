@@ -1,0 +1,34 @@
+# Gradle e Android Studio
+.gradle/
+build/
+.kotlin/
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Configuração local da máquina (caminho do SDK)
+local.properties
+
+# Firebase: nunca versionar
+google-services.json
+**/google-services.json
+.firebase/
+firebase/*-debug.log
+
+# Chaves de assinatura e senhas
+*.jks
+*.keystore
+*.p12
+*.pem
+keystore.properties
+signing.properties
+
+# Segredos e variáveis de ambiente
+.env
+.env.*
+
+# Estado local do Claude Code
+.claude/scheduled_tasks.lock
+.claude/settings.local.json
