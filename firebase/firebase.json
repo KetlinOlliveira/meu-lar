@@ -18,15 +18,8 @@
     }
   },
   "hosting": {
-    "public": "../web",
-    "ignore": [
-      "**/.*",
-      "**/node_modules/**",
-      "package.json",
-      "copiar-imagens.mjs",
-      "testes/**",
-      "js/config.exemplo.js"
-    ],
+    "public": "publico",
+    "ignore": ["**/.*"],
     "cleanUrls": true,
     "rewrites": [
       {

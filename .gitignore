@@ -35,3 +35,6 @@ signing.properties
 
 # Configuração do Firebase da página (gerada por projeto)
 web/js/config.js
+
+# Cópia da página feita por firebase/copiar-pagina.mjs
+firebase/publico/
