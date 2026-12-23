@@ -24,11 +24,16 @@ android {
         versionName = "0.1.0"
     }
 
+    // Para testar com o Firebase Emulator no lugar do projeto de verdade (só no debug):
+    // ./gradlew installDebug -Pmeular.emulador=true (e npm run emulador, dentro de firebase/)
+    val emulador = providers.gradleProperty("meular.emulador").orNull == "true"
+    // O app não vai para a Play Store: quem quiser instalar a versão de release no próprio celular
+    // (para medir desempenho, por exemplo) assina com a chave de debug da máquina.
+    // ./gradlew installRelease -Pmeular.releaseComChaveDebug=true
+    val releaseComChaveDebug = providers.gradleProperty("meular.releaseComChaveDebug").orNull == "true"
+
     buildTypes {
         debug {
-            // Para testar com o Firebase Emulator no lugar do projeto de verdade:
-            // ./gradlew installDebug -Pmeular.emulador=true (e npm run emulador, dentro de firebase/)
-            val emulador = providers.gradleProperty("meular.emulador").orNull == "true"
             buildConfigField("boolean", "USAR_EMULADOR", emulador.toString())
         }
         release {
@@ -36,6 +41,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (releaseComChaveDebug) signingConfig = signingConfigs.getByName("debug")
         }
     }
 

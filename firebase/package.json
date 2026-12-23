@@ -6,7 +6,7 @@
   "scripts": {
     "test": "firebase emulators:exec --only firestore --project demo-meular \"node --test\"",
     "publicar-regras": "firebase deploy --only firestore:rules",
-    "emulador": "node copiar-pagina.mjs && firebase emulators:start --only auth,firestore,hosting --project meu-lar-c95d9",
+    "emulador": "node copiar-pagina.mjs && firebase emulators:start --only auth,firestore,hosting",
     "publicar-pagina": "node copiar-pagina.mjs && firebase deploy --only hosting"
   },
   "devDependencies": {
