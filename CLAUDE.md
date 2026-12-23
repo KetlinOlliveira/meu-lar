@@ -37,7 +37,7 @@ Dinheiro é sempre inteiro em centavos (`Long`). Campo sem valor é `null`, nunc
 usuarios/{uid}            nome, email, casaAtivaId
 casas/{casaId}            donoId, membros[uid] (máximo 2), fase, comQuem, uf, dataMudanca?,
                           guardarPorMesCentavos?, jaGuardadoCentavos, ultimoConvite?,
-                          imovel { pretende, tipo, mobilia, quartos, banheiros, usoQuartos[] }
+                          listaSlug?, imovel { pretende, tipo, mobilia, quartos, banheiros, usoQuartos[] }
 casas/{casaId}/comodos/{comodoId}   tipo, nome, ordem, icone?
 casas/{casaId}/itens/{itemId}       comodoId, catalogoId?, nome, icone?, prioridade, ordem, situacao,
                           origem, precoEstimadoCentavos?, precoEditadoCentavos?, valorPagoCentavos?,
