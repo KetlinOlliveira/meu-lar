@@ -2,7 +2,7 @@ package com.ketlinolliveira.meular.ui.tema
 
 import androidx.compose.ui.graphics.Color
 
-/** Paleta do CLAUDE.md. Use os nomes daqui, nunca o hexadecimal solto na tela. */
+/** Paleta do app. Use os nomes daqui, nunca o hexadecimal solto na tela. */
 object Cores {
     val Fundo = Color(0xFF15111F)
     val Cartao = Color(0xFF2C3848)

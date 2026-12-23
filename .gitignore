@@ -29,6 +29,6 @@ signing.properties
 .env
 .env.*
 
-# Estado local do Claude Code
+# Arquivos locais de ferramentas de desenvolvimento
 .claude/scheduled_tasks.lock
 .claude/settings.local.json
