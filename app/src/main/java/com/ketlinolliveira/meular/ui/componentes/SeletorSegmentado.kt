@@ -1,8 +1,9 @@
 package com.ketlinolliveira.meular.ui.componentes
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -12,14 +13,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -36,6 +41,7 @@ private val RecuoTexto = 8.dp
  * Escolha única entre 2 a 4 opções curtas, lado a lado (ex.: Alugar | Comprar).
  * Se alguma palavra não couber inteira no segmento (fonte grande, tela estreita),
  * as opções passam a ficar uma embaixo da outra, em vez de partir a palavra no meio.
+ * icone e corIcone são opcionais: servem para mostrar, por exemplo, o ícone de cada prioridade.
  */
 @Composable
 fun <T> SeletorSegmentado(
@@ -44,6 +50,8 @@ fun <T> SeletorSegmentado(
     rotulo: @Composable (T) -> String,
     onSelecionar: (T) -> Unit,
     modifier: Modifier = Modifier,
+    icone: (T) -> Int? = { null },
+    corIcone: (T) -> Color = { Cores.Texto },
 ) {
     val rotulos = opcoes.map { rotulo(it) }
     val estilo = MaterialTheme.typography.labelLarge
@@ -68,13 +76,13 @@ fun <T> SeletorSegmentado(
         if (empilhar) {
             Column(fundo, verticalArrangement = Arrangement.spacedBy(Folga)) {
                 opcoes.forEachIndexed { i, opcao ->
-                    Segmento(rotulos[i], opcao == selecionada, { onSelecionar(opcao) }, Modifier.fillMaxWidth())
+                    Segmento(rotulos[i], icone(opcao), corIcone(opcao), opcao == selecionada, { onSelecionar(opcao) }, Modifier.fillMaxWidth())
                 }
             }
         } else {
             Row(fundo.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Folga)) {
                 opcoes.forEachIndexed { i, opcao ->
-                    Segmento(rotulos[i], opcao == selecionada, { onSelecionar(opcao) }, Modifier.weight(1f).fillMaxHeight())
+                    Segmento(rotulos[i], icone(opcao), corIcone(opcao), opcao == selecionada, { onSelecionar(opcao) }, Modifier.weight(1f).fillMaxHeight())
                 }
             }
         }
@@ -82,16 +90,34 @@ fun <T> SeletorSegmentado(
 }
 
 @Composable
-private fun Segmento(texto: String, ativo: Boolean, onClick: () -> Unit, modifier: Modifier) {
-    Box(
+private fun Segmento(
+    texto: String,
+    @DrawableRes icone: Int?,
+    corIcone: Color,
+    ativo: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier,
+) {
+    // Borda discreta mesmo sem seleção, igual à dos campos, para mostrar onde dá para tocar.
+    Row(
         modifier = modifier
             .heightIn(min = Medidas.ToqueMinimo)
             .clip(FormatoCartao)
             .background(if (ativo) Cores.Acao else Cores.Cartao)
+            .border(1.dp, if (ativo) Cores.Acao else Cores.Contorno, FormatoCartao)
             .selectable(selected = ativo, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = RecuoTexto, vertical = 10.dp),
-        contentAlignment = Alignment.Center,
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (icone != null) {
+            Icon(
+                painterResource(icone),
+                contentDescription = null, // o nome ao lado já diz a opção
+                tint = if (ativo) Cores.TextoSobreAcao else corIcone,
+                modifier = Modifier.size(16.dp),
+            )
+        }
         Text(
             text = texto,
             style = MaterialTheme.typography.labelLarge,
