@@ -1,7 +1,10 @@
 package com.ketlinolliveira.meular.dados
 
 import com.google.firebase.auth.FirebaseAuth
+import com.ketlinolliveira.meular.BuildConfig
 import com.google.firebase.firestore.FirebaseFirestore
+import com.ketlinolliveira.meular.dados.catalogo.RepositorioCatalogo
+import com.ketlinolliveira.meular.dados.catalogo.RepositorioCatalogoAssets
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -16,18 +19,32 @@ object ModuloFirebase {
     @Provides
     @Singleton
     fun auth(): FirebaseAuth = FirebaseAuth.getInstance().apply {
+        if (BuildConfig.USAR_EMULADOR) useEmulator(HOST_EMULADOR, PORTA_AUTH)
         useAppLanguage() // e-mail de recuperação no idioma do celular
     }
 
     @Provides
     @Singleton
-    fun firestore(): FirebaseFirestore = FirebaseFirestore.getInstance()
+    fun firestore(): FirebaseFirestore = FirebaseFirestore.getInstance().apply {
+        if (BuildConfig.USAR_EMULADOR) useEmulator(HOST_EMULADOR, PORTA_FIRESTORE)
+    }
+
+    // 10.0.2.2 é o computador, visto de dentro do emulador do Android.
+    private const val HOST_EMULADOR = "10.0.2.2"
+    private const val PORTA_AUTH = 9099
+    private const val PORTA_FIRESTORE = 8080
 }
 
-/** Quem pede RepositorioConta recebe a versão com Firebase. Nos testes, entra uma falsa. */
+/** Quem pede um repositório recebe a versão de verdade. Nos testes, entra uma falsa. */
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class ModuloRepositorios {
     @Binds
     abstract fun repositorioConta(impl: RepositorioContaFirebase): RepositorioConta
+
+    @Binds
+    abstract fun repositorioCasa(impl: RepositorioCasaFirebase): RepositorioCasa
+
+    @Binds
+    abstract fun repositorioCatalogo(impl: RepositorioCatalogoAssets): RepositorioCatalogo
 }

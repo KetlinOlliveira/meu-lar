@@ -60,6 +60,94 @@
     <string name="perfil_provisorio">Aqui vão aparecer quem mora com você e o convite.</string>
     <string name="em_construcao">Em construção</string>
 
+    <!-- Questionário -->
+    <string name="continuar">Continuar</string>
+    <string name="concluir">Concluir</string>
+    <plurals name="concluir_com_itens">
+        <item quantity="one">Concluir · %1$d item</item>
+        <item quantity="many">Concluir · %1$d itens</item>
+        <item quantity="other">Concluir · %1$d itens</item>
+    </plurals>
+    <string name="salvando">Salvando…</string>
+    <string name="questionario_progresso">%1$d de %2$d</string>
+    <string name="questionario_progresso_descricao">Passo %1$d de %2$d</string>
+    <string name="erro_salvar_casa">Não deu para salvar sua casa. Confira a internet e tente de novo.</string>
+    <string name="ok">OK</string>
+    <string name="cancelar">Cancelar</string>
+
+    <!-- Passo 1 -->
+    <string name="fase_titulo">Em que fase está o seu lar?</string>
+    <string name="fase_sonhando">Ainda estou sonhando</string>
+    <string name="fase_sonhando_descricao">Sem imóvel nem data</string>
+    <string name="fase_vou_me_mudar">Vou me mudar</string>
+    <string name="fase_vou_me_mudar_descricao">Já tenho o lugar ou estou procurando</string>
+    <string name="fase_comprei_na_planta">Comprei na planta</string>
+    <string name="fase_comprei_na_planta_descricao">Esperando as chaves</string>
+    <string name="fase_ja_moro">Já moro no meu lar</string>
+    <string name="fase_ja_moro_descricao">Mas ainda falta coisa</string>
+
+    <!-- Passo 2 -->
+    <string name="ritmo_titulo">Com quem você vai morar e em que ritmo?</string>
+    <string name="ritmo_com_quem">Com quem</string>
+    <string name="com_quem_sozinho">Sozinho(a)</string>
+    <string name="com_quem_parceiro">Com parceiro(a)</string>
+    <string name="com_quem_amigos">Com amigos</string>
+    <string name="ritmo_data">Data da mudança</string>
+    <string name="ritmo_data_opcional">Opcional</string>
+    <string name="ritmo_data_escolher">Escolher data</string>
+    <string name="ritmo_data_trocar">Trocar data</string>
+    <string name="ritmo_data_tirar">Tirar data</string>
+    <string name="ritmo_guardar">Quanto vai guardar por mês</string>
+    <string name="mensal_outro">Outro valor</string>
+    <string name="mensal_nao_sei">Ainda não sei</string>
+    <string name="mensal_outro_campo">Valor por mês</string>
+    <string name="ritmo_ja_guardou">Quanto já guardou</string>
+    <string name="ritmo_ja_guardou_dica">Só o que é para a casa. Em branco conta como nada guardado.</string>
+
+    <!-- Passo 3 -->
+    <string name="imovel_titulo">Como você imagina o seu imóvel?</string>
+    <string name="imovel_pretende">Vai alugar ou comprar?</string>
+    <string name="pretende_alugar">Alugar</string>
+    <string name="pretende_comprar">Comprar</string>
+    <string name="imovel_tipo">Tipo de imóvel</string>
+    <string name="tipo_apartamento">Apartamento</string>
+    <string name="tipo_casa">Casa</string>
+    <string name="tipo_kitnet">Kitnet</string>
+    <string name="tipo_republica">República</string>
+    <string name="imovel_mobilia">Como ele vem?</string>
+    <string name="mobilia_vazio">Vazio</string>
+    <string name="mobilia_vazio_descricao">Sem móveis nem eletrodomésticos. Tudo entra na sua lista.</string>
+    <string name="mobilia_semi">Semi-mobiliado</string>
+    <string name="mobilia_semi_descricao">Vem com fogão, geladeira e chuveiro.</string>
+    <string name="mobilia_mobiliado">Mobiliado</string>
+    <string name="mobilia_mobiliado_descricao">Vem com os móveis principais, como cama, guarda-roupa, sofá e máquina de lavar.</string>
+    <string name="imovel_quartos">Quartos</string>
+    <string name="imovel_banheiros">Banheiros</string>
+    <string name="imovel_uso_titulo">Para que serve cada quarto?</string>
+    <string name="imovel_uso_quarto1">O Quarto 1 é sempre para dormir.</string>
+    <string name="imovel_quarto_n">Quarto %1$d</string>
+    <string name="uso_dormir">Dormir</string>
+    <string name="uso_visitas">Visitas</string>
+    <string name="uso_crianca">Criança</string>
+    <string name="uso_escritorio">Escritório</string>
+    <string name="imovel_uf">Estado onde pretende morar</string>
+    <string name="imovel_uf_escolher">Escolher estado</string>
+    <string name="imovel_uf_trocar">Trocar estado</string>
+    <string name="imovel_uf_nome">%1$s (%2$s)</string>
+    <string name="imovel_uf_dica">Por enquanto os preços são uma estimativa nacional.</string>
+
+    <!-- Passo 4 -->
+    <string name="ja_tenho_titulo">O que você já tem?</string>
+    <string name="ja_tenho_subtitulo">Marque o que já é seu. Pode deixar em branco e marcar depois.</string>
+    <string name="ja_tenho_marcar_todos">Marcar todos</string>
+    <string name="ja_tenho_desmarcar_todos">Desmarcar todos</string>
+    <string name="ja_tenho_vem_com_imovel">Vem com o imóvel</string>
+    <plurals name="ja_tenho_comodo_descricao">
+        <item quantity="one">%1$s, %2$d item marcado</item>
+        <item quantity="many">%1$s, %2$d itens marcados</item>
+        <item quantity="other">%1$s, %2$d itens marcados</item>
+    </plurals>
+
     <!-- Prioridade -->
     <string name="prioridade_essencial" tools:ignore="Typos">Essencial</string>
     <string name="prioridade_importante">Importante</string>

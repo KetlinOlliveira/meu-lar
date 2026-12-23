@@ -5,7 +5,8 @@
   "description": "Regras do Firestore do Meu Lar e os testes delas no Firebase Emulator.",
   "scripts": {
     "test": "firebase emulators:exec --only firestore --project demo-meular \"node --test\"",
-    "publicar-regras": "firebase deploy --only firestore:rules"
+    "publicar-regras": "firebase deploy --only firestore:rules",
+    "emulador": "firebase emulators:start --only auth,firestore --project meu-lar-c95d9"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",

@@ -25,7 +25,14 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Para testar com o Firebase Emulator no lugar do projeto de verdade:
+            // ./gradlew installDebug -Pmeular.emulador=true (e npm run emulador, dentro de firebase/)
+            val emulador = providers.gradleProperty("meular.emulador").orNull == "true"
+            buildConfigField("boolean", "USAR_EMULADOR", emulador.toString())
+        }
         release {
+            buildConfigField("boolean", "USAR_EMULADOR", "false")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -39,6 +46,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

@@ -21,6 +21,97 @@ service cloud.firestore {
       return nome == null || (nome is string && nome.size() >= 1 && nome.size() <= 60);
     }
 
+    function caminhoCasa(casaId) {
+      return /databases/$(database)/documents/casas/$(casaId);
+    }
+
+    // Membro da casa como ela está gravada agora. Serve para ler e apagar.
+    function membro(casaId) {
+      return logadoComSenha() && request.auth.uid in get(caminhoCasa(casaId)).data.membros;
+    }
+
+    // Membro da casa como ela vai ficar depois desta gravação. Num lote que cria a casa
+    // junto com os cômodos e os itens, get() ainda não acha a casa; getAfter() acha.
+    function membroDepois(casaId) {
+      return logadoComSenha()
+        && casaId is string
+        && request.auth.uid in getAfter(caminhoCasa(casaId)).data.membros;
+    }
+
+    function centavosOuNull(valor) {
+      return valor == null || (valor is int && valor >= 0);
+    }
+
+    function textoEntre(valor, minimo, maximo) {
+      return valor is string && valor.size() >= minimo && valor.size() <= maximo;
+    }
+
+    // Limites do questionário. Também seguram o tamanho do lote que cria o plano.
+    function imovelValido(i) {
+      return i is map
+        && i.keys().hasOnly(['pretende', 'tipo', 'mobilia', 'quartos', 'banheiros', 'usoQuartos'])
+        && i.keys().hasAll(['pretende', 'tipo', 'mobilia', 'quartos', 'banheiros', 'usoQuartos'])
+        && i.pretende in ['ALUGAR', 'COMPRAR']
+        && i.tipo in ['APARTAMENTO', 'CASA', 'KITNET', 'REPUBLICA']
+        && i.mobilia in ['VAZIO', 'SEMI', 'MOBILIADO']
+        && i.quartos is int && i.quartos >= 1 && i.quartos <= 6
+        && i.banheiros is int && i.banheiros >= 1 && i.banheiros <= 5
+        && i.usoQuartos is list && i.usoQuartos.size() == i.quartos
+        && i.usoQuartos.toSet().hasOnly(['DORMIR', 'VISITAS', 'CRIANCA', 'ESCRITORIO'])
+        && i.usoQuartos[0] == 'DORMIR';
+    }
+
+    function casaValida(c) {
+      return c.keys().hasOnly(['donoId', 'membros', 'fase', 'comQuem', 'uf', 'dataMudanca',
+          'guardarPorMesCentavos', 'jaGuardadoCentavos', 'ultimoConvite', 'imovel'])
+        && c.keys().hasAll(['donoId', 'membros', 'fase', 'comQuem', 'uf', 'dataMudanca',
+          'guardarPorMesCentavos', 'jaGuardadoCentavos', 'ultimoConvite', 'imovel'])
+        && c.donoId is string
+        && c.membros is list && c.membros.size() >= 1 && c.membros.size() <= 2
+        && c.donoId in c.membros
+        && c.fase in ['SONHANDO', 'VOU_ME_MUDAR', 'COMPREI_NA_PLANTA', 'JA_MORO']
+        && c.comQuem in ['SOZINHO', 'PARCEIRO', 'AMIGOS']
+        && c.uf in ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA',
+          'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO']
+        // Data sem hora, como texto "2027-07-15", para não mudar de dia com o fuso.
+        && (c.dataMudanca == null || (c.dataMudanca is string && c.dataMudanca.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')))
+        && (c.guardarPorMesCentavos == null || (c.guardarPorMesCentavos is int && c.guardarPorMesCentavos > 0))
+        && c.jaGuardadoCentavos is int && c.jaGuardadoCentavos >= 0
+        && (c.ultimoConvite == null || c.ultimoConvite is string)
+        && imovelValido(c.imovel);
+    }
+
+    function comodoValido(c) {
+      return c.keys().hasOnly(['tipo', 'nome', 'ordem'])
+        && c.keys().hasAll(['tipo', 'nome', 'ordem'])
+        && textoEntre(c.tipo, 1, 40)
+        && textoEntre(c.nome, 1, 60)
+        && c.ordem is int && c.ordem >= 0;
+    }
+
+    // Item do catálogo tem id fixo {comodoId}_{catalogoId}: o mesmo item nunca entra duas vezes.
+    function itemValido(itemId, i) {
+      return i.keys().hasOnly(['comodoId', 'catalogoId', 'nome', 'prioridade', 'ordem', 'situacao',
+          'origem', 'precoEstimadoCentavos', 'precoEditadoCentavos', 'valorPagoCentavos',
+          'descontadoDoGuardadoCentavos', 'resolvidoEm', 'atualizadoPor'])
+        && i.keys().hasAll(['comodoId', 'catalogoId', 'nome', 'prioridade', 'ordem', 'situacao',
+          'origem', 'precoEstimadoCentavos', 'precoEditadoCentavos', 'valorPagoCentavos',
+          'descontadoDoGuardadoCentavos', 'resolvidoEm', 'atualizadoPor'])
+        && textoEntre(i.comodoId, 1, 60)
+        && (i.catalogoId == null || (i.catalogoId is string && itemId == i.comodoId + '_' + i.catalogoId))
+        && textoEntre(i.nome, 1, 80)
+        && i.prioridade in ['ESSENCIAL', 'IMPORTANTE', 'PODE_ESPERAR']
+        && i.ordem is int && i.ordem >= 0
+        && i.situacao in ['FALTA', 'JA_TENHO', 'COMPREI', 'NAO_PRECISO']
+        && i.origem in ['CATALOGO', 'IMOVEL', 'MANUAL']
+        && centavosOuNull(i.precoEstimadoCentavos)
+        && centavosOuNull(i.precoEditadoCentavos)
+        && centavosOuNull(i.valorPagoCentavos)
+        && i.descontadoDoGuardadoCentavos is int && i.descontadoDoGuardadoCentavos >= 0
+        && (i.resolvidoEm == null || i.resolvidoEm is timestamp)
+        && i.atualizadoPor == request.auth.uid;
+    }
+
     // usuarios/{uid}: cada pessoa lê e grava só o próprio documento.
     match /usuarios/{uid} {
       allow get: if ehDono(uid);
@@ -32,14 +123,50 @@ service cloud.firestore {
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.casaAtivaId == null;
 
-      // O e-mail não muda por aqui. casaAtivaId será amarrado às casas na próxima etapa.
+      // O e-mail não muda por aqui. casaAtivaId só aponta para uma casa da qual a pessoa é membro.
+      // getAfter enxerga a casa mesmo quando ela é criada no mesmo lote.
       allow update: if ehDono(uid)
         && request.resource.data.keys().hasOnly(['nome', 'email', 'casaAtivaId'])
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nome', 'casaAtivaId'])
         && nomeValido(request.resource.data.nome)
-        && (request.resource.data.casaAtivaId == null || request.resource.data.casaAtivaId is string);
+        && (request.resource.data.casaAtivaId == null || membroDepois(request.resource.data.casaAtivaId));
 
       // Sem list (ninguém lista usuários) e sem delete.
+    }
+
+    // casas/{casaId}: só os membros leem e gravam a casa e o que está dentro dela.
+    match /casas/{casaId} {
+      allow get: if logadoComSenha() && request.auth.uid in resource.data.membros;
+      // Listar só funciona filtrando pelas casas da própria pessoa (membros array-contains uid).
+      allow list: if logadoComSenha() && request.auth.uid in resource.data.membros;
+
+      // Quem cria é o dono e o único membro. O convite vem depois.
+      allow create: if logadoComSenha()
+        && request.resource.data.donoId == request.auth.uid
+        && request.resource.data.membros == [request.auth.uid]
+        && request.resource.data.ultimoConvite == null
+        && casaValida(request.resource.data);
+
+      // Dono, membros e convite não mudam por aqui. Regravar a casa igual (lote repetido) passa.
+      allow update: if logadoComSenha()
+        && request.auth.uid in resource.data.membros
+        && casaValida(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['fase', 'comQuem', 'uf', 'dataMudanca', 'guardarPorMesCentavos', 'jaGuardadoCentavos', 'imovel']);
+
+      // Sem delete da casa por enquanto.
+
+      match /comodos/{comodoId} {
+        allow get, list: if membro(casaId);
+        allow create, update: if membroDepois(casaId) && comodoValido(request.resource.data);
+        allow delete: if membro(casaId);
+      }
+
+      match /itens/{itemId} {
+        allow get, list: if membro(casaId);
+        allow create, update: if membroDepois(casaId) && itemValido(itemId, request.resource.data);
+        allow delete: if membro(casaId);
+      }
     }
   }
 }

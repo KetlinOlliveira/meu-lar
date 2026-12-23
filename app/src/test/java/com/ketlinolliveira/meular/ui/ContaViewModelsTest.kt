@@ -7,6 +7,7 @@ import com.ketlinolliveira.meular.dominio.ErroConta
 import com.ketlinolliveira.meular.dominio.Sessao
 import com.ketlinolliveira.meular.ui.criarconta.CriarContaViewModel
 import com.ketlinolliveira.meular.ui.entrar.EntrarViewModel
+import com.ketlinolliveira.meular.ui.navegacao.EstadoRaiz
 import com.ketlinolliveira.meular.ui.navegacao.RaizViewModel
 import com.ketlinolliveira.meular.ui.recuperarsenha.RecuperarSenhaViewModel
 import org.junit.Assert.assertEquals
@@ -37,7 +38,7 @@ class ContaViewModelsTest {
 
         repo.estadoSessao.value = Sessao.Logado("ana", "ana@exemplo.com")
         assertEquals(1, repo.chamadasGarantir)
-        assertEquals(Sessao.Logado("ana", "ana@exemplo.com"), raiz.sessao.value)
+        assertEquals(EstadoRaiz.SemCasa("ana"), raiz.estado.value)
     }
 
     @Test
@@ -45,7 +46,7 @@ class ContaViewModelsTest {
         val repo = RepositorioContaFalso(Sessao.Logado("ana", "ana@exemplo.com"))
         val raiz = RaizViewModel(repo)
         repo.sair()
-        assertEquals(Sessao.Deslogado, raiz.sessao.value)
+        assertEquals(EstadoRaiz.Deslogado, raiz.estado.value)
     }
 
     // --- entrar ---

@@ -106,6 +106,9 @@ class RepositorioContaFirebase @Inject constructor(
                 trySend(null)
                 return@addSnapshotListener
             }
+            // Documento que falta só no cache (aparelho novo, ainda sem resposta do servidor):
+            // espera o servidor, para não mandar ao questionário quem já tem casa.
+            if (foto != null && !foto.exists() && foto.metadata.isFromCache) return@addSnapshotListener
             trySend(foto?.paraUsuario())
         }
         awaitClose { registro.remove() }
