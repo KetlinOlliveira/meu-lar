@@ -164,10 +164,10 @@ private fun FlowRowBotoes(conteudo: @Composable () -> Unit) {
     ) { conteudo() }
 }
 
-private val FORMATO_DATA: DateTimeFormatter =
+internal val FORMATO_DATA: DateTimeFormatter =
     DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", Locale.forLanguageTag("pt-BR"))
 
-private fun ComQuem.rotulo(): Int = when (this) {
+internal fun ComQuem.rotulo(): Int = when (this) {
     ComQuem.SOZINHO -> R.string.com_quem_sozinho
     ComQuem.PARCEIRO -> R.string.com_quem_parceiro
     ComQuem.AMIGOS -> R.string.com_quem_amigos

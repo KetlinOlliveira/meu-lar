@@ -65,9 +65,11 @@ fun PassoJaTenho(
     onAlternarItem: (String) -> Unit,
     onMarcarTodos: (comodoId: String, marcar: Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    /** Ao refazer o plano, compra e "não preciso" também ficam travados. */
+    podeAlternar: (Item) -> Boolean = { it.origem != Origem.IMOVEL },
 ) {
     val itensDoComodo = itens.filter { it.comodoId == comodoAberto }
-    val marcaveis = itensDoComodo.filter { it.origem != Origem.IMOVEL }
+    val marcaveis = itensDoComodo.filter(podeAlternar)
     val todosMarcados = marcaveis.isNotEmpty() && marcaveis.all { it.situacao == Situacao.JA_TENHO }
     val nomeAberto = comodos.firstOrNull { it.id == comodoAberto }?.nome.orEmpty()
 
@@ -86,7 +88,7 @@ fun PassoJaTenho(
             CarrosselComodos(
                 comodos = comodos,
                 aberto = comodoAberto,
-                marcadosNo = { id -> itens.count { it.comodoId == id && it.situacao == Situacao.JA_TENHO } },
+                marcadosNo = { id -> itens.count { it.comodoId == id && (it.situacao == Situacao.JA_TENHO || it.situacao == Situacao.COMPREI) } },
                 onAbrir = onAbrirComodo,
             )
         }
@@ -113,7 +115,7 @@ fun PassoJaTenho(
             }
         }
         items(itensDoComodo, key = { it.id }) { item ->
-            CartaoItem(item, onAlternar = { onAlternarItem(item.id) })
+            CartaoItem(item, alternavel = podeAlternar(item), onAlternar = { onAlternarItem(item.id) })
         }
     }
 }
@@ -172,14 +174,20 @@ private fun CarrosselComodos(
 }
 
 @Composable
-private fun CartaoItem(item: Item, onAlternar: () -> Unit) {
-    val marcado = item.situacao == Situacao.JA_TENHO
-    val doImovel = item.origem == Origem.IMOVEL
+private fun CartaoItem(item: Item, alternavel: Boolean, onAlternar: () -> Unit) {
+    val marcado = item.situacao == Situacao.JA_TENHO || item.situacao == Situacao.COMPREI
+    val doImovel = item.origem == Origem.IMOVEL && item.situacao == Situacao.JA_TENHO
+    val observacao = when {
+        doImovel -> R.string.ja_tenho_vem_com_imovel
+        item.situacao == Situacao.COMPREI -> R.string.ja_tenho_comprado
+        item.situacao == Situacao.NAO_PRECISO -> R.string.ja_tenho_nao_preciso
+        else -> null
+    }
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .clip(FormatoCartao)
-            .toggleable(value = marcado, enabled = !doImovel, role = Role.Checkbox, onValueChange = { onAlternar() }),
+            .toggleable(value = marcado, enabled = alternavel, role = Role.Checkbox, onValueChange = { onAlternar() }),
         shape = FormatoCartao,
         color = Cores.Cartao,
         contentColor = Cores.Texto,
@@ -205,9 +213,9 @@ private fun CartaoItem(item: Item, onAlternar: () -> Unit) {
             }
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(item.nome, style = MaterialTheme.typography.titleSmall)
-                if (doImovel) {
+                if (observacao != null) {
                     Text(
-                        stringResource(R.string.ja_tenho_vem_com_imovel),
+                        stringResource(observacao),
                         style = MaterialTheme.typography.bodySmall,
                         color = Cores.Apoio,
                     )

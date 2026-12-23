@@ -142,7 +142,7 @@ fun QuestionarioTela(viewModel: QuestionarioViewModel) {
 }
 
 @Composable
-private fun Cabecalho(passo: Int, total: Int, onVoltar: (() -> Unit)?) {
+internal fun Cabecalho(passo: Int, total: Int, onVoltar: (() -> Unit)?) {
     val descricao = stringResource(R.string.questionario_progresso_descricao, passo, total)
     Row(
         modifier = Modifier

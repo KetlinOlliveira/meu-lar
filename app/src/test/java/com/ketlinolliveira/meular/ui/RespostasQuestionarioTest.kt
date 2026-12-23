@@ -38,4 +38,27 @@ class RespostasQuestionarioTest {
         val json = Json.encodeToString(RespostasQuestionario.serializer(), r)
         assertEquals(r, Json.decodeFromString(RespostasQuestionario.serializer(), json))
     }
+
+    @Test
+    fun `respostas da casa e de volta para a casa`() {
+        val casa = casaDaAna()
+        val r = RespostasQuestionario.daCasa(casa, passo = 2)
+        assertEquals(2, r.passo)
+        assertEquals(OpcaoMensal.R900, r.opcaoMensal)
+        assertEquals(50_000L, r.jaGuardadoCentavos)
+        assertEquals(casa, r.aplicarEm(casa))
+    }
+
+    @Test
+    fun `valor por mes fora dos atalhos vira outro, sem valor vira nao sei e guardado zero fica em branco`() {
+        val outro = RespostasQuestionario.daCasa(casaDaAna(guardarPorMesCentavos = 123_400))
+        assertEquals(OpcaoMensal.OUTRO, outro.opcaoMensal)
+        assertEquals(123_400L, outro.outroValorCentavos)
+
+        val semValor = RespostasQuestionario.daCasa(casaDaAna(guardarPorMesCentavos = null, jaGuardadoCentavos = 0))
+        assertEquals(OpcaoMensal.NAO_SEI, semValor.opcaoMensal)
+        assertEquals(null, semValor.jaGuardadoCentavos)
+        assertEquals(0L, semValor.aplicarEm(casaDaAna())!!.jaGuardadoCentavos)
+        assertEquals(null, semValor.aplicarEm(casaDaAna())!!.guardarPorMesCentavos)
+    }
 }

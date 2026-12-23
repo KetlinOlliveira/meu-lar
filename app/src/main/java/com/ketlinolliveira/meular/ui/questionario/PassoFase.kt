@@ -36,7 +36,7 @@ fun PassoFase(
 }
 
 @StringRes
-private fun Fase.titulo(): Int = when (this) {
+internal fun Fase.titulo(): Int = when (this) {
     Fase.SONHANDO -> R.string.fase_sonhando
     Fase.VOU_ME_MUDAR -> R.string.fase_vou_me_mudar
     Fase.COMPREI_NA_PLANTA -> R.string.fase_comprei_na_planta

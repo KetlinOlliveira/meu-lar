@@ -1,11 +1,13 @@
 package com.ketlinolliveira.meular.ui.questionario
 
+import com.ketlinolliveira.meular.dominio.Casa
 import com.ketlinolliveira.meular.dominio.ComQuem
 import com.ketlinolliveira.meular.dominio.Fase
 import com.ketlinolliveira.meular.dominio.GeradorPlano
 import com.ketlinolliveira.meular.dominio.Imovel
 import com.ketlinolliveira.meular.dominio.LimitesImovel
 import com.ketlinolliveira.meular.dominio.Mobilia
+import com.ketlinolliveira.meular.dominio.PlanoInicial
 import com.ketlinolliveira.meular.dominio.Pretende
 import com.ketlinolliveira.meular.dominio.TipoImovel
 import com.ketlinolliveira.meular.dominio.Uf
@@ -49,6 +51,8 @@ data class RespostasQuestionario(
     val jaTenho: Set<String> = emptySet(),
     /** Cômodo aberto no carrossel do passo 4. */
     val comodoAberto: String? = null,
+    /** Ao refazer o plano: itens que a pessoa trocou entre "falta" e "já tenho" no passo 4. */
+    val alternados: Set<String> = emptySet(),
 ) {
     val data: LocalDate? get() = dataMudanca?.let(LocalDate::parse)
 
@@ -92,7 +96,51 @@ data class RespostasQuestionario(
         return copy(usoQuartos = usoQuartos.toMutableList().also { it[indice] = uso })
     }
 
+    /**
+     * A casa com estas respostas. Membros, dono e convite ficam como estão.
+     * Guardado em branco vale zero. Devolve null se faltar alguma resposta obrigatória.
+     */
+    fun aplicarEm(casa: Casa): Casa? {
+        val imovel = imovel() ?: return null
+        return casa.copy(
+            fase = fase ?: return null,
+            comQuem = comQuem ?: return null,
+            uf = uf?.name ?: return null,
+            dataMudanca = data,
+            guardarPorMesCentavos = guardarPorMesCentavos,
+            jaGuardadoCentavos = jaGuardadoCentavos ?: 0,
+            imovel = PlanoInicial.normalizar(imovel),
+        )
+    }
+
     companion object {
         const val TOTAL_PASSOS = 4
+
+        /** As respostas que levaram a esta casa, para editar ou refazer o plano. */
+        fun daCasa(casa: Casa, passo: Int = 1): RespostasQuestionario {
+            val mensal = casa.guardarPorMesCentavos
+            val atalho = OpcaoMensal.entries.firstOrNull { it.centavos != null && it.centavos == mensal }
+            return RespostasQuestionario(
+                passo = passo,
+                fase = casa.fase,
+                comQuem = casa.comQuem,
+                dataMudanca = casa.dataMudanca?.toString(),
+                opcaoMensal = when {
+                    mensal == null -> OpcaoMensal.NAO_SEI
+                    atalho != null -> atalho
+                    else -> OpcaoMensal.OUTRO
+                },
+                outroValorCentavos = if (mensal != null && atalho == null) mensal else null,
+                // Zero aparece em branco, como no questionário ("em branco conta como nada guardado").
+                jaGuardadoCentavos = casa.jaGuardadoCentavos.takeIf { it > 0 },
+                pretende = casa.imovel.pretende,
+                tipo = casa.imovel.tipo,
+                mobilia = casa.imovel.mobilia,
+                quartos = casa.imovel.quartos,
+                banheiros = casa.imovel.banheiros,
+                usoQuartos = casa.imovel.usoQuartos,
+                uf = Uf.entries.firstOrNull { it.name == casa.uf },
+            )
+        }
     }
 }

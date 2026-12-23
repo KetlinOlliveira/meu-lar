@@ -53,10 +53,7 @@
 
     <!-- Telas provisórias -->
     <string name="inicio_titulo">Olá!</string>
-    <string name="inicio_provisorio">Aqui vão aparecer quanto falta, quando a casa fica pronta e os próximos passos.</string>
     <string name="perfil_titulo">Perfil</string>
-    <string name="perfil_provisorio">Aqui vão aparecer quem mora com você e o convite.</string>
-    <string name="em_construcao">Em construção</string>
 
     <!-- Aba Casa -->
     <string name="casa_titulo">Casa</string>
@@ -247,4 +244,103 @@
     <!-- Catálogo (só debug, mas o texto fica aqui para não duplicar) -->
     <string name="catalogo_titulo">Catálogo de componentes</string>
     <string name="catalogo_abrir">Abrir catálogo de componentes</string>
+
+    <!-- Início -->
+    <string name="inicio_ola_nome">Olá, %1$s!</string>
+    <string name="inicio_proximos_passos">Seus próximos 3 passos</string>
+    <string name="inicio_nada_falta">Nada em falta. A casa está completa!</string>
+    <string name="inicio_comodos">Cômodos</string>
+    <string name="inicio_essenciais_prontos">Os essenciais estão prontos.</string>
+    <string name="inicio_essenciais_cobertos">O que já está guardado cobre os essenciais.</string>
+    <string name="inicio_essenciais_mes">Com %1$s por mês, os essenciais ficam prontos em %2$s.</string>
+    <plurals name="inicio_essenciais_sem_preco" tools:ignore="Typos">
+        <item quantity="one">%d essencial sem preço: a previsão é parcial.</item>
+        <item quantity="many">%d essenciais sem preço: a previsão é parcial.</item>
+        <item quantity="other">%d essenciais sem preço: a previsão é parcial.</item>
+    </plurals>
+    <string name="inicio_convite_guardar">Conte quanto pretende guardar por mês para saber quando os essenciais ficam prontos.</string>
+    <string name="inicio_informar_guardar">Informar quanto guardar</string>
+    <string name="inicio_casa_inteira">Casa inteira</string>
+    <string name="inicio_ja_gasto">Já gasto</string>
+    <string name="inicio_falta">Falta</string>
+    <string name="inicio_casa_pronta">A casa inteira está pronta.</string>
+    <string name="inicio_casa_coberta">O que já está guardado cobre a casa inteira.</string>
+    <string name="inicio_casa_mes">Com %1$s por mês, a casa inteira fica pronta em %2$s.</string>
+    <plurals name="inicio_total_parcial">
+        <item quantity="one">%d item sem preço: o total é parcial.</item>
+        <item quantity="many">%d itens sem preço: o total é parcial.</item>
+        <item quantity="other">%d itens sem preço: o total é parcial.</item>
+    </plurals>
+    <string name="inicio_comodo_porcentagem">%1$d%%</string>
+    <string name="inicio_comodo_sem_itens">Sem itens</string>
+    <string name="inicio_comodo_descricao">%1$s: %2$s</string>
+    <string name="inicio_convite_titulo">Convide quem vai morar com você</string>
+    <string name="inicio_convite_texto">Vocês vão poder montar a casa juntos.</string>
+    <string name="em_breve">Em breve</string>
+
+    <!-- Perfil -->
+    <string name="perfil_sua_casa">Sua casa</string>
+    <string name="perfil_fase">Fase</string>
+    <string name="perfil_com_quem">Com quem mora</string>
+    <string name="perfil_uf">Estado</string>
+    <string name="perfil_uf_sem_variacao">Os preços ainda não variam por estado.</string>
+    <string name="perfil_data">Data da mudança</string>
+    <string name="perfil_nao_informado">Não informada</string>
+    <string name="perfil_guardar_mes">Quanto guardar por mês</string>
+    <string name="perfil_ja_guardado">Já guardado</string>
+    <string name="perfil_imovel">Imóvel</string>
+    <string name="perfil_quartos">Quartos e banheiros</string>
+    <plurals name="perfil_quartos_valor">
+        <item quantity="one">%d quarto</item>
+        <item quantity="many">%d quartos</item>
+        <item quantity="other">%d quartos</item>
+    </plurals>
+    <plurals name="perfil_banheiros_valor">
+        <item quantity="one">%d banheiro</item>
+        <item quantity="many">%d banheiros</item>
+        <item quantity="other">%d banheiros</item>
+    </plurals>
+    <string name="perfil_refazer">Refazer meu plano</string>
+    <string name="perfil_refazer_dica">Abre as 4 etapas com as respostas atuais. Compras, preços e itens que você criou continuam.</string>
+
+    <!-- Editar respostas e refazer o plano -->
+    <string name="editar_titulo">Editar</string>
+    <string name="editar_revisar">Revisar mudanças</string>
+    <string name="ja_tenho_comprado">Comprado</string>
+    <string name="ja_tenho_nao_preciso">Não preciso</string>
+    <string name="resumo_titulo">Antes de confirmar</string>
+    <plurals name="resumo_comodo_com_itens">
+        <item quantity="one">%1$s (%2$d item)</item>
+        <item quantity="many">%1$s (%2$d itens)</item>
+        <item quantity="other">%1$s (%2$d itens)</item>
+    </plurals>
+    <string name="resumo_entram_comodos">Entram: %1$s.</string>
+    <plurals name="resumo_entram_itens">
+        <item quantity="one">Entra %d item novo em cômodos que você já tem.</item>
+        <item quantity="many">Entram %d itens novos em cômodos que você já tem.</item>
+        <item quantity="other">Entram %d itens novos em cômodos que você já tem.</item>
+    </plurals>
+    <string name="resumo_saem_comodos">Saem, porque nada estava marcado neles: %1$s.</string>
+    <string name="resumo_ficam_comodos">Ficam, porque têm compras, itens seus ou foram criados por você: %1$s.</string>
+    <plurals name="resumo_vem_com_imovel">
+        <item quantity="one">%d item passa a vir com o imóvel.</item>
+        <item quantity="many">%d itens passam a vir com o imóvel.</item>
+        <item quantity="other">%d itens passam a vir com o imóvel.</item>
+    </plurals>
+    <plurals name="resumo_voltam_lista">
+        <item quantity="one">%d item não vem mais com o imóvel e volta para a lista.</item>
+        <item quantity="many">%d itens não vêm mais com o imóvel e voltam para a lista.</item>
+        <item quantity="other">%d itens não vêm mais com o imóvel e voltam para a lista.</item>
+    </plurals>
+    <plurals name="resumo_alternados">
+        <item quantity="one">Você trocou %d item entre “falta” e “já tenho”.</item>
+        <item quantity="many">Você trocou %d itens entre “falta” e “já tenho”.</item>
+        <item quantity="other">Você trocou %d itens entre “falta” e “já tenho”.</item>
+    </plurals>
+    <string name="resumo_nada_muda">Nada muda nos cômodos e itens.</string>
+    <string name="resumo_preserva">Compras, preços e itens que você criou continuam como estão.</string>
+    <string name="confirmar">Confirmar</string>
+    <string name="inicio_provisorio">Aqui vão aparecer quanto falta, quando a casa fica pronta e os próximos passos.</string>
+    <string name="perfil_provisorio">Aqui vão aparecer quem mora com você e o convite.</string>
+    <string name="em_construcao">Em construção</string>
 </resources>

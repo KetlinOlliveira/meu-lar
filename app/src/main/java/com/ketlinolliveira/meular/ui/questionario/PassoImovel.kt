@@ -60,7 +60,8 @@ fun PassoImovel(
     usoQuartos: List<UsoQuarto>,
     onUsoQuarto: (indice: Int, uso: UsoQuarto) -> Unit,
     uf: Uf?,
-    onUf: (Uf) -> Unit,
+    /** null esconde a pergunta do estado (o Perfil edita o estado à parte). */
+    onUf: ((Uf) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     ConteudoPasso(titulo = stringResource(R.string.imovel_titulo), modifier = modifier) {
@@ -68,7 +69,7 @@ fun PassoImovel(
         SeletorSegmentado(
             opcoes = Pretende.entries,
             selecionada = pretende,
-            rotulo = { stringResource(if (it == Pretende.ALUGAR) R.string.pretende_alugar else R.string.pretende_comprar) },
+            rotulo = { stringResource(it.rotulo()) },
             onSelecionar = onPretende,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -134,8 +135,10 @@ fun PassoImovel(
             }
         }
 
-        RotuloGrupo(stringResource(R.string.imovel_uf))
-        CampoUf(uf, onUf)
+        if (onUf != null) {
+            RotuloGrupo(stringResource(R.string.imovel_uf))
+            CampoUf(uf, onUf)
+        }
     }
 }
 
@@ -156,10 +159,21 @@ private fun CampoUf(uf: Uf?, onUf: (Uf) -> Unit) {
     }
 
     if (aberto) {
-        AlertDialog(
-            onDismissRequest = { aberto = false },
-            title = { Text(stringResource(R.string.imovel_uf)) },
-            text = {
+        DialogoUf(uf = uf, onEscolher = { onUf(it); aberto = false }, onFechar = { aberto = false })
+    }
+}
+
+/** Lista dos 27 estados. aviso aparece em cima da lista (ex.: os preços ainda não variam por estado). */
+@Composable
+internal fun DialogoUf(uf: Uf?, onEscolher: (Uf) -> Unit, onFechar: () -> Unit, aviso: String? = null) {
+    AlertDialog(
+        onDismissRequest = onFechar,
+        title = { Text(stringResource(R.string.imovel_uf)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (aviso != null) {
+                    Text(aviso, style = MaterialTheme.typography.bodyMedium, color = Cores.TextoSecundario)
+                }
                 LazyColumn(Modifier.selectableGroup()) {
                     items(Uf.entries, key = { it.name }) { opcao ->
                         Row(
@@ -169,7 +183,7 @@ private fun CampoUf(uf: Uf?, onUf: (Uf) -> Unit) {
                                 .selectable(
                                     selected = opcao == uf,
                                     role = Role.RadioButton,
-                                    onClick = { onUf(opcao); aberto = false },
+                                    onClick = { onEscolher(opcao) },
                                 )
                                 .padding(vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -186,18 +200,21 @@ private fun CampoUf(uf: Uf?, onUf: (Uf) -> Unit) {
                         }
                     }
                 }
-            },
-            confirmButton = {},
-            dismissButton = {
-                TextButton(onClick = { aberto = false }) { Text(stringResource(R.string.cancelar)) }
-            },
-            containerColor = Cores.Cartao,
-        )
-    }
+            }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onFechar) { Text(stringResource(R.string.cancelar)) }
+        },
+        containerColor = Cores.Cartao,
+    )
 }
 
 @StringRes
-private fun TipoImovel.rotulo(): Int = when (this) {
+internal fun Pretende.rotulo(): Int = if (this == Pretende.ALUGAR) R.string.pretende_alugar else R.string.pretende_comprar
+
+@StringRes
+internal fun TipoImovel.rotulo(): Int = when (this) {
     TipoImovel.APARTAMENTO -> R.string.tipo_apartamento
     TipoImovel.CASA -> R.string.tipo_casa
     TipoImovel.KITNET -> R.string.tipo_kitnet
@@ -205,7 +222,7 @@ private fun TipoImovel.rotulo(): Int = when (this) {
 }
 
 @StringRes
-private fun Mobilia.rotulo(): Int = when (this) {
+internal fun Mobilia.rotulo(): Int = when (this) {
     Mobilia.VAZIO -> R.string.mobilia_vazio
     Mobilia.SEMI -> R.string.mobilia_semi
     Mobilia.MOBILIADO -> R.string.mobilia_mobiliado
@@ -219,7 +236,7 @@ private fun Mobilia.descricao(): Int = when (this) {
 }
 
 @StringRes
-private fun UsoQuarto.rotulo(): Int = when (this) {
+internal fun UsoQuarto.rotulo(): Int = when (this) {
     UsoQuarto.DORMIR -> R.string.uso_dormir
     UsoQuarto.VISITAS -> R.string.uso_visitas
     UsoQuarto.CRIANCA -> R.string.uso_crianca
