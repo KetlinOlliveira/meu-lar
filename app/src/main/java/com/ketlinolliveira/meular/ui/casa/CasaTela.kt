@@ -1,21 +1,19 @@
 package com.ketlinolliveira.meular.ui.casa
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.ui.res.painterResource
-import com.ketlinolliveira.meular.ui.componentes.Cartao
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -23,20 +21,26 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ketlinolliveira.meular.R
+import com.ketlinolliveira.meular.dominio.Comemoracao
+import com.ketlinolliveira.meular.dominio.Progresso
 import com.ketlinolliveira.meular.ui.componentes.BotaoPrincipal
 import com.ketlinolliveira.meular.ui.componentes.BotaoSecundario
+import com.ketlinolliveira.meular.ui.componentes.Cartao
+import com.ketlinolliveira.meular.ui.componentes.EntradaSuave
 import com.ketlinolliveira.meular.ui.tema.Cores
 import com.ketlinolliveira.meular.ui.tema.Medidas
 
@@ -74,6 +78,16 @@ private fun ConteudoCasa(tela: TelaCasa, viewModel: CasaViewModel, onAbrirLista:
     var naoPrecisoAbertos by rememberSaveable { mutableStateOf(false) }
     val comodo = tela.comodoAberto
     val resumo = tela.resumoAberto
+
+    // Compara o progresso de cada cômodo com a leitura anterior para saber quem acabou de chegar a 100%.
+    var progressoAnterior by remember { mutableStateOf<Map<String, Progresso>?>(null) }
+    var comemorando by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(tela.resumos) {
+        val agora = tela.resumos.mapValues { it.value.progresso }
+        val completaram = Comemoracao.comodosQueCompletaram(progressoAnterior, agora)
+        progressoAnterior = agora
+        completaram.firstNotNullOfOrNull { id -> tela.comodos.firstOrNull { it.id == id }?.nome }?.let { comemorando = it }
+    }
 
     if (comodo == null || resumo == null) {
         // Casa sem nenhum cômodo (a pessoa removeu todos).
@@ -149,10 +163,16 @@ private fun ConteudoCasa(tela: TelaCasa, viewModel: CasaViewModel, onAbrirLista:
                 if (naoPrecisoAbertos) linhas(tela.naoPreciso, viewModel::abrirItem)
             }
             item(key = "lista_presentes") {
-                Box(Modifier.padding(horizontal = Medidas.EspacoTela).padding(top = 12.dp)) {
+                EntradaSuave(modifier = Modifier.padding(horizontal = Medidas.EspacoTela).padding(top = 12.dp)) {
                     CartaoListaPresentes(temLista = tela.casa.listaSlug != null, onAbrir = onAbrirLista)
                 }
             }
+        }
+    }
+
+    comemorando?.let { nome ->
+        key(nome) {
+            ComemoracaoComodo(nome, onFim = { comemorando = null }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
         }
     }
 
@@ -230,8 +250,9 @@ private fun ConteudoCasa(tela: TelaCasa, viewModel: CasaViewModel, onAbrirLista:
 }
 
 private fun LazyListScope.linhas(itens: List<com.ketlinolliveira.meular.dominio.Item>, onAbrir: (String) -> Unit) {
-    items(itens, key = { it.id }) { item ->
-        Box(Modifier.padding(horizontal = Medidas.EspacoTela)) {
+    items(itens, key = { it.id }, contentType = { "item" }) { item ->
+        // animateItem: o item resolvido sai da lista devagar e os de baixo sobem no lugar dele.
+        Box(Modifier.animateItem().padding(horizontal = Medidas.EspacoTela)) {
             LinhaItem(item, onClick = { onAbrir(item.id) })
         }
     }
