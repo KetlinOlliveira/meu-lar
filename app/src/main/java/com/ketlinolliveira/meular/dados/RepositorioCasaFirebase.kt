@@ -246,6 +246,7 @@ private fun DocumentSnapshot.paraCasa(): Casa? = if (!exists()) null else lerOuI
             banheiros = (imovel["banheiros"] as Number).toInt(),
             usoQuartos = (imovel["usoQuartos"] as List<*>).map { enumDe<UsoQuarto>(it)!! },
         ),
+        listaSlug = getString("listaSlug"),
     )
 }
 
@@ -286,6 +287,7 @@ private fun Casa.paraFirestore(): Map<String, Any?> = mapOf(
     "jaGuardadoCentavos" to jaGuardadoCentavos,
     "ultimoConvite" to ultimoConvite,
     "imovel" to imovel.paraFirestore(),
+    "listaSlug" to listaSlug,
 )
 
 private fun Imovel.paraFirestore(): Map<String, Any?> = mapOf(

@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ketlinolliveira.meular.R
 import com.ketlinolliveira.meular.dominio.RefazerPlano
 import com.ketlinolliveira.meular.dominio.ResultadoRefazer
+import com.ketlinolliveira.meular.ui.componentes.BarraTopo
 import com.ketlinolliveira.meular.ui.componentes.BotaoPrincipal
 import com.ketlinolliveira.meular.ui.questionario.Cabecalho
 import com.ketlinolliveira.meular.ui.questionario.PassoFase
@@ -150,20 +151,6 @@ fun EditarCasaTela(onFechar: () -> Unit, viewModel: EditarCasaViewModel = hiltVi
             onConfirmar = viewModel::confirmar,
             onCancelar = viewModel::cancelarResumo,
         )
-    }
-}
-
-@Composable
-private fun BarraTopo(titulo: String, onVoltar: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        IconButton(onClick = onVoltar) {
-            Icon(painterResource(R.drawable.ic_voltar), contentDescription = stringResource(R.string.voltar))
-        }
-        Text(titulo, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
     }
 }
 

@@ -5,12 +5,14 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -25,6 +27,8 @@ import com.ketlinolliveira.meular.ui.catalogo.CatalogoDebug
 import com.ketlinolliveira.meular.ui.componentes.ItemNavegacao
 import com.ketlinolliveira.meular.ui.componentes.NavegacaoInferiorFlutuante
 import com.ketlinolliveira.meular.ui.inicio.InicioTela
+import com.ketlinolliveira.meular.ui.lista.EditarListaTela
+import com.ketlinolliveira.meular.ui.lista.ListaTela
 import com.ketlinolliveira.meular.ui.perfil.EditarCasaTela
 import com.ketlinolliveira.meular.ui.perfil.EditarCasaViewModel
 import com.ketlinolliveira.meular.ui.perfil.PerfilTela
@@ -34,6 +38,8 @@ import com.ketlinolliveira.meular.ui.tema.animacoesDesligadas
 
 @Composable
 fun NavegacaoPrincipal(navController: NavHostController = rememberNavController()) {
+    // Só existir já liga a sincronização da lista de presentes enquanto o app está aberto.
+    hiltViewModel<PrincipalViewModel>()
     val entrada by navController.currentBackStackEntryAsState()
     val destino = entrada?.destination
     val abaAtual = AbaPrincipal.entries.firstOrNull { aba -> destino?.hierarchy?.any { it.route == aba.rota } == true }
@@ -62,7 +68,8 @@ fun NavegacaoPrincipal(navController: NavHostController = rememberNavController(
         NavHost(
             navController = navController,
             startDestination = AbaPrincipal.INICIO.rota,
-            modifier = Modifier.padding(espaco),
+            // consumeWindowInsets: as telas de dentro não somam de novo a barra de status que o Scaffold já descontou.
+            modifier = Modifier.padding(espaco).consumeWindowInsets(espaco),
             enterTransition = { entrar },
             exitTransition = { sair },
             popEnterTransition = { entrar },
@@ -75,7 +82,7 @@ fun NavegacaoPrincipal(navController: NavHostController = rememberNavController(
                             onAbrirCasa = { navController.irParaAba(AbaPrincipal.CASA) },
                             onInformarGuardar = { navController.navigate(Rotas.editar(SecaoEdicao.RITMO)) },
                         )
-                        AbaPrincipal.CASA -> CasaTela()
+                        AbaPrincipal.CASA -> CasaTela(onAbrirLista = { navController.navigate(Rotas.LISTA) })
                         AbaPrincipal.PERFIL -> PerfilTela(
                             onEditar = { navController.navigate(Rotas.editar(it)) },
                             onAbrirCatalogo = if (CatalogoDebug.DISPONIVEL) {
@@ -92,6 +99,15 @@ fun NavegacaoPrincipal(navController: NavHostController = rememberNavController(
                 arguments = listOf(navArgument(EditarCasaViewModel.ARG_SECAO) { type = NavType.StringType }),
             ) {
                 EditarCasaTela(onFechar = { navController.popBackStack() })
+            }
+            composable(Rotas.LISTA) {
+                ListaTela(
+                    onVoltar = { navController.popBackStack() },
+                    onEditar = { navController.navigate(Rotas.LISTA_EDITAR) },
+                )
+            }
+            composable(Rotas.LISTA_EDITAR) {
+                EditarListaTela(onFechar = { navController.popBackStack() })
             }
             if (CatalogoDebug.DISPONIVEL) {
                 composable(Rotas.CATALOGO) {

@@ -51,5 +51,11 @@ abstract class ModuloRepositorios {
     abstract fun repositorioCasa(impl: RepositorioCasaFirebase): RepositorioCasa
 
     @Binds
+    abstract fun repositorioLista(impl: RepositorioListaFirebase): RepositorioLista
+
+    @Binds
+    abstract fun imagens(impl: ImagensApp): Imagens
+
+    @Binds
     abstract fun repositorioCatalogo(impl: RepositorioCatalogoAssets): RepositorioCatalogo
 }

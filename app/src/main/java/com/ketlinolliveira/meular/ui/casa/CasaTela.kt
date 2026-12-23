@@ -1,6 +1,11 @@
 package com.ketlinolliveira.meular.ui.casa
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
+import com.ketlinolliveira.meular.ui.componentes.Cartao
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -39,7 +44,7 @@ import com.ketlinolliveira.meular.ui.tema.Medidas
 private enum class Dialogo { NOVO_ITEM, EDITAR_ITEM, EXCLUIR_ITEM, NOVO_COMODO, RENOMEAR_COMODO, REMOVER_COMODO }
 
 @Composable
-fun CasaTela(viewModel: CasaViewModel = hiltViewModel()) {
+fun CasaTela(onAbrirLista: () -> Unit, viewModel: CasaViewModel = hiltViewModel()) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val avisos = remember { SnackbarHostState() }
     val textoFalha = stringResource(R.string.casa_falha_gravacao)
@@ -56,14 +61,14 @@ fun CasaTela(viewModel: CasaViewModel = hiltViewModel()) {
                 acao = stringResource(R.string.tentar_de_novo),
                 onAcao = viewModel::tentarDeNovo,
             )
-            is EstadoCasa.Pronta -> ConteudoCasa(atual.tela, viewModel)
+            is EstadoCasa.Pronta -> ConteudoCasa(atual.tela, viewModel, onAbrirLista)
         }
         SnackbarHost(avisos, Modifier.align(Alignment.BottomCenter).padding(16.dp))
     }
 }
 
 @Composable
-private fun ConteudoCasa(tela: TelaCasa, viewModel: CasaViewModel) {
+private fun ConteudoCasa(tela: TelaCasa, viewModel: CasaViewModel, onAbrirLista: () -> Unit) {
     var dialogo by rememberSaveable { mutableStateOf<Dialogo?>(null) }
     var resolvidosAbertos by rememberSaveable { mutableStateOf(false) }
     var naoPrecisoAbertos by rememberSaveable { mutableStateOf(false) }
@@ -142,6 +147,11 @@ private fun ConteudoCasa(tela: TelaCasa, viewModel: CasaViewModel) {
                     }
                 }
                 if (naoPrecisoAbertos) linhas(tela.naoPreciso, viewModel::abrirItem)
+            }
+            item(key = "lista_presentes") {
+                Box(Modifier.padding(horizontal = Medidas.EspacoTela).padding(top = 12.dp)) {
+                    CartaoListaPresentes(temLista = tela.casa.listaSlug != null, onAbrir = onAbrirLista)
+                }
             }
         }
     }
@@ -238,5 +248,29 @@ internal fun Mensagem(titulo: String, texto: String, acao: String, onAcao: () ->
         Text(titulo, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Text(texto, style = MaterialTheme.typography.bodyLarge, color = Cores.TextoSecundario, textAlign = TextAlign.Center)
         BotaoPrincipal(acao, onClick = onAcao, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+/** Convite para montar a lista de presentes, ou atalho para ela quando já existe. */
+@Composable
+private fun CartaoListaPresentes(temLista: Boolean, onAbrir: () -> Unit) {
+    Cartao(Modifier.fillMaxWidth(), onClick = onAbrir) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(painterResource(R.drawable.ic_presente), contentDescription = null, tint = Cores.Acao, modifier = Modifier.size(32.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    stringResource(if (temLista) R.string.lista_sua_lista else R.string.lista_cha_titulo),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    stringResource(if (temLista) R.string.lista_sua_lista_texto else R.string.lista_cha_texto),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Cores.TextoSecundario,
+                )
+                if (!temLista) {
+                    Text(stringResource(R.string.lista_cha_botao), style = MaterialTheme.typography.labelLarge, color = Cores.Acao)
+                }
+            }
+        }
     }
 }

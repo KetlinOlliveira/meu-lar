@@ -61,6 +61,8 @@ fun CampoTexto(
     onAcaoTeclado: (() -> Unit)? = null,
     tipoPreenchimento: ContentType? = null,
     habilitado: Boolean = true,
+    /** Texto longo (recado, mensagem): quebra linha e começa com 3 linhas de altura. */
+    multiplasLinhas: Boolean = false,
 ) {
     OutlinedTextField(
         value = valor,
@@ -72,7 +74,8 @@ fun CampoTexto(
         label = { Text(rotulo) },
         isError = erro != null,
         supportingText = (erro ?: dica)?.let { { Text(it) } },
-        singleLine = true,
+        singleLine = !multiplasLinhas,
+        minLines = if (multiplasLinhas) 3 else 1,
         keyboardOptions = KeyboardOptions(capitalization = maiusculas, keyboardType = tipoTeclado, imeAction = acaoTeclado),
         keyboardActions = KeyboardActions(onAny = { onAcaoTeclado?.invoke() ?: defaultKeyboardAction(acaoTeclado) }),
         shape = FormatoCartao,

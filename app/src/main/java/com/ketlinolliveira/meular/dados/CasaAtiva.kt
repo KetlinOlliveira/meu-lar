@@ -42,12 +42,8 @@ fun observarCasaAtiva(conta: RepositorioConta, casas: RepositorioCasa): Flow<Car
                 if (usuario == null || casaId == null) flowOf(CargaCasa.Carregando)
                 else casas.observarCasa(casaId)
                     // Logo depois de criar a casa, o servidor pode receber o listener antes do lote
-                    // que a cria e recusar por falta de permissão. Tenta de novo algumas vezes antes do erro.
-                    .retryWhen { _, tentativa ->
-                        val tentarDeNovo = tentativa < TENTATIVAS_LEITURA
-                        if (tentarDeNovo) delay(ESPERA_INICIAL_MS shl tentativa.toInt())
-                        tentarDeNovo
-                    }
+                    // que a cria e recusar por falta de permissão.
+                    .tentarDeNovoSeNegado()
                     .map<CasaCompleta, CargaCasa> { CargaCasa.Pronta(usuario, it) }
             }
         }
@@ -57,3 +53,14 @@ fun observarCasaAtiva(conta: RepositorioConta, casas: RepositorioCasa): Flow<Car
 @OptIn(ExperimentalCoroutinesApi::class)
 private fun Flow<Usuario?>.flatMapLatestPorCasa(abrir: (Usuario?) -> Flow<CargaCasa>): Flow<CargaCasa> =
     distinctUntilChangedBy { it?.casaAtivaId to (it == null) }.flatMapLatest(abrir)
+
+/**
+ * Tenta de novo 4 vezes (0,5 s, 1 s, 2 s e 4 s) antes de deixar o erro passar.
+ * Serve para o documento recém-criado neste aparelho: o listener pode chegar ao servidor
+ * antes do lote que cria o documento, e as regras negam o que ainda não existe.
+ */
+fun <T> Flow<T>.tentarDeNovoSeNegado(): Flow<T> = retryWhen { _, tentativa ->
+    val tentarDeNovo = tentativa < TENTATIVAS_LEITURA
+    if (tentarDeNovo) delay(ESPERA_INICIAL_MS shl tentativa.toInt())
+    tentarDeNovo
+}
