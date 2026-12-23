@@ -3,6 +3,7 @@ package com.ketlinolliveira.meular.ui.casa
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -74,10 +75,10 @@ internal fun PainelItem(
 ) {
     ModalBottomSheet(
         onDismissRequest = acoes.onFechar,
-        // Sobe só até a metade da tela; o resto do painel rola por dentro.
+        // Aberto ou fechado, sem meio-termo. A altura fica em metade da tela (veja o Column abaixo).
         sheetState = rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
-            enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded),
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         ),
         containerColor = Cores.Cartao,
         contentColor = Cores.Texto,
@@ -90,13 +91,15 @@ internal fun PainelItem(
 
         Column(
             modifier = Modifier
+                // Sobe só até a metade da tela; o resto do painel rola por dentro.
+                .fillMaxHeight(FRACAO_DA_TELA)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = Medidas.EspacoTela)
                 .padding(bottom = 24.dp)
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            ImagemItem(item.catalogoId, Modifier.fillMaxWidth().height(140.dp).clip(FormatoCartao))
+            ImagemItem(item.catalogoId, Modifier.fillMaxWidth().height(96.dp).clip(FormatoCartao))
             Text(item.nome, style = MaterialTheme.typography.headlineSmall)
             EtiquetaPrioridade(item.prioridade)
 
@@ -230,3 +233,6 @@ private fun LinhaDescontar(ligado: Boolean, onMudar: (Boolean) -> Unit, desconto
         )
     }
 }
+
+/** Quanto da tela o painel ocupa. */
+private const val FRACAO_DA_TELA = 0.5f
