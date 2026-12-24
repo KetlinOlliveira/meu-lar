@@ -26,6 +26,7 @@ app/src/main/java/com/ketlinolliveira/meular/
   ui/        tema, componentes, uma pasta por tela
 app/src/main/assets/catalogo.json   itens e cômodos que entram no plano
 app/src/main/assets/icones.json     galeria de ícones para criar itens e cômodos
+app/src/main/assets/cenas/          posição dos itens na cena 3D de cada cômodo
 firebase/    firestore.rules, firebase.json, testes das regras
 web/         página pública da lista e do convite
 ```
@@ -91,6 +92,15 @@ Layout inspirado no app Meu Kanto, identidade própria. Limpo, escuro, sem exage
 - `icones.json` lista a galeria: `arquivo`, `tipo` (COMODO, ITEM, GERAL), `nome`, `grupo`, `palavras`. Ícone na galeria não é item do plano: só entra nas contas quando a pessoa cria o item.
 - Novo ícone = imagem na pasta e linha em `icones.json`, sem mudar código.
 - Não há envio de imagem própria, pois o armazenamento de arquivos exige plano pago.
+
+## Cenas
+Visão do cômodo montado em 3D: imagens prontas sobrepostas, não 3D em tempo real.
+- `cena_{comodo}_fundo.webp` é o cômodo inteiro com todos os itens em cinza. `cena_{comodo}_{catalogoId}.webp` é o recorte colorido do item, com fundo transparente; desenhado na posição do JSON, cobre exatamente a versão cinza. O que está na frente já foi descontado do recorte, então a ordem de desenho não importa.
+- `assets/cenas/{comodo}.json`: `comodo`, `fundo`, `largura`, `altura` e `itens` com `catalogoId`, `imagem`, `x`, `y`, `largura`, `altura`, `marcadorX`, `marcadorY`, tudo em pixels do fundo.
+- A cena é achada por `Comodo.tipo`. Cômodo `personalizado` não tem cena e não mostra o botão "Ver em 3D". Dois cômodos do mesmo tipo usam a mesma cena, cada um com os seus itens.
+- Estados: resolvido (JA_TENHO ou COMPREI) fica colorido; FALTA fica cinza com marcador; NAO_PRECISO fica cinza, sem marcador e fora da contagem, mas o toque abre o painel; item que não existe na casa fica cinza, sem marcador, sem toque e fora da contagem.
+- Cômodo novo entra só com arquivos: imagens em `drawable-nodpi` e um JSON em `assets/cenas`, sem mudar código.
+- A cena nunca muda as contas da casa. Tocar num item abre o mesmo painel da lista.
 
 ## Segurança
 - Só membros leem e gravam a casa e o que está dentro dela. As regras exigem login por senha, pois visitantes da lista usam login anônimo.
