@@ -133,7 +133,7 @@
     <string name="salvar">Salvar</string>
     <string name="comodo_nome">Nome do cômodo</string>
     <string name="comodo_remover_pergunta">Remover “%1$s”?</string>
-    <string name="comodo_completo_titulo">%1$s completo!</string>
+    <string name="comodo_completo_titulo">Tudo pronto: %1$s!</string>
     <string name="comodo_completo_texto">Tudo resolvido por aqui.</string>
     <plurals name="comodo_remover_texto">
         <item quantity="one">%1$d item deste cômodo será perdido, inclusive o que já foi marcado. Não dá para desfazer.</item>

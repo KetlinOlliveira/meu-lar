@@ -29,7 +29,9 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.ketlinolliveira.meular.R
+import com.ketlinolliveira.meular.ui.componentes.Mascote
 import com.ketlinolliveira.meular.ui.componentes.Movimento
+import com.ketlinolliveira.meular.ui.componentes.PoseGato
 import com.ketlinolliveira.meular.ui.tema.Cores
 import com.ketlinolliveira.meular.ui.tema.FormatoCartao
 import com.ketlinolliveira.meular.ui.tema.animacoesDesligadas
@@ -45,7 +47,7 @@ private const val PONTOS = 14
 private const val TEMPO_NA_TELA_MS = 2600L
 
 /**
- * Aviso curto quando um cômodo chega a 100%: o cartão aparece, alguns pontinhos nas cores do tema
+ * Aviso curto quando um cômodo chega a 100%: o gato comemorando e o cartão aparecem, alguns pontinhos nas cores do tema
  * se espalham em volta dele, e tudo some sozinho. O leitor de tela anuncia o texto.
  * Com as animações desligadas, o cartão aparece parado, sem os pontinhos, e some depois do mesmo tempo.
  * key(nome) em quem chama faz a comemoração recomeçar se outro cômodo completar logo em seguida.
@@ -88,7 +90,8 @@ internal fun ComemoracaoComodo(nome: String, onFim: () -> Unit, modifier: Modifi
                 }
             }
         }
-        Surface(
+        // O gato entra e sai junto com o cartão.
+        Column(
             modifier = Modifier
                 .padding(horizontal = 40.dp, vertical = 28.dp)
                 .graphicsLayer {
@@ -96,26 +99,31 @@ internal fun ComemoracaoComodo(nome: String, onFim: () -> Unit, modifier: Modifi
                     val escala = 0.85f + 0.15f * entrada.value
                     scaleX = escala
                     scaleY = escala
-                }
-                .semantics { liveRegion = LiveRegionMode.Polite },
-            shape = FormatoCartao,
-            color = Cores.Cartao,
-            contentColor = Cores.Texto,
-            shadowElevation = 6.dp,
+                },
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Row(
-                Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            Mascote(PoseGato.COMEMORANDO, ladoDp = 150.dp)
+            Surface(
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                shape = FormatoCartao,
+                color = Cores.Cartao,
+                contentColor = Cores.Texto,
+                shadowElevation = 6.dp,
             ) {
-                Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = Cores.Apoio, modifier = Modifier.size(28.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(stringResource(R.string.comodo_completo_titulo, nome), style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        stringResource(R.string.comodo_completo_texto),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Cores.TextoSecundario,
-                    )
+                Row(
+                    Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = Cores.Apoio, modifier = Modifier.size(28.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(stringResource(R.string.comodo_completo_titulo, nome), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            stringResource(R.string.comodo_completo_texto),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Cores.TextoSecundario,
+                        )
+                    }
                 }
             }
         }
