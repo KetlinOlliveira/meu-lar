@@ -74,6 +74,8 @@ internal fun PainelItem(
     catalogo: ItemCatalogo?,
     jaGuardadoCentavos: Long,
     acoes: AcoesPainel,
+    /** Quem mexeu por último ("Você" ou o nome). null quando a pessoa planeja sozinha. */
+    alteradoPor: String? = null,
 ) {
     ModalBottomSheet(
         onDismissRequest = acoes.onFechar,
@@ -104,6 +106,13 @@ internal fun PainelItem(
             ImagemItem(item.catalogoId, Modifier.fillMaxWidth().height(96.dp).clip(FormatoCartao), ladoDp = 400.dp)
             Text(item.nome, style = MaterialTheme.typography.headlineSmall)
             EtiquetaPrioridade(item.prioridade)
+            if (alteradoPor != null) {
+                Text(
+                    stringResource(R.string.painel_alterado_por, alteradoPor),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Cores.TextoSecundario,
+                )
+            }
 
             // Preço
             if (!manual) {

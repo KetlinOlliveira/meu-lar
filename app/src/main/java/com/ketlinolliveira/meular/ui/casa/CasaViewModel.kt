@@ -24,6 +24,7 @@ import com.ketlinolliveira.meular.dominio.ResumoCasa
 import com.ketlinolliveira.meular.dominio.ResumoComodo
 import com.ketlinolliveira.meular.dominio.Sessao
 import com.ketlinolliveira.meular.dominio.Total
+import com.ketlinolliveira.meular.dominio.outroMembro
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -33,8 +34,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Clock
@@ -72,6 +76,9 @@ data class TelaCasa(
     fun itensDoComodo(comodoId: String): Int = itens.count { it.comodoId == comodoId }
 }
 
+/** Quem divide a casa, para o painel dizer quem mexeu por último no item. */
+data class Dupla(val eu: String, val outra: String, val nomeOutra: String?)
+
 @HiltViewModel
 class CasaViewModel @Inject constructor(
     private val estadoSalvo: SavedStateHandle,
@@ -105,6 +112,21 @@ class CasaViewModel @Inject constructor(
             is CargaCasa.Pronta -> EstadoCasa.Pronta(montarTela(c, cat, comodoId, filtro?.let(Prioridade::valueOf), itemId))
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EstadoCasa.Carregando)
+
+    /** null enquanto a pessoa planeja sozinha. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val dupla: StateFlow<Dupla?> = estado
+        .map { e ->
+            val casa = (e as? EstadoCasa.Pronta)?.tela?.casa
+            val eu = (conta.sessaoAtual as? Sessao.Logado)?.uid
+            if (casa == null || eu == null) null else casa.outroMembro(eu)?.let { eu to it }
+        }
+        .distinctUntilChanged()
+        .flatMapLatest { par ->
+            if (par == null) flowOf(null)
+            else conta.observarUsuario(par.second).map { Dupla(par.first, par.second, it?.nome) }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private var casaId: String? = null
     private var ultimaTela: TelaCasa? = null

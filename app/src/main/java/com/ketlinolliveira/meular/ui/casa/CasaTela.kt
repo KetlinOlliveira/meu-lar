@@ -176,12 +176,15 @@ private fun ConteudoCasa(tela: TelaCasa, viewModel: CasaViewModel, onAbrirLista:
         }
     }
 
+    // Coletado sempre, não só com o painel aberto: o nome já está pronto quando o painel abre.
+    val dupla by viewModel.dupla.collectAsStateWithLifecycle()
     val item = tela.itemAberto
     if (item != null && dialogo == null) {
         PainelItem(
             item = item,
             catalogo = tela.catalogoDoItemAberto,
             jaGuardadoCentavos = tela.casa.jaGuardadoCentavos,
+            alteradoPor = quemAlterou(item.atualizadoPor, dupla),
             acoes = AcoesPainel(
                 onFechar = viewModel::fecharItem,
                 onMudarPreco = { viewModel.mudarPreco(item.id, it) },
@@ -294,4 +297,13 @@ private fun CartaoListaPresentes(temLista: Boolean, onAbrir: () -> Unit) {
             }
         }
     }
+}
+
+/** "Você", o nome da outra pessoa, ou null quando não dá para dizer (planeja sozinha, plano gerado pelo app). */
+@Composable
+private fun quemAlterou(uid: String?, dupla: Dupla?): String? = when {
+    uid == null || dupla == null -> null
+    uid == dupla.eu -> stringResource(R.string.juntos_voce)
+    uid == dupla.outra -> dupla.nomeOutra ?: stringResource(R.string.juntos_sem_nome)
+    else -> stringResource(R.string.juntos_sem_nome)
 }
