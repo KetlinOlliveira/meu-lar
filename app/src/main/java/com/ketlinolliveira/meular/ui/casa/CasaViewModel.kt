@@ -28,6 +28,7 @@ import com.ketlinolliveira.meular.dominio.ResumoCasa
 import com.ketlinolliveira.meular.dominio.ResumoComodo
 import com.ketlinolliveira.meular.dominio.Sessao
 import com.ketlinolliveira.meular.dominio.Total
+import com.ketlinolliveira.meular.dominio.VoltaComodos
 import com.ketlinolliveira.meular.dominio.outroMembro
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -77,6 +78,13 @@ data class TelaCasa(
     val estimativaNacional: Boolean,
     /** Cena 3D do cômodo aberto. null quando o cômodo não tem cena (criado pela pessoa). */
     val cenaAberta: CenaMontada? = null,
+    /** A pessoa está na Casa em 3D, e não na lista. */
+    val vendo3d: Boolean = false,
+    /**
+     * Fila "Itens do cômodo" da Casa em 3D: o que falta, na ordem de compra e sem o filtro da lista,
+     * depois os resolvidos. Entram também os itens que não estão desenhados na cena.
+     */
+    val filaDoComodo: List<Item> = emptyList(),
 ) {
     val resumoAberto: ResumoComodo? get() = comodoAberto?.let { resumos[it.id] }
     fun itensDoComodo(comodoId: String): Int = itens.count { it.comodoId == comodoId }
@@ -104,6 +112,7 @@ class CasaViewModel @Inject constructor(
     private val comodoEscolhido = estadoSalvo.getStateFlow<String?>(CHAVE_COMODO, null)
     private val filtroEscolhido = estadoSalvo.getStateFlow<String?>(CHAVE_FILTRO, null)
     private val itemEscolhido = estadoSalvo.getStateFlow<String?>(CHAVE_ITEM, null)
+    private val vendo3d = estadoSalvo.getStateFlow(CHAVE_3D, false)
 
     /** Avisa quando uma gravação foi recusada pelo servidor. */
     val falhas: Flow<Unit> = casas.falhasDeGravacao
@@ -112,13 +121,13 @@ class CasaViewModel @Inject constructor(
     private val carga: Flow<CargaCasa> = tentativa.flatMapLatest { observarCasaAtiva(conta, casas) }
 
     val estado: StateFlow<EstadoCasa> = combine(
-        carga, combine(catalogo, cenas, ::Pair), comodoEscolhido, filtroEscolhido, itemEscolhido,
-    ) { c, (cat, cenasPorTipo), comodoId, filtro, itemId ->
+        carga, combine(catalogo, cenas, vendo3d, ::Triple), comodoEscolhido, filtroEscolhido, itemEscolhido,
+    ) { c, (cat, cenasPorTipo, em3d), comodoId, filtro, itemId ->
         when (c) {
             CargaCasa.Carregando -> EstadoCasa.Carregando
             CargaCasa.Erro -> EstadoCasa.Erro
             is CargaCasa.Pronta ->
-                EstadoCasa.Pronta(montarTela(c, cat, cenasPorTipo, comodoId, filtro?.let(Prioridade::valueOf), itemId))
+                EstadoCasa.Pronta(montarTela(c, cat, cenasPorTipo, comodoId, filtro?.let(Prioridade::valueOf), itemId, em3d))
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EstadoCasa.Carregando)
 
@@ -150,6 +159,8 @@ class CasaViewModel @Inject constructor(
                 estadoSalvo[CHAVE_COMODO] = pedido.comodoId
                 estadoSalvo[CHAVE_FILTRO] = null
                 estadoSalvo[CHAVE_ITEM] = pedido.itemId
+                // Quem vem do Início sempre cai na lista.
+                estadoSalvo[CHAVE_3D] = false
                 abertura.atendido(pedido)
             }
         }
@@ -164,6 +175,23 @@ class CasaViewModel @Inject constructor(
     fun abrirComodo(comodoId: String) {
         estadoSalvo[CHAVE_COMODO] = comodoId
         estadoSalvo[CHAVE_FILTRO] = null
+    }
+
+    /** Abre a Casa em 3D no cômodo que está aberto. */
+    fun verEm3d() {
+        estadoSalvo[CHAVE_3D] = true
+    }
+
+    /** Volta para a lista, no cômodo que a pessoa via no 3D. */
+    fun sairDo3d() {
+        estadoSalvo[CHAVE_3D] = false
+    }
+
+    /** Setas da Casa em 3D: passo -1 é o anterior, 1 é o próximo. Dá a volta nas pontas. */
+    fun irParaComodo(passo: Int) {
+        val tela = ultimaTela ?: return
+        val atual = tela.comodoAberto ?: return
+        abrirComodo(VoltaComodos.vizinho(tela.comodos.map { it.id }, atual.id, passo))
     }
 
     fun filtrar(prioridade: Prioridade?) {
@@ -280,6 +308,7 @@ class CasaViewModel @Inject constructor(
         comodoId: String?,
         filtro: Prioridade?,
         itemId: String?,
+        em3d: Boolean,
     ): TelaCasa {
         val (casa, comodos, itens) = c.dados
         val comodo = comodos.firstOrNull { it.id == comodoId } ?: comodos.firstOrNull()
@@ -301,6 +330,10 @@ class CasaViewModel @Inject constructor(
             estimativaNacional = cat?.ehEstimativaNacional(casa.uf) ?: true,
             // Dois quartos usam a mesma cena, cada um com os seus itens.
             cenaAberta = comodo?.let { co -> cenasPorTipo[co.tipo]?.let { Cenas.montar(it, co, itens) } },
+            vendo3d = em3d && comodo != null,
+            filaDoComodo = comodo?.let {
+                ResumoCasa.listaDeCompra(itens, it.id, null) + ResumoCasa.resolvidos(itens, it.id)
+            }.orEmpty(),
         ).also {
             casaId = c.casaId
             ultimaTela = it
@@ -345,6 +378,7 @@ class CasaViewModel @Inject constructor(
         const val CHAVE_COMODO = "comodo"
         const val CHAVE_FILTRO = "filtro"
         const val CHAVE_ITEM = "item"
+        const val CHAVE_3D = "vendo_3d"
         const val ESPERA_DIGITACAO_MS = 600L
     }
 }

@@ -66,21 +66,7 @@ class CenasTest {
         assertFalse(ausente.tocavel)
         assertFalse(ausente.temMarcador)
 
-        // Não preciso e ausente ficam fora da contagem: 2 resolvidos de 3.
-        assertEquals(2, cena.resolvidos)
-        assertEquals(3, cena.validos)
-        assertEquals(Total(300_000, 0), cena.falta)
         assertTrue(cena.temAusentes)
-    }
-
-    @Test
-    fun `falta da cena conta os itens sem preco`() {
-        val cena = Cenas.montar(
-            cenaPequena,
-            cozinha,
-            listOf(item("geladeira", estimado = 300_000), item("fogao"), item("panelas", editado = 5_000, estimado = 9_000)),
-        )
-        assertEquals(Total(305_000, 1), cena.falta)
     }
 
     @Test

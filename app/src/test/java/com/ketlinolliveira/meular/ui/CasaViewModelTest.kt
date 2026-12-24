@@ -32,6 +32,8 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -260,6 +262,86 @@ class CasaViewModelTest {
         assertEquals("sofa", tela.itemAberto?.id)
         assertNull("filtro volta para Todos", tela.filtro)
         assertNull("pedido atendido", abertura.pedido.value)
+    }
+
+    // --- Casa em 3D ---
+
+    @Test
+    fun `setas do 3D dao a volta e continuam no 3D`() = runTest {
+        val vm = viewModel()
+        vm.verEm3d()
+        assertTrue(vm.tela.vendo3d)
+        vm.irParaComodo(1)
+        assertEquals("sala", vm.tela.comodoAberto?.id)
+        vm.irParaComodo(1)
+        assertEquals("volta para o primeiro", "cozinha", vm.tela.comodoAberto?.id)
+        vm.irParaComodo(-1)
+        assertEquals("e para trás também", "sala", vm.tela.comodoAberto?.id)
+        assertTrue(vm.tela.vendo3d)
+    }
+
+    @Test
+    fun `comodo sem cena entra na volta sem cena`() = runTest {
+        val vm = viewModel()
+        vm.criarComodo("Varanda")
+        vm.abrirComodo("cozinha")
+        vm.verEm3d()
+        assertNotNull(vm.tela.cenaAberta)
+        vm.irParaComodo(-1)
+        val tela = vm.tela
+        assertEquals("Varanda", tela.comodoAberto?.nome)
+        assertNull("criado pela pessoa: imagem grande no lugar da cena", tela.cenaAberta)
+        assertTrue(tela.vendo3d)
+    }
+
+    @Test
+    fun `numeros do 3D sao os do comodo inteiro, iguais aos do cabecalho`() = runTest {
+        val vm = viewModel()
+        vm.verEm3d()
+        vm.jaTenho("fogao")
+        val resumo = vm.tela.resumoAberto!!
+        assertEquals(1, resumo.progresso.resolvidos)
+        assertEquals(4, resumo.progresso.validos)
+        assertEquals(315_000L, resumo.falta.centavos)
+        assertEquals("panela sem preço", 1, resumo.falta.semPreco)
+    }
+
+    @Test
+    fun `fila do comodo ignora o filtro e poe os resolvidos no fim`() = runTest {
+        val vm = viewModel()
+        vm.filtrar(Prioridade.IMPORTANTE)
+        vm.jaTenho("fogao")
+        vm.verEm3d()
+        assertEquals(listOf("liquidificador"), vm.tela.lista.map { it.id })
+        assertEquals(listOf("geladeira", "panela", "liquidificador", "fogao"), vm.tela.filaDoComodo.map { it.id })
+    }
+
+    @Test
+    fun `pedido do inicio fecha o 3D`() = runTest {
+        val vm = viewModel()
+        vm.verEm3d()
+        abertura.abrir("sala", null)
+        assertFalse(vm.tela.vendo3d)
+        assertEquals("sala", vm.tela.comodoAberto?.id)
+    }
+
+    @Test
+    fun `voltar do 3D mantem o comodo que a pessoa via`() = runTest {
+        val vm = viewModel()
+        vm.verEm3d()
+        vm.irParaComodo(1)
+        vm.sairDo3d()
+        assertFalse(vm.tela.vendo3d)
+        assertEquals("sala", vm.tela.comodoAberto?.id)
+    }
+
+    @Test
+    fun `3D volta depois que o Android fecha o app`() = runTest {
+        val salvo = SavedStateHandle()
+        viewModel(salvo).apply { abrirComodo("sala"); verEm3d() }
+        val tela = viewModel(salvo).tela
+        assertTrue(tela.vendo3d)
+        assertEquals("sala", tela.comodoAberto?.id)
     }
 
     @Test

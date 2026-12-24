@@ -36,7 +36,7 @@ enum class EstadoItemCena {
     /** Cinza, com marcador. */
     FALTA,
 
-    /** Cinza, sem marcador e fora da contagem. O toque abre o painel, para poder desfazer. */
+    /** Cinza e sem marcador. O toque abre o painel, para poder desfazer. */
     NAO_PRECISO,
 
     /** O item ainda não existe na casa (catálogo novo, plano antigo): cinza, sem marcador e sem toque. */
@@ -53,7 +53,6 @@ data class ItemCenaMontado(val desenho: ItemCena, val item: Item?) {
     val colorido: Boolean get() = estado == EstadoItemCena.RESOLVIDO
     val temMarcador: Boolean get() = estado == EstadoItemCena.FALTA
     val tocavel: Boolean get() = item != null
-    val entraNaContagem: Boolean get() = estado == EstadoItemCena.RESOLVIDO || estado == EstadoItemCena.FALTA
 }
 
 /**
@@ -62,12 +61,6 @@ data class ItemCenaMontado(val desenho: ItemCena, val item: Item?) {
  * que é a ordem do leitor de tela. Os ausentes vão para o fim.
  */
 data class CenaMontada(val cena: Cena, val comodoId: String, val itens: List<ItemCenaMontado>) {
-    private val contados = itens.filter { it.entraNaContagem }
-    val resolvidos: Int = contados.count { it.colorido }
-    val validos: Int = contados.size
-
-    /** Preços vigentes do que está em FALTA na cena, com quantos ficaram sem preço. */
-    val falta: Total = Calculos.faltaCasaInteira(contados.mapNotNull { it.item })
     val temAusentes: Boolean = itens.any { it.estado == EstadoItemCena.AUSENTE }
 }
 

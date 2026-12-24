@@ -82,6 +82,7 @@ Layout inspirado no app Meu Kanto, identidade própria. Limpo, escuro, sem exage
 - Imagens em `res/drawable-nodpi/`, com nome `item_{id}`, `comodo_{id}` e `geral_{id}`.
 - Texto de interface em `strings.xml`. Moeda e data em pt-BR.
 - Respeite a opção do sistema de remover animações.
+- Início: o gatinho guia com um balão de três passos (marcar o que já tem, guardar por mês, convidar; o último some quando a pessoa mora sozinha). O balão abre no primeiro passo que falta e passa sozinho a cada 5 s. Fechado no X, fica fechado naquele aparelho para aquela casa; com tudo feito, já começa fechado. Com o balão fechado, o gato é um botão que abre o balão de novo.
 - Mascote: um gatinho 3D, imagens `gato_*` em `res/drawable-nodpi/`, desenhado pelo componente `Mascote` (`ui/componentes/Mascote.kt`). No máximo um por tela, só em boas-vindas, Início, estado vazio, erro e comemoração. É decorativo: sem descrição para o leitor de tela.
 
 ## Ícones
@@ -97,8 +98,12 @@ Layout inspirado no app Meu Kanto, identidade própria. Limpo, escuro, sem exage
 Visão do cômodo montado em 3D: imagens prontas sobrepostas, não 3D em tempo real.
 - `cena_{comodo}_fundo.webp` é o cômodo inteiro com todos os itens em cinza. `cena_{comodo}_{catalogoId}.webp` é o recorte colorido do item, com fundo transparente; desenhado na posição do JSON, cobre exatamente a versão cinza. O que está na frente já foi descontado do recorte, então a ordem de desenho não importa.
 - `assets/cenas/{comodo}.json`: `comodo`, `fundo`, `largura`, `altura` e `itens` com `catalogoId`, `imagem`, `x`, `y`, `largura`, `altura`, `marcadorX`, `marcadorY`, tudo em pixels do fundo.
-- A cena é achada por `Comodo.tipo`. Cômodo `personalizado` não tem cena e não mostra o botão "Ver em 3D". Dois cômodos do mesmo tipo usam a mesma cena, cada um com os seus itens.
-- Estados: resolvido (JA_TENHO ou COMPREI) fica colorido; FALTA fica cinza com marcador; NAO_PRECISO fica cinza, sem marcador e fora da contagem, mas o toque abre o painel; item que não existe na casa fica cinza, sem marcador, sem toque e fora da contagem.
+- A cena é achada por `Comodo.tipo`. Cômodo `personalizado` não tem cena e não mostra o cartão "Ver em 3D". Dois cômodos do mesmo tipo usam a mesma cena, cada um com os seus itens.
+- Estados: resolvido (JA_TENHO ou COMPREI) fica colorido; FALTA fica cinza com marcador; NAO_PRECISO fica cinza, sem marcador, mas o toque abre o painel; item que não existe na casa fica cinza, sem marcador e sem toque.
+- Casa em 3D: fica na aba Casa, no lugar da lista. Os números (itens, quanto falta, porcentagem) são do cômodo inteiro, os mesmos do cabeçalho da lista, e não só do que está desenhado. A fila "Itens do cômodo" ignora o filtro de prioridade e inclui o que não está na cena.
+- As setas passam por todos os cômodos, na ordem da casa, e dão a volta. Cômodo sem cena entra na volta e mostra a imagem grande do cômodo no lugar da cena.
+- O voltar sai do 3D para a lista no cômodo que a pessoa via. Pedido vindo do Início sempre abre a lista.
+- O Início não usa a cena.
 - Cômodo novo entra só com arquivos: imagens em `drawable-nodpi` e um JSON em `assets/cenas`, sem mudar código.
 - A cena nunca muda as contas da casa. Tocar num item abre o mesmo painel da lista.
 

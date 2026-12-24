@@ -7,6 +7,9 @@ object Cores {
     val Fundo = Color(0xFF15111F)
     val Cartao = Color(0xFF2C3848)
     val Acao = Color(0xFFFCB072)
+
+    /** Ponta clara do degradê do cartão "Ver em 3D". */
+    val AcaoClara = Color(0xFFFFD3A8)
     val TextoSobreAcao = Color(0xFF15111F)
     val Apoio = Color(0xFF9FD8C4)
     val Texto = Color(0xFFF4F1EC)

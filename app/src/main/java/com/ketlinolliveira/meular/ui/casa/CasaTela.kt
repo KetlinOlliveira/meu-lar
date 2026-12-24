@@ -1,6 +1,7 @@
 package com.ketlinolliveira.meular.ui.casa
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import com.ketlinolliveira.meular.ui.componentes.PoseGato
 import com.ketlinolliveira.meular.ui.componentes.Mascote
@@ -20,7 +21,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -35,7 +35,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -45,10 +44,11 @@ import com.ketlinolliveira.meular.R
 import com.ketlinolliveira.meular.dominio.Comemoracao
 import com.ketlinolliveira.meular.dominio.Progresso
 import com.ketlinolliveira.meular.ui.componentes.BotaoPrincipal
-import com.ketlinolliveira.meular.ui.componentes.BotaoSecundario
+import com.ketlinolliveira.meular.ui.componentes.ImagemGeral
 import com.ketlinolliveira.meular.ui.componentes.Cartao
 import com.ketlinolliveira.meular.ui.componentes.EntradaSuave
 import com.ketlinolliveira.meular.ui.tema.Cores
+import com.ketlinolliveira.meular.ui.tema.FormatoPilula
 import com.ketlinolliveira.meular.ui.tema.Medidas
 
 /** Diálogo aberto agora. Fica salvo para sobreviver a girar a tela. */
@@ -84,14 +84,11 @@ private fun ConteudoCasa(tela: TelaCasa, viewModel: CasaViewModel, onAbrirLista:
     var dialogo by rememberSaveable { mutableStateOf<Dialogo?>(null) }
     var resolvidosAbertos by rememberSaveable { mutableStateOf(false) }
     var naoPrecisoAbertos by rememberSaveable { mutableStateOf(false) }
-    // Guarda de qual cômodo a cena está aberta: trocar de cômodo volta para a lista.
-    var cenaDoComodo by rememberSaveable { mutableStateOf<String?>(null) }
     val comodo = tela.comodoAberto
     val resumo = tela.resumoAberto
     val cena = tela.cenaAberta
-    val vendoCena = comodo != null && cena != null && cenaDoComodo == comodo.id
-    // O voltar do Android sai da cena para a lista. Com o painel aberto, ele fecha o painel primeiro.
-    BackHandler(enabled = vendoCena && tela.itemAberto == null) { cenaDoComodo = null }
+    // O voltar do Android sai do 3D para a lista. Com o painel aberto, ele fecha o painel primeiro.
+    BackHandler(enabled = tela.vendo3d && tela.itemAberto == null) { viewModel.sairDo3d() }
 
     // Compara o progresso de cada cômodo com a leitura anterior para saber quem acabou de chegar a 100%.
     var progressoAnterior by remember { mutableStateOf<Map<String, Progresso>?>(null) }
@@ -112,12 +109,11 @@ private fun ConteudoCasa(tela: TelaCasa, viewModel: CasaViewModel, onAbrirLista:
             onAcao = { dialogo = Dialogo.NOVO_COMODO },
             pose = PoseGato.CAIXA,
         )
-    } else if (vendoCena && cena != null) {
-        VisaoCena(
-            nomeComodo = comodo.nome,
-            cena = cena,
-            painelAberto = tela.itemAberto != null,
-            onVoltar = { cenaDoComodo = null },
+    } else if (tela.vendo3d) {
+        Casa3d(
+            tela = tela,
+            onVoltar = viewModel::sairDo3d,
+            onIrPara = viewModel::irParaComodo,
             onTocarItem = viewModel::abrirItem,
         )
     } else {
@@ -144,8 +140,15 @@ private fun ConteudoCasa(tela: TelaCasa, viewModel: CasaViewModel, onAbrirLista:
                         onAdicionarItem = { dialogo = Dialogo.NOVO_ITEM },
                         onRenomear = { dialogo = Dialogo.RENOMEAR_COMODO },
                         onRemover = { dialogo = Dialogo.REMOVER_COMODO },
-                        onVerCena = if (cena != null) ({ cenaDoComodo = comodo.id }) else null,
                     )
+                }
+            }
+            // Só aparece em cômodo com cena; criado pela pessoa não tem.
+            if (cena != null) {
+                item(key = "ver_3d") {
+                    Box(Modifier.padding(horizontal = Medidas.EspacoTela)) {
+                        CartaoVerEm3d(comodo.tipo, onClick = viewModel::verEm3d)
+                    }
                 }
             }
             item(key = "filtros") {
@@ -311,20 +314,29 @@ internal fun Mensagem(titulo: String, texto: String, acao: String, onAcao: () ->
 @Composable
 private fun CartaoListaPresentes(temLista: Boolean, onAbrir: () -> Unit) {
     Cartao(Modifier.fillMaxWidth(), onClick = onAbrir) {
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(R.drawable.ic_presente), contentDescription = null, tint = Cores.Acao, modifier = Modifier.size(32.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            ImagemGeral("presente", Modifier.size(84.dp), ladoDp = 84.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     stringResource(if (temLista) R.string.lista_sua_lista else R.string.lista_cha_titulo),
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    stringResource(if (temLista) R.string.lista_sua_lista_texto else R.string.lista_cha_texto),
+                    stringResource(if (temLista) R.string.lista_sua_lista_texto else R.string.lista_cha_texto_curto),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Cores.TextoSecundario,
                 )
                 if (!temLista) {
-                    Text(stringResource(R.string.lista_cha_botao), style = MaterialTheme.typography.labelLarge, color = Cores.Acao)
+                    // O cartão inteiro é o botão: a pílula só mostra o que o toque faz.
+                    Text(
+                        stringResource(R.string.lista_cha_botao),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = Cores.TextoSobreAcao,
+                        modifier = Modifier
+                            .padding(top = 4.dp)
+                            .background(Cores.Acao, FormatoPilula)
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                    )
                 }
             }
         }

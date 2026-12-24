@@ -9,21 +9,10 @@ import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,12 +39,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -67,72 +53,21 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.get
 import com.ketlinolliveira.meular.R
-import com.ketlinolliveira.meular.ui.componentes.dinheiroCurto
 import com.ketlinolliveira.meular.dominio.Cena
 import com.ketlinolliveira.meular.dominio.CenaMontada
 import com.ketlinolliveira.meular.dominio.Cenas
 import com.ketlinolliveira.meular.dominio.Enquadramento
-import com.ketlinolliveira.meular.dominio.EstadoItemCena
 import com.ketlinolliveira.meular.dominio.ItemCena
 import com.ketlinolliveira.meular.dominio.ItemCenaMontado
 import com.ketlinolliveira.meular.dominio.Situacao
-import com.ketlinolliveira.meular.ui.componentes.BotaoSecundario
 import com.ketlinolliveira.meular.ui.componentes.Movimento
 import com.ketlinolliveira.meular.ui.componentes.decodificarPorNome
 import com.ketlinolliveira.meular.ui.tema.Cores
-import com.ketlinolliveira.meular.ui.tema.Medidas
 import com.ketlinolliveira.meular.ui.tema.animacoesDesligadas
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-
-/**
- * Visão do cômodo em 3D, no lugar da lista. Usa o mesmo CasaViewModel: tocar num item abre o mesmo painel.
- * painelAberto segura a animação de cor até o painel fechar, para a pessoa ver a mudança.
- */
-@Composable
-internal fun VisaoCena(
-    nomeComodo: String,
-    cena: CenaMontada,
-    painelAberto: Boolean,
-    onVoltar: () -> Unit,
-    onTocarItem: (String) -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(top = 16.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onVoltar) {
-                Icon(
-                    painterResource(R.drawable.ic_voltar),
-                    contentDescription = stringResource(R.string.cena_ver_lista),
-                )
-            }
-            Text(nomeComodo, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-        }
-        Column(Modifier.padding(horizontal = Medidas.EspacoTela), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            val contagem = pluralStringResource(R.plurals.cena_contagem, cena.validos, cena.resolvidos, cena.validos)
-            val emFalta = cena.itens.count { it.estado == EstadoItemCena.FALTA }
-            val falta = if (emFalta == 0) stringResource(R.string.casa_comodo_nada_falta)
-            else stringResource(R.string.casa_comodo_falta, dinheiroCurto(cena.falta.centavos))
-            Text("$contagem · $falta", style = MaterialTheme.typography.bodyLarge, color = Cores.TextoSecundario)
-            LinhaSemPreco(cena.falta, comEstimativa = false)
-        }
-        CenaComodo(cena, painelAberto, onTocarItem, Modifier.fillMaxWidth())
-        Column(Modifier.padding(horizontal = Medidas.EspacoTela), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (cena.temAusentes) {
-                Text(stringResource(R.string.cena_itens_novos), style = MaterialTheme.typography.bodyMedium, color = Cores.Importante)
-            }
-            Text(stringResource(R.string.cena_dica), style = MaterialTheme.typography.bodyMedium, color = Cores.TextoSecundario)
-            BotaoSecundario(stringResource(R.string.cena_ver_lista), onClick = onVoltar, modifier = Modifier.fillMaxWidth())
-        }
-    }
-}
 
 /** Cor e crescimento de um recorte. cor vai de 0 (cinza, só o fundo) a 1 (colorido). */
 private class AnimacaoItem(colorido: Boolean) {
@@ -149,7 +84,7 @@ private val RAIO_TOQUE = 24.dp
  * Amplia com dois dedos até 2,5 vezes, arrasta quando ampliada e volta ao normal com toque duplo.
  */
 @Composable
-private fun CenaComodo(cena: CenaMontada, painelAberto: Boolean, onTocarItem: (String) -> Unit, modifier: Modifier) {
+internal fun CenaComodo(cena: CenaMontada, painelAberto: Boolean, onTocarItem: (String) -> Unit, modifier: Modifier) {
     val dados = cena.cena
     val densidade = LocalDensity.current
     val alturaTela = LocalWindowInfo.current.containerSize.height

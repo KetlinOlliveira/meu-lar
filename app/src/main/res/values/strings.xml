@@ -73,12 +73,29 @@
     <string name="casa_comodo_nada_falta">nada faltando</string>
     <!-- Cena 3D do cômodo -->
     <string name="cena_ver">Ver em 3D</string>
-    <plurals name="cena_contagem">
-        <item quantity="one">%1$d de %2$d item</item>
-        <item quantity="many">%1$d de %2$d itens</item>
-        <item quantity="other">%1$d de %2$d itens</item>
+    <string name="cena_ver_texto">Entre no cômodo</string>
+    <string name="cena_titulo">Casa em 3D</string>
+    <string name="cena_comodo_anterior">Cômodo anterior</string>
+    <string name="cena_comodo_proximo">Próximo cômodo</string>
+    <string name="cena_posicao">%1$d de %2$d</string>
+    <string name="cena_porcentagem">%1$d%%</string>
+    <string name="cena_anuncio">%1$s, %2$d%%</string>
+    <string name="cena_contagem_curta">%1$d de %2$d</string>
+    <plurals name="cena_itens">
+        <item quantity="one">item</item>
+        <item quantity="many">itens</item>
+        <item quantity="other">itens</item>
     </plurals>
-    <string name="cena_dica">Toque em um item. O que está em cinza ainda falta.</string>
+    <string name="cena_falta">falta</string>
+    <plurals name="cena_falta_sem_preco">
+        <item quantity="one">falta · %1$d sem preço</item>
+        <item quantity="many">falta · %1$d sem preço</item>
+        <item quantity="other">falta · %1$d sem preço</item>
+    </plurals>
+    <string name="cena_completo">Completo!</string>
+    <string name="cena_fila_titulo">Itens do cômodo</string>
+    <string name="cena_preco_estimado">~%1$s</string>
+    <string name="cena_sem_preco">Sem preço</string>
     <string name="cena_ver_lista">Ver lista completa</string>
     <string name="cena_itens_novos">Faltam itens novos do catálogo. Refaça o plano no Perfil para incluir.</string>
     <string name="cena_item_descricao">%1$s, %2$s</string>
@@ -269,8 +286,6 @@
     <string name="inicio_falta">Falta</string>
     <string name="inicio_avatares_convidar">Convidar quem vai morar com você</string>
     <string name="inicio_avatares_juntos">Vocês planejam juntos</string>
-    <string name="inicio_comodo_anterior">Cômodo anterior</string>
-    <string name="inicio_comodo_proximo">Próximo cômodo</string>
     <string name="inicio_porcentagem">%1$d%%</string>
     <string name="inicio_montada">montada</string>
     <string name="inicio_paga">paga</string>
@@ -289,7 +304,6 @@
         <item quantity="other">%1$d itens sem preço ficaram fora da conta.</item>
     </plurals>
     <string name="inicio_entendi">Entendi</string>
-    <string name="inicio_preco_estimado">~%1$s</string>
     <string name="inicio_preco_estimado_falado">cerca de %1$s</string>
     <string name="inicio_sem_preco">Sem preço</string>
     <string name="inicio_dica_marcar">Marque o que você já tem em casa.</string>
@@ -386,6 +400,7 @@
     <!-- Lista de presentes -->
     <string name="lista_cha_titulo">Vai fazer chá de casa nova?</string>
     <string name="lista_cha_texto">Monte uma lista de presentes com o que ainda falta e mande o link. Quem visitar reserva um item ou contribui com Pix, sem precisar de conta.</string>
+    <string name="lista_cha_texto_curto">Mande um link com o que ainda falta.</string>
     <string name="lista_cha_botao">Montar a lista</string>
     <string name="lista_sua_lista">Sua lista de presentes</string>
     <string name="lista_sua_lista_texto">Veja quem reservou o quê e as contribuições.</string>
