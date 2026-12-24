@@ -42,6 +42,8 @@ firebase/publico/
 # Imagens de referência das telas, só para consulta
 referencia-telas/
 
-# Pacote do trabalho da noite, fica fora do repositório
+# Pacotes de trabalho (o da noite e o dos testes), ficam fora do repositório
 noite-meu-lar/
 noite-meu-lar.zip
+testes-e-rendimento/
+testes-e-rendimento.zip
