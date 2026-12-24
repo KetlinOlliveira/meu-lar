@@ -70,11 +70,12 @@ private val ORIGEM_RESPIRAR = TransformOrigin(0.5f, 0.97f)
 /**
  * O gatinho do app. É só enfeite: não tem descrição para o leitor de tela, porque o texto da tela
  * já diz o que aconteceu, e o toque dá um pulinho sem virar ação acessível.
+ * tocavel = false quando ele fica por cima de algo tocável e não pode roubar o toque.
  * O espaço é reservado desde o início, e o gato só aparece quando todas as camadas estão prontas,
  * para a tela não pular e o rabo não aparecer sozinho.
  */
 @Composable
-fun Mascote(pose: PoseGato, modifier: Modifier = Modifier, ladoDp: Dp = 180.dp) {
+fun Mascote(pose: PoseGato, modifier: Modifier = Modifier, ladoDp: Dp = 180.dp, tocavel: Boolean = true) {
     val ladoPx = with(LocalDensity.current) { ladoDp.roundToPx() }
     val semAnimacao = animacoesDesligadas()
     Box(modifier.size(ladoDp)) {
@@ -87,7 +88,7 @@ fun Mascote(pose: PoseGato, modifier: Modifier = Modifier, ladoDp: Dp = 180.dp) 
                 (pose.rabo == null || rabo != null) &&
                 (semAnimacao || pose.olhosFechados == null || fechados != null)
             if (pronto) {
-                if (semAnimacao) GatoParado(corpo, rabo) else GatoAnimado(pose, corpo, rabo, fechados)
+                if (semAnimacao) GatoParado(corpo, rabo) else GatoAnimado(pose, corpo, rabo, fechados, tocavel)
             }
         }
     }
@@ -100,7 +101,7 @@ private fun BoxScope.GatoParado(corpo: ImageBitmap, rabo: ImageBitmap?) {
 }
 
 @Composable
-private fun BoxScope.GatoAnimado(pose: PoseGato, corpo: ImageBitmap, rabo: ImageBitmap?, fechados: ImageBitmap?) {
+private fun BoxScope.GatoAnimado(pose: PoseGato, corpo: ImageBitmap, rabo: ImageBitmap?, fechados: ImageBitmap?, tocavel: Boolean) {
     val transicao = rememberInfiniteTransition(label = "gato")
     val respiro by transicao.animateFloat(
         initialValue = 0f,
@@ -141,7 +142,7 @@ private fun BoxScope.GatoAnimado(pose: PoseGato, corpo: ImageBitmap, rabo: Image
     Box(
         Modifier
             .matchParentSize()
-            .pointerInput(Unit) { detectTapGestures { escopo.launch { pular(pulo) } } }
+            .then(if (tocavel) Modifier.pointerInput(Unit) { detectTapGestures { escopo.launch { pular(pulo) } } } else Modifier)
             .graphicsLayer {
                 transformOrigin = ORIGEM_RESPIRAR
                 scaleY = 1f + 0.016f * respiro
