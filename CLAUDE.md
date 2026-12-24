@@ -81,6 +81,7 @@ Layout inspirado no app Meu Kanto, identidade própria. Limpo, escuro, sem exage
 - Imagens em `res/drawable-nodpi/`, com nome `item_{id}`, `comodo_{id}` e `geral_{id}`.
 - Texto de interface em `strings.xml`. Moeda e data em pt-BR.
 - Respeite a opção do sistema de remover animações.
+- Mascote: um gatinho 3D, imagens `gato_*` em `res/drawable-nodpi/`, desenhado pelo componente `Mascote` (`ui/componentes/Mascote.kt`). No máximo um por tela, só em boas-vindas, Início, estado vazio, erro e comemoração. É decorativo: sem descrição para o leitor de tela.
 
 ## Ícones
 - `icone` guarda o nome do arquivo sem extensão, por exemplo `comodo_varanda`. Nunca guarde o número de `R.drawable`, que muda a cada compilação.
