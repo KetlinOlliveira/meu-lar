@@ -19,6 +19,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -32,12 +33,14 @@ import com.ketlinolliveira.meular.ui.tema.Medidas
 /**
  * Esqueleto das telas de formulário fora das abas (entrar, criar conta...).
  * Rola e sobe junto com o teclado, para caber com fonte grande.
+ * mascote, quando vem, aparece acima do título e rola junto com o resto.
  */
 @Composable
 fun TelaFormulario(
     titulo: String,
     subtitulo: String?,
     onVoltar: (() -> Unit)? = null,
+    mascote: PoseGato? = null,
     conteudo: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
@@ -57,6 +60,9 @@ fun TelaFormulario(
             }
         } else {
             Spacer(Modifier.height(32.dp))
+        }
+        if (mascote != null) {
+            Mascote(mascote, Modifier.align(Alignment.CenterHorizontally), ladoDp = 160.dp)
         }
         Text(titulo, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
         if (subtitulo != null) {

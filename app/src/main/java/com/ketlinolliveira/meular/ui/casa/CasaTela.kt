@@ -1,6 +1,12 @@
 package com.ketlinolliveira.meular.ui.casa
 
 import androidx.compose.foundation.layout.Arrangement
+import com.ketlinolliveira.meular.ui.componentes.PoseGato
+import com.ketlinolliveira.meular.ui.componentes.Mascote
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -64,6 +70,7 @@ fun CasaTela(onAbrirLista: () -> Unit, viewModel: CasaViewModel = hiltViewModel(
                 texto = stringResource(R.string.casa_erro_texto),
                 acao = stringResource(R.string.tentar_de_novo),
                 onAcao = viewModel::tentarDeNovo,
+                pose = PoseGato.ERRO,
             )
             is EstadoCasa.Pronta -> ConteudoCasa(atual.tela, viewModel, onAbrirLista)
         }
@@ -96,6 +103,7 @@ private fun ConteudoCasa(tela: TelaCasa, viewModel: CasaViewModel, onAbrirLista:
             texto = stringResource(R.string.casa_vazia_texto),
             acao = stringResource(R.string.casa_novo_comodo),
             onAcao = { dialogo = Dialogo.NOVO_COMODO },
+            pose = PoseGato.CAIXA,
         )
     } else {
         LazyColumn(
@@ -263,15 +271,23 @@ private fun LazyListScope.linhas(itens: List<com.ketlinolliveira.meular.dominio.
 
 /** Tela inteira com título, texto e um botão: erro ou estado vazio. */
 @Composable
-internal fun Mensagem(titulo: String, texto: String, acao: String, onAcao: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(Medidas.EspacoTela),
-        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(titulo, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-        Text(texto, style = MaterialTheme.typography.bodyLarge, color = Cores.TextoSecundario, textAlign = TextAlign.Center)
-        BotaoPrincipal(acao, onClick = onAcao, modifier = Modifier.fillMaxWidth())
+internal fun Mensagem(titulo: String, texto: String, acao: String, onAcao: () -> Unit, pose: PoseGato? = null) {
+    // Com o gato e fonte grande pode não caber: rola, mas continua centralizada quando sobra espaço.
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight)
+                .fillMaxWidth()
+                .padding(Medidas.EspacoTela),
+            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            if (pose != null) Mascote(pose, ladoDp = 200.dp)
+            Text(titulo, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+            Text(texto, style = MaterialTheme.typography.bodyLarge, color = Cores.TextoSecundario, textAlign = TextAlign.Center)
+            BotaoPrincipal(acao, onClick = onAcao, modifier = Modifier.fillMaxWidth())
+        }
     }
 }
 

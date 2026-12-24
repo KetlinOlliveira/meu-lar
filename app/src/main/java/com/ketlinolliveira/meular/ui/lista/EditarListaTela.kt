@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ketlinolliveira.meular.R
+import com.ketlinolliveira.meular.ui.componentes.PoseGato
 import com.ketlinolliveira.meular.dominio.ChavePix
 import com.ketlinolliveira.meular.dominio.Dinheiro
 import com.ketlinolliveira.meular.dominio.RegrasLista
@@ -85,6 +86,7 @@ fun EditarListaTela(onFechar: () -> Unit, viewModel: EditarListaViewModel = hilt
                     texto = stringResource(R.string.lista_erro_texto),
                     acao = stringResource(R.string.tentar_de_novo),
                     onAcao = viewModel::tentarDeNovo,
+                    pose = PoseGato.ERRO,
                 )
                 is EstadoEditarLista.Pronto -> Formulario(atual.form, viewModel)
             }

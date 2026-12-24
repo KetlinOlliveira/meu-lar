@@ -19,6 +19,7 @@ import com.ketlinolliveira.meular.ui.componentes.BotaoPrincipal
 import com.ketlinolliveira.meular.ui.componentes.BotaoSecundario
 import com.ketlinolliveira.meular.ui.componentes.CampoSenha
 import com.ketlinolliveira.meular.ui.componentes.CampoTexto
+import com.ketlinolliveira.meular.ui.componentes.PoseGato
 import com.ketlinolliveira.meular.ui.componentes.TelaFormulario
 import com.ketlinolliveira.meular.ui.componentes.texto
 import com.ketlinolliveira.meular.ui.tema.Cores
@@ -34,6 +35,7 @@ fun EntrarTela(
     TelaFormulario(
         titulo = stringResource(R.string.entrar_titulo),
         subtitulo = stringResource(R.string.entrar_subtitulo),
+        mascote = PoseGato.ACENANDO,
     ) {
         CampoTexto(
             rotulo = stringResource(R.string.campo_email),

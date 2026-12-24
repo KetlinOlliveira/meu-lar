@@ -1,6 +1,8 @@
 package com.ketlinolliveira.meular.ui.inicio
 
 import androidx.compose.foundation.layout.Arrangement
+import com.ketlinolliveira.meular.ui.componentes.Mascote
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -36,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ketlinolliveira.meular.R
+import com.ketlinolliveira.meular.ui.componentes.PoseGato
 import com.ketlinolliveira.meular.dominio.Previsao
 import com.ketlinolliveira.meular.dominio.Total
 import com.ketlinolliveira.meular.ui.casa.LinhaItem
@@ -75,6 +78,7 @@ fun InicioTela(
                 texto = stringResource(R.string.casa_erro_texto),
                 acao = stringResource(R.string.tentar_de_novo),
                 onAcao = viewModel::tentarDeNovo,
+                pose = PoseGato.ERRO,
             )
             is EstadoInicio.Pronto -> ConteudoInicio(
                 tela = atual.tela,
@@ -98,14 +102,11 @@ private fun ConteudoInicio(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(Medidas.EspacoTela),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(ESPACO_ENTRE_CARTOES),
     ) {
         item(key = "saudacao") {
-            Text(
-                if (tela.nome != null) stringResource(R.string.inicio_ola_nome, tela.nome) else stringResource(R.string.inicio_titulo),
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.semantics { heading() },
-            )
+            // Com tudo resolvido o gato vai dormir lá embaixo, junto do aviso: um gato por tela.
+            Saudacao(tela.nome, comGato = tela.proximosPassos.isNotEmpty())
         }
         item(key = "essencial") { EntradaSuave(indice = 0) { CartaoEssencial(tela, onInformarGuardar) } }
         item(key = "casa_inteira") { EntradaSuave(indice = 1) { CartaoCasaInteira(tela) } }
@@ -113,7 +114,15 @@ private fun ConteudoInicio(
         item(key = "passos_titulo") { Titulo(stringResource(R.string.inicio_proximos_passos)) }
         if (tela.proximosPassos.isEmpty()) {
             item(key = "passos_vazio") {
-                Text(stringResource(R.string.inicio_nada_falta), style = MaterialTheme.typography.bodyLarge, color = Cores.TextoSecundario)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.inicio_nada_falta),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = Cores.TextoSecundario,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Mascote(PoseGato.DORMINDO, ladoDp = LADO_GATO)
+                }
             }
         } else {
             itemsIndexed(tela.proximosPassos, key = { _, item -> "passo_${item.id}" }) { indice, item ->
@@ -129,6 +138,34 @@ private fun ConteudoInicio(
         }
 
         item(key = "convite") { EntradaSuave(indice = 6) { CartaoConvite(tela.aDois, onAbrirJuntos) } }
+    }
+}
+
+private val LADO_GATO = 130.dp
+private val ESPACO_ENTRE_CARTOES = 16.dp
+
+// As imagens do gato têm uns 3% de sobra transparente embaixo das patas.
+private const val SOBRA_EMBAIXO = 18f / 640f
+
+/**
+ * Olá e o gato sentado à direita. O nome comprido quebra linha antes de chegar nele.
+ * O gato desce o espaço entre os cartões para as patas encostarem no topo do cartão de baixo.
+ */
+@Composable
+private fun Saudacao(nome: String?, comGato: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            if (nome != null) stringResource(R.string.inicio_ola_nome, nome) else stringResource(R.string.inicio_titulo),
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        if (comGato) {
+            Mascote(
+                PoseGato.SENTADO,
+                modifier = Modifier.offset(y = ESPACO_ENTRE_CARTOES + LADO_GATO * SOBRA_EMBAIXO),
+                ladoDp = LADO_GATO,
+            )
+        }
     }
 }
 

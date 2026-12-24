@@ -54,6 +54,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ketlinolliveira.meular.BuildConfig
 import com.ketlinolliveira.meular.R
+import com.ketlinolliveira.meular.ui.componentes.PoseGato
 import com.ketlinolliveira.meular.dominio.Contribuicao
 import com.ketlinolliveira.meular.dominio.Dinheiro
 import com.ketlinolliveira.meular.ui.casa.Mensagem
@@ -98,6 +99,7 @@ fun ListaTela(
                     texto = stringResource(R.string.lista_erro_texto),
                     acao = stringResource(R.string.tentar_de_novo),
                     onAcao = viewModel::tentarDeNovo,
+                    pose = PoseGato.ERRO,
                 )
                 EstadoLista.SemLista -> Mensagem(
                     titulo = stringResource(R.string.lista_cha_titulo),
