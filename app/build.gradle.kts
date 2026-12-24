@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -32,6 +34,22 @@ android {
     // ./gradlew installRelease -Pmeular.releaseComChaveDebug=true
     val releaseComChaveDebug = providers.gradleProperty("meular.releaseComChaveDebug").orNull == "true"
 
+    // A chave de verdade fica fora do projeto. keystore.properties (na raiz, fora do Git) diz onde ela está
+    // e qual a senha. Modelo em keystore.properties.exemplo. Sem o arquivo, o release sai sem assinatura.
+    val arquivoAssinatura = rootProject.file("keystore.properties")
+    val temChave = arquivoAssinatura.exists()
+    signingConfigs {
+        if (temChave) {
+            val assinatura = Properties().apply { arquivoAssinatura.inputStream().use(::load) }
+            create("meuLar") {
+                storeFile = file(assinatura.getProperty("arquivo"))
+                storePassword = assinatura.getProperty("senha")
+                keyAlias = assinatura.getProperty("apelido")
+                keyPassword = assinatura.getProperty("senha")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             buildConfigField("boolean", "USAR_EMULADOR", emulador.toString())
@@ -41,7 +59,11 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            if (releaseComChaveDebug) signingConfig = signingConfigs.getByName("debug")
+            signingConfig = when {
+                releaseComChaveDebug -> signingConfigs.getByName("debug")
+                temChave -> signingConfigs.getByName("meuLar")
+                else -> null
+            }
         }
     }
 
