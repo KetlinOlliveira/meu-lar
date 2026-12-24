@@ -22,8 +22,14 @@ android {
         applicationId = "com.ketlinolliveira.meular"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
+
+        // Endereço da página no Firebase Hosting. O link do convite usa este host, e o Android
+        // só abre o app pelo link (App Links) se o mesmo host estiver no manifesto.
+        val hostPagina = "meu-lar-c95d9.web.app"
+        buildConfigField("String", "HOST_PAGINA", "\"$hostPagina\"")
+        manifestPlaceholders["hostPagina"] = hostPagina
     }
 
     // Para testar com o Firebase Emulator no lugar do projeto de verdade (só no debug):
@@ -92,6 +98,7 @@ dependencies {
     implementation(libs.firebase.firestore)
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.zxing.core)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)

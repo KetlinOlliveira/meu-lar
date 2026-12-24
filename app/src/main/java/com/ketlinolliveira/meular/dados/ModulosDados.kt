@@ -54,6 +54,12 @@ abstract class ModuloRepositorios {
     abstract fun repositorioLista(impl: RepositorioListaFirebase): RepositorioLista
 
     @Binds
+    abstract fun repositorioMembros(impl: RepositorioMembrosFirebase): RepositorioMembros
+
+    @Binds
+    abstract fun convitePendente(impl: ConvitePendenteAparelho): ConvitePendente
+
+    @Binds
     abstract fun imagens(impl: ImagensApp): Imagens
 
     @Binds
