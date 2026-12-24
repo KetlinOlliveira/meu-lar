@@ -103,6 +103,16 @@ object Calculos {
 
     fun ordenarParaCompra(itens: List<Item>): List<Item> = itens.sortedWith(ORDEM_DE_COMPRA)
 
+    /**
+     * Quanto da casa inteira já foi pago: já gasto ÷ (já gasto + falta), arredondado para baixo.
+     * null quando não há nada gasto nem nada a gastar. Itens sem preço ficam fora das duas somas.
+     */
+    fun porcentagemPaga(jaGasto: Total, faltaCasaInteira: Total): Int? {
+        val total = jaGasto.centavos + faltaCasaInteira.centavos
+        if (total <= 0) return null
+        return (jaGasto.centavos * 100 / total).toInt()
+    }
+
     /** Os 3 primeiros itens em FALTA na ordem de compra, na casa inteira. */
     fun proximosPassos(itens: List<Item>, quantidade: Int = 3): List<Item> =
         ordenarParaCompra(itens.filter { it.situacao == Situacao.FALTA }).take(quantidade)

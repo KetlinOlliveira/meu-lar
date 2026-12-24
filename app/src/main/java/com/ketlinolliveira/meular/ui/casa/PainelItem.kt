@@ -34,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.ketlinolliveira.meular.R
+import com.ketlinolliveira.meular.ui.componentes.dinheiroCurto
 import com.ketlinolliveira.meular.dominio.ConfiancaPreco
 import com.ketlinolliveira.meular.dominio.Item
 import com.ketlinolliveira.meular.dominio.ItemCatalogo

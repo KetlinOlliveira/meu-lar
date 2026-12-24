@@ -40,6 +40,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
@@ -66,6 +67,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.get
 import com.ketlinolliveira.meular.R
+import com.ketlinolliveira.meular.ui.componentes.dinheiroCurto
+import com.ketlinolliveira.meular.dominio.Cena
 import com.ketlinolliveira.meular.dominio.CenaMontada
 import com.ketlinolliveira.meular.dominio.Cenas
 import com.ketlinolliveira.meular.dominio.Enquadramento
@@ -157,15 +160,7 @@ private fun CenaComodo(cena: CenaMontada, painelAberto: Boolean, onTocarItem: (S
         val alturaPx = (larguraPx / proporcao).roundToInt()
         val ladoDp = with(densidade) { larguraPx.toDp() to alturaPx.toDp() }
 
-        // A mesma redução para tudo: fundo e recortes continuam se encaixando.
-        var reducao = 1
-        while (dados.largura / (reducao * 2) >= larguraPx) reducao *= 2
-
-        val recursos = LocalResources.current
-        val pacote = LocalContext.current.packageName
-        val imagens by produceState<Map<String, ImageBitmap>?>(null, dados, reducao) {
-            value = decodificarPorNome(recursos, pacote, listOf(dados.fundo) + dados.itens.map { it.imagem }, reducao)
-        }
+        val imagens = imagensDaCena(dados, larguraPx)
 
         // O espaço fica reservado desde o começo; a cena aparece quando todas as imagens estão prontas.
         Box(Modifier.size(ladoDp.first, ladoDp.second)) {
@@ -257,31 +252,12 @@ private fun DesenhoCena(cena: CenaMontada, imagens: Map<String, ImageBitmap>, pa
                 translate(enq.deslocX, enq.deslocY)
                 scale(enq.escala, enq.escala, pivot = Offset.Zero)
             }) {
-                imagens[dados.fundo]?.let { fundo ->
-                    drawImage(fundo, dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()), filterQuality = FilterQuality.Medium)
-                }
-                cena.itens.forEach { m ->
-                    val animacao = animacoes[m.desenho.catalogoId] ?: return@forEach
-                    val cor = animacao.cor.value
-                    val imagem = imagens[m.desenho.imagem]
-                    if (cor <= 0f || imagem == null) return@forEach
-                    val d = m.desenho
-                    // Arredonda as bordas, não a largura: o recorte cai exatamente sobre a versão cinza.
-                    val esquerda = (d.x * pxPorPixel).roundToInt()
-                    val direita = ((d.x + d.largura) * pxPorPixel).roundToInt()
-                    val topo = (d.y * pxPorPixel).roundToInt()
-                    val baixo = ((d.y + d.altura) * pxPorPixel).roundToInt()
-                    val crescimento = animacao.escala.value
-                    scale(crescimento, pivot = Offset((esquerda + direita) / 2f, (topo + baixo) / 2f)) {
-                        drawImage(
-                            imagem,
-                            dstOffset = IntOffset(esquerda, topo),
-                            dstSize = IntSize(direita - esquerda, baixo - topo),
-                            alpha = cor,
-                            filterQuality = FilterQuality.Medium,
-                        )
-                    }
-                }
+                desenharCena(
+                    cena,
+                    imagens,
+                    cor = { m -> animacoes[m.desenho.catalogoId]?.cor?.value ?: 0f },
+                    crescimento = { m -> animacoes[m.desenho.catalogoId]?.escala?.value ?: 1f },
+                )
             }
             // Os marcadores ficam do mesmo tamanho com a cena ampliada.
             val raio = raioMarcador.toPx()
@@ -291,8 +267,7 @@ private fun DesenhoCena(cena: CenaMontada, imagens: Map<String, ImageBitmap>, pa
                     m.desenho.marcadorX * pxPorPixel * enq.escala + enq.deslocX,
                     m.desenho.marcadorY * pxPorPixel * enq.escala + enq.deslocY,
                 )
-                drawCircle(Cores.Fundo, radius = raio + borda, center = centro)
-                drawCircle(Cores.Acao, radius = raio, center = centro)
+                desenharMarcador(centro, raio, borda)
             }
         }
         BotoesAcessiveis(cena.itens, dados.largura, { enquadramento }, onTocarItem)
@@ -352,4 +327,65 @@ private fun BotoesAcessiveis(
             )
         }
     }
+}
+
+// --- Desenho comum à visão 3D da aba Casa e à cena do Início ---
+
+/**
+ * Imagens da cena decodificadas fora da thread da tela, todas com a mesma redução, para o fundo
+ * e os recortes continuarem se encaixando. null enquanto não ficam prontas.
+ */
+@Composable
+internal fun imagensDaCena(dados: Cena, larguraPx: Int): Map<String, ImageBitmap>? {
+    var reducao = 1
+    while (dados.largura / (reducao * 2) >= larguraPx) reducao *= 2
+    val recursos = LocalResources.current
+    val pacote = LocalContext.current.packageName
+    val imagens by produceState<Map<String, ImageBitmap>?>(null, dados, reducao) {
+        value = decodificarPorNome(recursos, pacote, listOf(dados.fundo) + dados.itens.map { it.imagem }, reducao)
+    }
+    return imagens
+}
+
+/**
+ * Fundo com tudo em cinza e, por cima, cada recorte com a opacidade de cor (0 = cinza, 1 = colorido)
+ * e o crescimento dele. Ocupa o tamanho inteiro do desenho.
+ */
+internal fun DrawScope.desenharCena(
+    cena: CenaMontada,
+    imagens: Map<String, ImageBitmap>,
+    cor: (ItemCenaMontado) -> Float,
+    crescimento: (ItemCenaMontado) -> Float = { 1f },
+) {
+    val dados = cena.cena
+    val pxPorPixel = size.width / dados.largura
+    imagens[dados.fundo]?.let { fundo ->
+        drawImage(fundo, dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()), filterQuality = FilterQuality.Medium)
+    }
+    cena.itens.forEach { m ->
+        val opacidade = cor(m)
+        val imagem = imagens[m.desenho.imagem]
+        if (opacidade <= 0f || imagem == null) return@forEach
+        val d = m.desenho
+        // Arredonda as bordas, não a largura: o recorte cai exatamente sobre a versão cinza.
+        val esquerda = (d.x * pxPorPixel).roundToInt()
+        val direita = ((d.x + d.largura) * pxPorPixel).roundToInt()
+        val topo = (d.y * pxPorPixel).roundToInt()
+        val baixo = ((d.y + d.altura) * pxPorPixel).roundToInt()
+        scale(crescimento(m), pivot = Offset((esquerda + direita) / 2f, (topo + baixo) / 2f)) {
+            drawImage(
+                imagem,
+                dstOffset = IntOffset(esquerda, topo),
+                dstSize = IntSize(direita - esquerda, baixo - topo),
+                alpha = opacidade,
+                filterQuality = FilterQuality.Medium,
+            )
+        }
+    }
+}
+
+/** Círculo em Cores.Acao com borda na cor do fundo. */
+internal fun DrawScope.desenharMarcador(centro: Offset, raio: Float, borda: Float) {
+    drawCircle(Cores.Fundo, radius = raio + borda, center = centro)
+    drawCircle(Cores.Acao, radius = raio, center = centro)
 }

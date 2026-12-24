@@ -264,35 +264,39 @@
 
     <!-- Início -->
     <string name="inicio_ola_nome">Olá, %1$s!</string>
-    <string name="inicio_proximos_passos">Seus próximos 3 passos</string>
     <string name="inicio_nada_falta">Nada em falta. A casa está completa!</string>
-    <string name="inicio_comodos">Cômodos</string>
-    <string name="inicio_essenciais_prontos">Os essenciais estão prontos.</string>
-    <string name="inicio_essenciais_cobertos">O que já está guardado cobre os essenciais.</string>
-    <string name="inicio_essenciais_mes">Com %1$s por mês, os essenciais ficam prontos em %2$s.</string>
-    <plurals name="inicio_essenciais_sem_preco" tools:ignore="Typos">
-        <item quantity="one">%d essencial sem preço: a previsão é parcial.</item>
-        <item quantity="many">%d essenciais sem preço: a previsão é parcial.</item>
-        <item quantity="other">%d essenciais sem preço: a previsão é parcial.</item>
-    </plurals>
-    <string name="inicio_convite_guardar">Conte quanto pretende guardar por mês para saber quando os essenciais ficam prontos.</string>
-    <string name="inicio_informar_guardar">Informar quanto guardar</string>
-    <string name="inicio_casa_inteira">Casa inteira</string>
     <string name="inicio_ja_gasto">Já gasto</string>
     <string name="inicio_falta">Falta</string>
-    <string name="inicio_casa_pronta">A casa inteira está pronta.</string>
-    <string name="inicio_casa_coberta">O que já está guardado cobre a casa inteira.</string>
-    <string name="inicio_casa_mes">Com %1$s por mês, a casa inteira fica pronta em %2$s.</string>
-    <plurals name="inicio_total_parcial">
-        <item quantity="one">%d item sem preço: o total é parcial.</item>
-        <item quantity="many">%d itens sem preço: o total é parcial.</item>
-        <item quantity="other">%d itens sem preço: o total é parcial.</item>
+    <string name="inicio_avatares_convidar">Convidar quem vai morar com você</string>
+    <string name="inicio_avatares_juntos">Vocês planejam juntos</string>
+    <string name="inicio_comodo_anterior">Cômodo anterior</string>
+    <string name="inicio_comodo_proximo">Próximo cômodo</string>
+    <string name="inicio_cena_descricao">%1$s, %2$d%% pronto. Abrir cômodo</string>
+    <string name="inicio_cena_descricao_sem_porcentagem">%1$s. Abrir cômodo</string>
+    <string name="inicio_balao">%1$s · %2$s</string>
+    <string name="inicio_porcentagem">%1$d%%</string>
+    <string name="inicio_montada">montada</string>
+    <string name="inicio_paga">paga</string>
+    <string name="inicio_modo_essencial" tools:ignore="Typos">Essencial</string>
+    <string name="inicio_modo_casa_toda">Casa toda</string>
+    <string name="inicio_fica_pronta">Fica pronta</string>
+    <string name="inicio_pronta">Pronta!</string>
+    <string name="inicio_ja_da">Já dá!</string>
+    <string name="inicio_informar">Informar</string>
+    <string name="inicio_ver_detalhes">Ver detalhes</string>
+    <string name="inicio_detalhes_titulo">Detalhes</string>
+    <string name="inicio_guardando_por_mes">Guardando por mês</string>
+    <plurals name="inicio_fora_da_conta">
+        <item quantity="one">%1$d item sem preço ficou fora da conta.</item>
+        <item quantity="many">%1$d itens sem preço ficaram fora da conta.</item>
+        <item quantity="other">%1$d itens sem preço ficaram fora da conta.</item>
     </plurals>
-    <string name="inicio_comodo_porcentagem">%1$d%%</string>
-    <string name="inicio_comodo_sem_itens">Sem itens</string>
-    <string name="inicio_comodo_descricao">%1$s: %2$s</string>
-    <string name="inicio_convite_titulo">Convide quem vai morar com você</string>
-    <string name="inicio_convite_texto">Vocês vão poder montar a casa juntos.</string>
+    <string name="inicio_entendi">Entendi</string>
+    <string name="inicio_proximas_compras">Próximas compras</string>
+    <string name="inicio_preco_estimado">~%1$s</string>
+    <string name="inicio_preco_estimado_falado">cerca de %1$s</string>
+    <string name="inicio_sem_preco">Sem preço</string>
+    <string name="inicio_compra_descricao">%1$s, %2$s, %3$s</string>
 
     <!-- Perfil -->
     <string name="perfil_sua_casa">Sua casa</string>
@@ -469,9 +473,6 @@
     <string name="juntos_removida_titulo">Você saiu da casa compartilhada</string>
     <string name="juntos_removida_texto">Quem criou a casa tirou você dela. Se você tinha um plano seu, ele volta a aparecer.</string>
     <string name="juntos_entendi">Entendi</string>
-    <string name="inicio_convite_abrir">Convidar</string>
-    <string name="inicio_juntos_titulo">Vocês planejam juntos</string>
-    <string name="inicio_juntos_texto">Tudo que um marcar aparece para o outro.</string>
 
     <string name="aceitar_titulo">Convite para planejar a casa juntos</string>
     <string name="aceitar_texto">Ao aceitar, você entra na casa de quem te convidou. Vocês dois passam a ver e editar o mesmo plano.</string>

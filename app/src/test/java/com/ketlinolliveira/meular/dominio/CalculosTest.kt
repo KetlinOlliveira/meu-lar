@@ -226,4 +226,24 @@ class CalculosTest {
         )
         assertEquals(Total(13_000, semPreco = 1), Calculos.faltaCasaInteira(itens))
     }
+
+    @Test
+    fun `porcentagem paga e o ja gasto sobre gasto mais falta, para baixo`() {
+        // R$ 70 gastos de R$ 4.520: 1,5% vira 1%.
+        assertEquals(1, Calculos.porcentagemPaga(Total(7_000, 0), Total(445_000, 1)))
+        assertEquals(0, Calculos.porcentagemPaga(Total(0, 0), Total(100_000, 0)))
+        assertEquals(100, Calculos.porcentagemPaga(Total(50_000, 0), Total(0, 0)))
+        assertEquals(66, Calculos.porcentagemPaga(Total(2_000, 0), Total(1_000, 0)))
+    }
+
+    @Test
+    fun `sem nada gasto nem a gastar nao tem porcentagem paga`() {
+        assertNull(Calculos.porcentagemPaga(Total(0, 0), Total(0, 3)))
+    }
+
+    @Test
+    fun `mes curto em portugues`() {
+        assertEquals("ago 2027", com.ketlinolliveira.meular.ui.componentes.mesCurto(YearMonth.of(2027, 8)))
+        assertEquals("mai 2027", com.ketlinolliveira.meular.ui.componentes.mesCurto(YearMonth.of(2027, 5)))
+    }
 }

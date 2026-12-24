@@ -50,6 +50,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.ketlinolliveira.meular.R
+import com.ketlinolliveira.meular.ui.componentes.dinheiroCurto
 import com.ketlinolliveira.meular.ui.componentes.BotaoSecundario
 import com.ketlinolliveira.meular.dominio.Comodo
 import com.ketlinolliveira.meular.dominio.Dinheiro
@@ -70,9 +71,6 @@ import com.ketlinolliveira.meular.ui.tema.Cores
 import com.ketlinolliveira.meular.ui.tema.FormatoCartao
 import com.ketlinolliveira.meular.ui.tema.FormatoPilula
 import com.ketlinolliveira.meular.ui.tema.Medidas
-
-/** "R$ 80" quando não há centavos, "R$ 89,90" quando há. */
-internal fun dinheiroCurto(centavos: Long): String = Dinheiro.formatar(centavos).removeSuffix(",00")
 
 /** "faltam R$ 5.820 do essencial · 2 de 16" e, se houver, quantos ficaram sem preço. */
 @Composable
