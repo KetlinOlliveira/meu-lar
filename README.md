@@ -36,7 +36,10 @@ Este projeto surgiu de uma necessidade que eu identifiquei: ter um aplicativo gr
 - [x] Aba Casa com cômodos, filtros por prioridade e lista na ordem de compra
 - [x] Marcar como comprei, já tenho ou não preciso, e desfazer
 - [x] Criar cômodos e itens próprios, e mudar preços
-- [x] Início, com a previsão e os 3 próximos passos, e edição das respostas no Perfil
+- [x] Início com o gatinho que guia os primeiros passos, a previsão e as próximas compras, e edição das respostas no Perfil
+- [x] Casa em 3D: cada cômodo montado, com os itens que faltam em cinza e setas para passar de um cômodo ao outro
+- [x] Cofrinho, com meta, quanto cada pessoa guardou e o que foi guardado mês a mês
+- [x] Animação de abertura com a caixa de mudança
 - [x] Lista de presentes para o chá de casa nova, com página pública e Pix
 - [x] Animações e acabamento
 - [x] Convite por link, QR Code ou código, para duas pessoas cuidarem da mesma casa
