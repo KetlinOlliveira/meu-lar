@@ -47,7 +47,7 @@ class PlanoInicialTest {
         val plano = PlanoInicial.montar(maior, "BA", catalogoReal, emptySet())
         // casa + cômodos + itens + casaAtivaId
         val gravacoes = 1 + plano.comodos.size + plano.itens.size + 1
-        assertEquals(172, gravacoes)
+        assertEquals(175, gravacoes)
         assertTrue(gravacoes <= 500)
     }
 }

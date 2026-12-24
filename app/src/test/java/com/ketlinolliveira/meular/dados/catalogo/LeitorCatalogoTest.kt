@@ -18,11 +18,12 @@ class LeitorCatalogoTest {
             listOf("cozinha", "sala", "quarto", "banheiro", "area_servico", "escritorio"),
             c.comodos.map { it.id },
         )
-        assertEquals(68, c.itens.size)
-        assertEquals(17, c.itens.count { it.prioridade == Prioridade.ESSENCIAL })
-        assertEquals(24, c.itens.count { it.prioridade == Prioridade.IMPORTANTE })
+        assertEquals(3, c.versao)
+        assertEquals(71, c.itens.size)
+        assertEquals(18, c.itens.count { it.prioridade == Prioridade.ESSENCIAL })
+        assertEquals(26, c.itens.count { it.prioridade == Prioridade.IMPORTANTE })
         assertEquals(27, c.itens.count { it.prioridade == Prioridade.PODE_ESPERAR })
-        assertEquals(12, c.itens.count { it.precoBaseCentavos == null })
+        assertEquals(15, c.itens.count { it.precoBaseCentavos == null })
         assertEquals(27, c.fatoresUf.size)
     }
 
