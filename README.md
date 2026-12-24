@@ -1,15 +1,15 @@
 <p align="center">
-  <img src="docs/imagens/capa.png" alt="Meu Lar: um pedacinho de cada vez, até virar lar" width="100%">
+  <img src="docs/imagens/capa.png" alt="Meu Lar: um pedacinho de cada vez, até virar lar. Um gatinho laranja dentro de uma caixa de mudança, com os móveis em volta" width="100%">
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Kotlin-15111F?style=for-the-badge&logo=kotlin&logoColor=FCB072" alt="Kotlin">
   <img src="https://img.shields.io/badge/Jetpack%20Compose-15111F?style=for-the-badge&logo=jetpackcompose&logoColor=FCB072" alt="Jetpack Compose">
   <img src="https://img.shields.io/badge/Firebase-15111F?style=for-the-badge&logo=firebase&logoColor=FCB072" alt="Firebase">
-  <img src="https://img.shields.io/badge/em%20desenvolvimento-FCB072?style=for-the-badge" alt="Em desenvolvimento">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-0.2.0-FCB072?style=for-the-badge&labelColor=15111F" alt="Versão 0.2.0">
 </p>
 
-O Meu Lar é um aplicativo Android para montar o enxoval e a casa, cômodo por cômodo, no ritmo de quem está se mudando.
+O Meu Lar é um aplicativo Android para montar o enxoval e a casa, cômodo por cômodo, no ritmo de quem está se mudando. Dá para planejar só ou a dois, cada pessoa no seu celular.
 
 ## Por que ele existe
 
@@ -23,40 +23,44 @@ Este projeto surgiu de uma necessidade que eu identifiquei: ter um aplicativo gr
 
 <!-- Para colocar os prints: salve cada um em docs/telas com o mesmo nome do arquivo atual. Não precisa mexer aqui. -->
 
-| Questionário | O que já tenho | Casa | Painel do item |
+| Início | Casa | Casa em 3D | Cofrinho |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/telas/01-questionario.jpg" width="200" alt="Questionário inicial"> | <img src="docs/telas/02-ja-tenho.jpg" width="200" alt="Passo para marcar o que já tenho"> | <img src="docs/telas/03-casa.jpg" width="200" alt="Aba Casa com cômodos e lista de itens"> | <img src="docs/telas/04-item.jpg" width="200" alt="Painel de um item"> |
+| <img src="docs/telas/01-inicio.jpg" width="200" alt="Início com o gatinho, o resumo da casa e a próxima compra"> | <img src="docs/telas/02-casa.jpg" width="200" alt="Aba Casa com cômodos e lista de itens"> | <img src="docs/telas/03-casa-3d.jpg" width="200" alt="Cômodo montado em 3D"> | <img src="docs/telas/04-cofrinho.jpg" width="200" alt="Cofrinho com a meta e o valor guardado"> |
 
-## O que já funciona e o que vem depois
+## O que o app faz
 
-**No código hoje**
-- [x] Conta com e-mail e senha, e recuperação de senha
-- [x] Questionário de 4 passos que monta o plano da casa
-- [x] Catálogo com 68 itens, 56 deles com preço pesquisado, fonte e data
-- [x] Aba Casa com cômodos, filtros por prioridade e lista na ordem de compra
-- [x] Marcar como comprei, já tenho ou não preciso, e desfazer
-- [x] Criar cômodos e itens próprios, e mudar preços
-- [x] Início com o gatinho que guia os primeiros passos, a previsão e as próximas compras, e edição das respostas no Perfil
-- [x] Casa em 3D: cada cômodo montado, com os itens que faltam em cinza e setas para passar de um cômodo ao outro
-- [x] Cofrinho, com meta, quanto cada pessoa guardou e o que foi guardado mês a mês
-- [x] Animação de abertura com a caixa de mudança
-- [x] Lista de presentes para o chá de casa nova, com página pública e Pix
-- [x] Animações e acabamento
-- [x] Convite por link, QR Code ou código, para duas pessoas cuidarem da mesma casa
+**Planejar**
+- Um questionário de 4 passos monta a lista da casa, cômodo por cômodo.
+- O catálogo tem 71 itens, 56 deles com preço pesquisado, fonte e data. Você também cria cômodos e itens próprios.
+- O Início mostra quanto falta, quando a casa fica pronta e a próxima compra. Um gatinho guia os primeiros passos.
 
-**Próximas etapas**
-- [ ] Tarefas da mudança
+**Montar**
+- Cada item pode ser marcado como comprei, já tenho ou não preciso, e dá para desfazer.
+- Na Casa em 3D, o que falta fica cinza e ganha cor quando você compra.
+
+<p align="center">
+  <img src="docs/imagens/comodo-3d.png" alt="A mesma cozinha em três momentos: tudo em cinza, com alguns itens coloridos e completa" width="100%">
+</p>
+
+**Guardar**
+- O Cofrinho acompanha a meta, quanto cada pessoa guardou e o mês a mês. Ele registra os valores, não movimenta dinheiro.
+
+**Dividir**
+- Um convite por link, QR Code ou código coloca duas pessoas na mesma casa, com tudo sincronizado.
+- A lista de presentes do chá de casa nova abre no navegador. Quem recebe o link reserva um item ou contribui por Pix, sem criar conta. A confirmação do Pix é feita pelos donos da lista.
 
 ## Design
 
 <p align="center">
-  <img src="docs/imagens/visual.png" alt="Seis ícones em 3D do app e a paleta de cores: fundo, cartão, ação, apoio, texto, essencial e importante" width="100%">
+  <img src="docs/imagens/visual.png" alt="Geladeira, sofá, cama, porquinho e duas poses do gatinho em 3D, com a paleta de cores: fundo, cartão, ação, apoio, texto, essencial e importante" width="100%">
 </p>
 
 A ideia é que planejar a casa seja gostoso, sem cara de planilha.
 
 - **Fundo escuro e poucas cores.** O laranja fica para as ações, então o olho sabe onde tocar.
-- **Ícones próprios em 3D.** São 68 itens e 6 cômodos, modelados por código em Python com o Blender. Todos têm a mesma luz e as mesmas cores, para parecerem parte da mesma casa.
+- **Um mascote que acompanha.** O gatinho laranja recebe, orienta e comemora quando um cômodo fica completo. Na abertura do app, uma caixa de mudança se abre e a casa sai de dentro.
+- **Imagens próprias em 3D.** Móveis, cômodos, gatinho e porquinho são modelados por código em Python com o Blender, com a mesma luz e as mesmas cores.
+- **3D leve.** Cada cômodo é uma imagem em cinza com os itens coloridos encaixados por cima. Parece 3D, mas o celular só desenha imagens.
 - **Prioridade com ícone, nome e cor.** Quem não distingue bem as cores também entende.
 - **Conforto no uso.** Áreas de toque de pelo menos 48 dp, letra arredondada (Nunito) e respeito à opção do Android de remover animações.
 - **Honestidade nos números.** Item sem preço pesquisado aparece como "sem preço", e o total avisa quantos ficaram de fora.
@@ -71,13 +75,15 @@ A ideia é que planejar a casa seja gostoso, sem cara de planilha.
 | **Hilt** | Entrega a cada classe o que ela precisa. Nos testes, versões falsas entram no lugar do Firebase. |
 | **Firebase Authentication** | Cuida do login e da recuperação de senha. |
 | **Cloud Firestore** | Sincroniza em tempo real e funciona sem internet. Dispensa manter um servidor próprio. |
+| **Firebase Hosting, HTML, CSS e JavaScript** | Publicam as páginas do convite e da lista de presentes, que abrem sem instalar o app. |
+| **ZXing** | Desenha o QR Code do convite. |
 | **JUnit e Firebase Emulator** | Testam os cálculos, os ViewModels e as regras de segurança sem tocar nos dados reais. |
 
 O Firebase é usado só no plano gratuito.
 
 ## Arquitetura
 
-O app tem um único módulo, dividido em três camadas. A tela nunca fala direto com o Firebase.
+O app segue o padrão **MVVM**, com **Repository** entre as telas e os dados. É um único módulo, dividido em três camadas, e a tela nunca fala direto com o Firebase.
 
 ```mermaid
 flowchart LR
@@ -86,7 +92,7 @@ flowchart LR
     end
     subgraph dados["dados"]
         Repo["Repositórios"]
-        Cat["Catálogo<br/>JSON"]
+        Cat["Catálogo e cenas<br/>JSON"]
     end
     subgraph dominio["dominio"]
         Regras["Modelos<br/>e cálculos"]
@@ -96,6 +102,7 @@ flowchart LR
     Repo --> Cat
     Repo --> Regras
     Repo <--> FB[("Firebase")]
+    Web["Página web<br/>lista de presentes"] <--> FB
 ```
 
 | Camada | O que faz | Por que é separada |
@@ -110,19 +117,21 @@ app/src/main/java/com/ketlinolliveira/meular/
 ├── dominio/    modelos e cálculos
 └── dados/      repositórios, Firestore e catálogo
 firebase/       regras de segurança e testes das regras
-web/            página pública da lista de presentes (HTML, CSS e JavaScript puros)
+web/            páginas do convite e da lista de presentes (HTML, CSS e JavaScript puros)
 ```
 
 ### Decisões que valem explicar
 
 - **Dinheiro é inteiro, em centavos.** Assim não há erro de arredondamento. Um valor vazio é `null`, nunca zero.
 - **A casa nasce em uma gravação só.** Casa, cômodos e itens são salvos juntos: ou grava tudo, ou nada.
-- **O banco também confere.** As regras do Firestore negam tudo por padrão, e só os membros acessam a casa.
+- **O banco também confere.** As regras do Firestore negam tudo por padrão, e só os membros acessam a casa. A lista de presentes é uma cópia, então a página pública nunca lê a casa.
+- **O saldo do Cofrinho sempre fecha.** Guardar um valor e atualizar o total acontecem na mesma gravação, e as regras recusam se os dois não baterem.
+- **O Pix segue o manual do Banco Central.** O código copia e cola é gerado pela própria página e testado com o exemplo do manual.
 - **Os cálculos recebem a data de hoje como parâmetro.** O resultado é sempre o mesmo para a mesma entrada, o que facilita testar.
 
 ## Metodologia
 
-O app é construído em 10 etapas pequenas. Cada uma tem escopo fechado e um critério de "pronto", com testes para as regras importantes, antes de passar para a próxima.
+O app foi construído em etapas pequenas. Cada uma tem escopo fechado e um critério de "pronto", com testes para as regras importantes, antes de passar para a próxima. As telas mais visuais, como Início, Casa em 3D e Cofrinho, foram aprovadas em um protótipo antes de virar código.
 
 Uso o Claude como apoio na arquitetura, no código e nos ícones. O contexto e as regras que ele segue estão no [CLAUDE.md](CLAUDE.md).
 
@@ -163,9 +172,9 @@ Para gerar o APK assinado e instalar no celular de outra pessoa, veja [docs/INST
 **Testes**
 
 ```bash
-./gradlew test               # cálculos, plano e ViewModels
+./gradlew test               # cálculos, plano, Cofrinho e ViewModels
 cd firebase && npm test      # regras de segurança (precisa do Java 25 ou mais novo)
-cd web && npm test           # código Pix (BR Code), com o exemplo do manual do Banco Central
+cd web && npm test           # código Pix e convite
 ```
 
 No Linux e no Mac, troque `./gradlew` por `sh gradlew`.
