@@ -36,6 +36,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 private const val TAG = "RepositorioCasa"
+private const val META = "metaCofrinhoCentavos"
 
 /** Um lote do Firestore aceita até 500 gravações. O maior imóvel do questionário dá 172. */
 private const val LIMITE_LOTE = 500
@@ -53,7 +54,8 @@ class RepositorioCasaFirebase @Inject constructor(
 
         val refCasa = firestore.collection(CASAS).document(casa.id)
         val lote = firestore.batch()
-        lote.set(refCasa, casa.paraFirestore())
+        // Casa nova não tem meta: o campo só entra quando a pessoa define uma.
+        lote.set(refCasa, casa.paraFirestore().filterNot { (campo, valor) -> campo == META && valor == null })
         plano.comodos.forEach { lote.set(refCasa.collection(COMODOS).document(it.id), it.paraFirestore()) }
         plano.itens.forEach { lote.set(refCasa.collection(ITENS).document(it.id), it.paraFirestore(uid)) }
         // Por último, e no mesmo lote: a casa nunca fica gravada sem que a pessoa consiga achá-la.
@@ -147,7 +149,8 @@ class RepositorioCasaFirebase @Inject constructor(
 
     override fun aplicarPlano(antes: CasaCompleta, casa: Casa, plano: Plano, uid: String) {
         val refCasa = firestore.collection(CASAS).document(casa.id)
-        val casaMudou = diferenca(antes.casa.paraFirestore(), casa.paraFirestore()) - "jaGuardadoCentavos"
+        // O plano nunca mexe no guardado nem na meta do Cofrinho.
+        val casaMudou = diferenca(antes.casa.paraFirestore(), casa.paraFirestore()) - "jaGuardadoCentavos" - META
 
         val comodosAntes = antes.comodos.associateBy { it.id }
         val comodosGravar = plano.comodos.filter { comodosAntes[it.id] != it }
@@ -247,6 +250,7 @@ private fun DocumentSnapshot.paraCasa(): Casa? = if (!exists()) null else lerOuI
             usoQuartos = (imovel["usoQuartos"] as List<*>).map { enumDe<UsoQuarto>(it)!! },
         ),
         listaSlug = getString("listaSlug"),
+        metaCofrinhoCentavos = centavos(META),
     )
 }
 
@@ -288,6 +292,7 @@ private fun Casa.paraFirestore(): Map<String, Any?> = mapOf(
     "ultimoConvite" to ultimoConvite,
     "imovel" to imovel.paraFirestore(),
     "listaSlug" to listaSlug,
+    META to metaCofrinhoCentavos,
 )
 
 private fun Imovel.paraFirestore(): Map<String, Any?> = mapOf(

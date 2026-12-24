@@ -4,6 +4,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -16,6 +17,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
@@ -39,6 +41,7 @@ fun CampoDinheiro(
     onMudar: (Long?) -> Unit,
     modifier: Modifier = Modifier,
     dica: String? = stringResource(R.string.dinheiro_vazio_dica),
+    estiloTexto: TextStyle = LocalTextStyle.current,
 ) {
     val gerenciadorFoco = LocalFocusManager.current
     var focado by remember { mutableStateOf(false) }
@@ -67,6 +70,7 @@ fun CampoDinheiro(
             }
         },
         label = { Text(rotulo) },
+        textStyle = estiloTexto,
         prefix = { Text(stringResource(R.string.dinheiro_prefixo) + " ") },
         supportingText = dica?.let { { Text(it) } },
         singleLine = true,

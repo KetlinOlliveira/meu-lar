@@ -20,7 +20,8 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -30,6 +31,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.ketlinolliveira.meular.ui.tema.Cores
 import com.ketlinolliveira.meular.ui.tema.FormatoPilula
 
@@ -42,7 +44,7 @@ fun NavegacaoInferiorFlutuante(
     Surface(
         modifier = modifier
             .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = 12.dp, vertical = 12.dp)
             .fillMaxWidth(),
         shape = FormatoPilula,
         color = Cores.Cartao,
@@ -52,7 +54,7 @@ fun NavegacaoInferiorFlutuante(
             modifier = Modifier
                 .padding(6.dp)
                 .selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically,
             content = itens,
         )
@@ -80,16 +82,19 @@ fun RowScope.ItemNavegacao(
             .clip(FormatoPilula)
             .background(corFundo)
             .selectable(selected = selecionado, role = Role.Tab, onClick = onClick)
-            .padding(horizontal = 4.dp, vertical = 6.dp),
+            .padding(horizontal = 2.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(painterResource(icone), contentDescription = null, tint = corConteudo, modifier = Modifier.size(24.dp))
-        Text(
+        // Quatro abas em tela estreita com letra grande: o nome encolhe um pouco em vez de quebrar.
+        val estilo = MaterialTheme.typography.labelMedium
+        BasicText(
             text = rotulo,
-            color = corConteudo,
-            style = MaterialTheme.typography.labelMedium,
-            textAlign = TextAlign.Center,
+            color = { corConteudo },
+            style = estilo.copy(textAlign = TextAlign.Center),
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = estilo.fontSize),
         )
     }
 }

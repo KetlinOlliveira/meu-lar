@@ -25,6 +25,8 @@ data class Casa(
     val imovel: Imovel,
     /** Slug da lista de presentes (listas/{slug}). As regras negam listar listas, então a casa guarda o endereço. */
     val listaSlug: String? = null,
+    /** Meta do Cofrinho, escolhida pela pessoa. null = sem meta. Casas antigas não têm o campo. */
+    val metaCofrinhoCentavos: Long? = null,
 ) {
     init {
         require(membros.size in 1..MAXIMO_MEMBROS) { "Uma casa tem de 1 a $MAXIMO_MEMBROS membros" }

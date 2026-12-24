@@ -76,7 +76,8 @@ service cloud.firestore {
     function casaValida(c) {
       // listaSlug é opcional: casas criadas antes da lista de presentes não têm o campo.
       return c.keys().hasOnly(['donoId', 'membros', 'fase', 'comQuem', 'uf', 'dataMudanca',
-          'guardarPorMesCentavos', 'jaGuardadoCentavos', 'ultimoConvite', 'imovel', 'listaSlug'])
+          'guardarPorMesCentavos', 'jaGuardadoCentavos', 'ultimoConvite', 'imovel', 'listaSlug',
+          'metaCofrinhoCentavos'])
         && c.keys().hasAll(['donoId', 'membros', 'fase', 'comQuem', 'uf', 'dataMudanca',
           'guardarPorMesCentavos', 'jaGuardadoCentavos', 'ultimoConvite', 'imovel'])
         && c.donoId is string
@@ -92,7 +93,9 @@ service cloud.firestore {
         && c.jaGuardadoCentavos is int && c.jaGuardadoCentavos >= 0
         && (c.ultimoConvite == null || c.ultimoConvite is string)
         && imovelValido(c.imovel)
-        && (c.get('listaSlug', null) == null || c.listaSlug is string);
+        && (c.get('listaSlug', null) == null || c.listaSlug is string)
+        && (c.get('metaCofrinhoCentavos', null) == null
+          || (c.metaCofrinhoCentavos is int && c.metaCofrinhoCentavos > 0));
     }
 
     function comodoValido(c) {
@@ -133,6 +136,23 @@ service cloud.firestore {
       let mudancaNaCasa = get(caminhoCasa(casaId)).data.jaGuardadoCentavos
         - getAfter(caminhoCasa(casaId)).data.jaGuardadoCentavos;
       return mudancaNoItem == mudancaNaCasa;
+    }
+
+    // Valor registrado no cofrinho: de R$ 0,01 a R$ 100.000,00, no próprio nome.
+    // Uma hora de folga para o relógio do celular adiantado.
+    function guardadoValido(g) {
+      return g.keys().hasOnly(['uid', 'valorCentavos', 'criadoEm'])
+        && g.keys().hasAll(['uid', 'valorCentavos', 'criadoEm'])
+        && g.uid == request.auth.uid
+        && g.valorCentavos is int && g.valorCentavos >= 1 && g.valorCentavos <= 10000000
+        && g.criadoEm is timestamp
+        && g.criadoEm <= request.time + duration.value(1, 'h');
+    }
+
+    // O guardado da casa muda, na mesma gravação, exatamente o valor que entrou ou saiu do cofrinho.
+    function cofrinhoConfere(casaId, mudanca) {
+      return getAfter(caminhoCasa(casaId)).data.jaGuardadoCentavos
+        - get(caminhoCasa(casaId)).data.jaGuardadoCentavos == mudanca;
     }
 
     // As duas pessoas da casa ativa de quem lê. Serve para mostrar o nome de quem mexeu num item.
@@ -189,7 +209,7 @@ service cloud.firestore {
         && casaValida(request.resource.data)
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['fase', 'comQuem', 'uf', 'dataMudanca', 'guardarPorMesCentavos', 'jaGuardadoCentavos', 'imovel',
-            'listaSlug', 'ultimoConvite'])
+            'listaSlug', 'ultimoConvite', 'metaCofrinhoCentavos'])
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['listaSlug'])
           || (resource.data.get('listaSlug', null) == null
             && request.resource.data.listaSlug is string
@@ -258,6 +278,19 @@ service cloud.firestore {
         allow delete: if membro(casaId)
           && (resource.data.origem == 'MANUAL'
             || !existsAfter(/databases/$(database)/documents/casas/$(casaId)/comodos/$(resource.data.comodoId)));
+      }
+
+      // Cofrinho: cada pessoa registra e apaga só os próprios valores. Um valor não muda depois
+      // de gravado: para corrigir, apaga e registra de novo. Não apaga o que já foi gasto,
+      // porque o guardado da casa ficaria negativo (casaValida recusa).
+      match /guardados/{guardadoId} {
+        allow get, list: if membro(casaId);
+        allow create: if membro(casaId)
+          && guardadoValido(request.resource.data)
+          && cofrinhoConfere(casaId, request.resource.data.valorCentavos);
+        allow delete: if membro(casaId)
+          && resource.data.uid == request.auth.uid
+          && cofrinhoConfere(casaId, -resource.data.valorCentavos);
       }
     }
 

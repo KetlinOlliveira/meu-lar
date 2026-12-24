@@ -5,6 +5,7 @@
     <!-- Navegação -->
     <string name="aba_inicio">Início</string>
     <string name="aba_casa">Casa</string>
+    <string name="aba_cofrinho">Cofrinho</string>
     <string name="aba_perfil">Perfil</string>
     <string name="voltar">Voltar</string>
 
@@ -217,6 +218,7 @@
     <string name="mensal_nao_sei">Ainda não sei</string>
     <string name="mensal_outro_campo">Valor por mês</string>
     <string name="ritmo_ja_guardou">Quanto já guardou</string>
+    <string name="ritmo_ja_guardou_cofrinho">Para registrar o que guardou, use o Cofrinho.</string>
     <string name="ritmo_ja_guardou_dica">Só o que é para a casa. Em branco conta como nada guardado.</string>
 
     <!-- Passo 3 -->
@@ -536,4 +538,64 @@
     <string name="perfil_recebi_continuar">Continuar</string>
 
     <string name="painel_alterado_por">Última alteração: %1$s</string>
+    <!-- Cofrinho -->
+    <string name="cofrinho_titulo">Cofrinho</string>
+    <string name="cofrinho_porcentagem">%1$d%%</string>
+    <string name="cofrinho_da_meta">da meta de %1$s</string>
+    <string name="cofrinho_meta_definir">Definir uma meta</string>
+    <string name="cofrinho_meta_completa">Meta de %1$s completa!</string>
+    <string name="cofrinho_meta_mudar">Mudar a meta</string>
+    <string name="cofrinho_guardar">Guardar</string>
+    <string name="cofrinho_outros">Outros valores</string>
+    <string name="cofrinho_usado">Usado em compras</string>
+    <string name="cofrinho_menos">−%1$s</string>
+    <string name="cofrinho_outros_o_que">O que são outros valores?</string>
+    <string name="cofrinho_outros_explica">É o que já estava guardado antes do Cofrinho, presentes em Pix, ajustes feitos no Perfil e valores de quem saiu da casa.</string>
+    <string name="cofrinho_quanto_falta">Quanto falta</string>
+    <string name="cofrinho_nossa_meta">Nossa meta</string>
+    <string name="cofrinho_minha_meta">Minha meta</string>
+    <string name="cofrinho_essencial">Essencial da casa</string>
+    <string name="cofrinho_casa_toda">Casa toda</string>
+    <string name="cofrinho_faltam">Faltam %1$s</string>
+    <plurals name="cofrinho_faltam_sem_preco">
+        <item quantity="one">Faltam %1$s · %2$d item sem preço</item>
+        <item quantity="many">Faltam %1$s · %2$d itens sem preço</item>
+        <item quantity="other">Faltam %1$s · %2$d itens sem preço</item>
+    </plurals>
+    <plurals name="cofrinho_so_sem_preco">
+        <item quantity="one">%1$d item sem preço</item>
+        <item quantity="many">%1$d itens sem preço</item>
+        <item quantity="other">%1$d itens sem preço</item>
+    </plurals>
+    <string name="cofrinho_ja_da">Já dá!</string>
+    <string name="cofrinho_completo">Completo!</string>
+    <string name="cofrinho_informar_mes">Informar quanto guardar por mês</string>
+    <string name="cofrinho_mes_a_mes">Mês a mês</string>
+    <string name="cofrinho_plano">Plano: %1$s</string>
+    <string name="cofrinho_mes_valor">%1$s: %2$s</string>
+    <string name="cofrinho_mes_dois">%1$s: você %2$s, %3$s %4$s</string>
+    <string name="cofrinho_ultimos">Últimos valores</string>
+    <string name="cofrinho_ver_todos">Ver todos</string>
+    <string name="cofrinho_todos">Todos os valores</string>
+    <string name="cofrinho_saiu">Quem saiu da casa</string>
+    <string name="cofrinho_mais">+%1$s</string>
+    <string name="cofrinho_valor_descricao">%1$s, %2$s, %3$s</string>
+    <string name="cofrinho_apagar_titulo">Apagar este valor?</string>
+    <string name="cofrinho_apagar_texto">%1$s sai do cofrinho e do guardado da casa.</string>
+    <string name="cofrinho_apagar">Apagar</string>
+    <string name="cofrinho_gasto_titulo">Não dá para apagar</string>
+    <string name="cofrinho_gasto_texto">Parte deste valor já foi usada numa compra descontada do guardado. Apagar deixaria o cofrinho negativo.</string>
+    <string name="cofrinho_vazio">Registre aqui o que você já guardou. É só uma anotação, nenhum dinheiro é movimentado.</string>
+    <string name="cofrinho_guardar_titulo">Quanto você guardou?</string>
+    <string name="cofrinho_valor_campo">Valor</string>
+    <string name="cofrinho_atalho">+%1$d</string>
+    <string name="cofrinho_atalho_descricao">Somar %1$s</string>
+    <string name="cofrinho_colocar">Colocar no cofrinho</string>
+    <string name="cofrinho_limite">O máximo por vez é R$ 100.000.</string>
+    <string name="cofrinho_guardou">%1$s no cofrinho</string>
+    <string name="cofrinho_desfazer">Desfazer</string>
+    <string name="cofrinho_meta_titulo">Meta do cofrinho</string>
+    <string name="cofrinho_meta_campo">Meta</string>
+    <string name="cofrinho_meta_salvar">Salvar meta</string>
+    <string name="cofrinho_meta_tirar">Tirar a meta</string>
 </resources>

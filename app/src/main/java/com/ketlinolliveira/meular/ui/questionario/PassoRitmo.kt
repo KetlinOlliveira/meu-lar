@@ -50,6 +50,8 @@ fun PassoRitmo(
     jaGuardadoCentavos: Long?,
     onJaGuardado: (Long?) -> Unit,
     modifier: Modifier = Modifier,
+    /** Só na edição pelo Perfil: lembra que o Cofrinho é o lugar de registrar o que guardou. */
+    lembrarCofrinho: Boolean = false,
 ) {
     ConteudoPasso(titulo = stringResource(R.string.ritmo_titulo), modifier = modifier) {
         RotuloGrupo(stringResource(R.string.ritmo_com_quem))
@@ -81,7 +83,8 @@ fun PassoRitmo(
             valorCentavos = jaGuardadoCentavos,
             onMudar = onJaGuardado,
             modifier = Modifier.fillMaxWidth(),
-            dica = stringResource(R.string.ritmo_ja_guardou_dica),
+            dica = stringResource(R.string.ritmo_ja_guardou_dica) +
+                if (lembrarCofrinho) " " + stringResource(R.string.ritmo_ja_guardou_cofrinho) else "",
         )
     }
 }

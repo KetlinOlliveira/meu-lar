@@ -18,6 +18,7 @@ enum class AbaPrincipal(
 ) {
     INICIO("inicio", R.string.aba_inicio, R.drawable.ic_inicio),
     CASA("casa", R.string.aba_casa, R.drawable.ic_casa),
+    COFRINHO("cofrinho", R.string.aba_cofrinho, R.drawable.ic_cofrinho),
     PERFIL("perfil", R.string.aba_perfil, R.drawable.ic_perfil),
 }
 

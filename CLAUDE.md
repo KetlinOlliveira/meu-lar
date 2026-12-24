@@ -38,11 +38,13 @@ Dinheiro é sempre inteiro em centavos (`Long`). Campo sem valor é `null`, nunc
 usuarios/{uid}            nome, email, casaAtivaId
 casas/{casaId}            donoId, membros[uid] (máximo 2), fase, comQuem, uf, dataMudanca?,
                           guardarPorMesCentavos?, jaGuardadoCentavos, ultimoConvite?,
-                          listaSlug?, imovel { pretende, tipo, mobilia, quartos, banheiros, usoQuartos[] }
+                          listaSlug?, metaCofrinhoCentavos?,
+                          imovel { pretende, tipo, mobilia, quartos, banheiros, usoQuartos[] }
 casas/{casaId}/comodos/{comodoId}   tipo, nome, ordem, icone?
 casas/{casaId}/itens/{itemId}       comodoId, catalogoId?, nome, icone?, prioridade, ordem, situacao,
                           origem, precoEstimadoCentavos?, precoEditadoCentavos?, valorPagoCentavos?,
                           descontadoDoGuardadoCentavos, resolvidoEm?, atualizadoPor
+casas/{casaId}/guardados/{id}       uid, valorCentavos, criadoEm
 convites/{codigo}         casaId, criadoPor, expiraEm
 listas/{slug}             casaId, titulo, mensagem, ativa, pix { chave, nome, cidade }?
 listas/{slug}/itens/{itemId}        nome, icone, precoCentavos?, reservado
@@ -69,6 +71,15 @@ listas/{slug}/contribuicoes/{id}    nome, valorCentavos, mensagem?, situacao, ui
 - Falta do essencial = soma dos preços vigentes dos essenciais em FALTA.
 - Meses = teto((falta − já guardado) ÷ guardar por mês), mínimo 0. Exemplo: R$ 5.820, nada guardado, R$ 900 por mês, em dezembro de 2026 = 7 meses = julho de 2027.
 - Custo da casa inteira = soma dos valores pagos + preços vigentes de tudo que está em FALTA. Comprado sem valor pago informado usa o preço vigente.
+- Porcentagem paga = já gasto ÷ (já gasto + falta da casa inteira), arredondada para baixo. Itens sem preço ficam fora das duas somas.
+
+### Cofrinho
+- Saldo = `jaGuardadoCentavos`, o único total. Guardar grava o valor em `guardados` e soma no saldo com `FieldValue.increment`, no mesmo lote; apagar tira, no mesmo lote. Um valor não é editado: para corrigir, apaga e registra de novo. De R$ 0,01 a R$ 100.000,00 por registro.
+- Guardado por pessoa = soma dos registros dela. Usado em compras = soma de `descontadoDoGuardadoCentavos`. Outros valores = saldo + usado em compras − registros de quem está na casa hoje (o que havia antes, Pix, ajustes no Perfil, quem saiu). Pode ser negativo. A conta sempre fecha: guardado de cada um + outros − usado = saldo.
+- Compra "descontada do guardado" diminui o saldo e não muda quanto cada pessoa guardou.
+- Porcentagem = saldo ÷ alvo, arredondada para baixo, de 0 a 100. Alvo = meta, falta do essencial ou falta da casa inteira. Faltam = alvo − saldo, mínimo 0. Meses: a mesma conta do Início (a meta entra como total sem itens sem preço).
+- Mês a mês: registros por pessoa nos últimos 5 meses, contando o atual, no fuso do relógio do app.
+- Cofrinho individual com 1 membro, conjunto com 2 (decide `membros`, não `comQuem`). Não apaga um valor maior que o saldo: parte dele já foi gasta.
 - Ordem de compra = prioridade, depois preço vigente crescente, depois `ordem`. Sem preço vai para o fim da sua prioridade.
 - Próximos passos = os 3 primeiros itens em FALTA nessa ordem, na casa inteira.
 - Todo total devolve também quantos itens ficaram sem preço, e a tela mostra essa quantidade. Havendo essencial sem preço, a previsão aparece como parcial.
@@ -83,6 +94,8 @@ Layout inspirado no app Meu Kanto, identidade própria. Limpo, escuro, sem exage
 - Texto de interface em `strings.xml`. Moeda e data em pt-BR.
 - Respeite a opção do sistema de remover animações.
 - Início: o gatinho guia com um balão de três passos (marcar o que já tem, guardar por mês, convidar; o último some quando a pessoa mora sozinha). O balão abre no primeiro passo que falta e passa sozinho a cada 5 s. Fechado no X, fica fechado naquele aparelho para aquela casa; com tudo feito, já começa fechado. Com o balão fechado, o gato é um botão que abre o balão de novo.
+- Quatro abas: Início, Casa, Cofrinho e Perfil. Em tela estreita com letra grande, o nome da aba encolhe um pouco em vez de quebrar.
+- Cofrinho: o porquinho 3D `cofrinho_porquinho` fica no meio do anel da meta, decorativo. No menu vai o ícone de uma cor só, `ic_cofrinho`. As cores das pessoas (`Cores.PessoaVoce`, `Cores.PessoaOutra`) são as mesmas nos avatares e nos gráficos.
 - Mascote: um gatinho 3D, imagens `gato_*` em `res/drawable-nodpi/`, desenhado pelo componente `Mascote` (`ui/componentes/Mascote.kt`). No máximo um por tela, só em boas-vindas, Início, estado vazio, erro e comemoração. É decorativo: sem descrição para o leitor de tela.
 
 ## Ícones
@@ -109,6 +122,7 @@ Visão do cômodo montado em 3D: imagens prontas sobrepostas, não 3D em tempo r
 
 ## Segurança
 - Só membros leem e gravam a casa e o que está dentro dela. As regras exigem login por senha, pois visitantes da lista usam login anônimo.
+- No Cofrinho, cada pessoa registra e apaga só os próprios valores, e as regras conferem que o saldo da casa mudou exatamente o mesmo valor na mesma gravação.
 - `convites` e `listas`: permitir `get` por código, negar `list`. Códigos aleatórios de `SecureRandom`, com pelo menos 10 caracteres.
 - Nunca versione `google-services.json`, chaves de assinatura, senhas nem a chave Pix.
 

@@ -24,6 +24,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.ketlinolliveira.meular.ui.casa.CasaTela
+import com.ketlinolliveira.meular.ui.cofrinho.CofrinhoTela
 import com.ketlinolliveira.meular.ui.catalogo.CatalogoDebug
 import com.ketlinolliveira.meular.ui.componentes.ItemNavegacao
 import com.ketlinolliveira.meular.ui.convite.JuntosTela
@@ -90,6 +91,10 @@ fun NavegacaoPrincipal(navController: NavHostController = rememberNavController(
                             onAbrirLista = { navController.navigate(Rotas.LISTA) },
                         )
                         AbaPrincipal.CASA -> CasaTela(onAbrirLista = { navController.navigate(Rotas.LISTA) })
+                        AbaPrincipal.COFRINHO -> CofrinhoTela(
+                            onAbrirJuntos = { navController.navigate(Rotas.JUNTOS) },
+                            onInformarGuardar = { navController.navigate(Rotas.editar(SecaoEdicao.RITMO)) },
+                        )
                         AbaPrincipal.PERFIL -> PerfilTela(
                             onEditar = { navController.navigate(Rotas.editar(it)) },
                             onAbrirJuntos = { navController.navigate(Rotas.JUNTOS) },

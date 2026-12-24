@@ -93,6 +93,7 @@ fun EditarCasaTela(onFechar: () -> Unit, viewModel: EditarCasaViewModel = hiltVi
                     jaGuardadoCentavos = r.jaGuardadoCentavos,
                     onJaGuardado = viewModel::mudarJaGuardado,
                     modifier = conteudo,
+                    lembrarCofrinho = true,
                 )
                 estado.passo == 3 -> PassoImovel(
                     pretende = r.pretende,
