@@ -38,6 +38,18 @@ service cloud.firestore {
         && request.auth.uid in getAfter(caminhoCasa(casaId)).data.membros;
     }
 
+    function caminhoConvite(codigo) {
+      return /databases/$(database)/documents/convites/$(codigo);
+    }
+
+    // Convite que existe agora (antes desta gravação), é da casa e ainda vale.
+    function conviteValido(codigo, casaId) {
+      return codigo is string
+        && exists(caminhoConvite(codigo))
+        && get(caminhoConvite(codigo)).data.casaId == casaId
+        && get(caminhoConvite(codigo)).data.expiraEm > request.time;
+    }
+
     function centavosOuNull(valor) {
       return valor == null || (valor is int && valor >= 0);
     }
@@ -123,9 +135,18 @@ service cloud.firestore {
       return mudancaNoItem == mudancaNaCasa;
     }
 
-    // usuarios/{uid}: cada pessoa lê e grava só o próprio documento.
+    // As duas pessoas da casa ativa de quem lê. Serve para mostrar o nome de quem mexeu num item.
+    function dividemACasa(uid) {
+      let minhaCasa = get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.casaAtivaId;
+      return logadoComSenha()
+        && minhaCasa != null
+        && request.auth.uid in get(caminhoCasa(minhaCasa)).data.membros
+        && uid in get(caminhoCasa(minhaCasa)).data.membros;
+    }
+
+    // usuarios/{uid}: cada pessoa grava só o próprio documento. Lê o próprio e o de quem divide a casa com ela.
     match /usuarios/{uid} {
-      allow get: if ehDono(uid);
+      allow get: if ehDono(uid) || dividemACasa(uid);
 
       allow create: if ehDono(uid)
         && request.resource.data.keys().hasOnly(['nome', 'email', 'casaAtivaId'])
@@ -159,17 +180,52 @@ service cloud.firestore {
         && request.resource.data.get('listaSlug', null) == null
         && casaValida(request.resource.data);
 
-      // Dono, membros e convite não mudam por aqui. Regravar a casa igual (lote repetido) passa.
+      // Dono e membros não mudam por aqui. Regravar a casa igual (lote repetido) passa.
       // listaSlug é gravado uma vez, junto com a lista, e só aponta para uma lista desta casa.
+      // ultimoConvite muda junto com o convite: aponta para um convite desta casa criado no mesmo
+      // lote, ou volta para null quando o convite é cancelado.
       allow update: if logadoComSenha()
         && request.auth.uid in resource.data.membros
         && casaValida(request.resource.data)
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['fase', 'comQuem', 'uf', 'dataMudanca', 'guardarPorMesCentavos', 'jaGuardadoCentavos', 'imovel', 'listaSlug'])
+          .hasOnly(['fase', 'comQuem', 'uf', 'dataMudanca', 'guardarPorMesCentavos', 'jaGuardadoCentavos', 'imovel',
+            'listaSlug', 'ultimoConvite'])
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['listaSlug'])
           || (resource.data.get('listaSlug', null) == null
             && request.resource.data.listaSlug is string
-            && getAfter(caminhoLista(request.resource.data.listaSlug)).data.casaId == casaId));
+            && getAfter(caminhoLista(request.resource.data.listaSlug)).data.casaId == casaId))
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['ultimoConvite'])
+          || request.resource.data.ultimoConvite == null
+          || getAfter(caminhoConvite(request.resource.data.ultimoConvite)).data.casaId == casaId);
+
+      // Entrar pelo convite. Quem entra ainda não lê a casa, então grava sem ler antes:
+      // acrescenta o próprio uid em membros e grava o código em ultimoConvite. Nada mais muda,
+      // ninguém sai e a casa fica com no máximo 2 pessoas.
+      allow update: if logadoComSenha()
+        && !(request.auth.uid in resource.data.membros)
+        && resource.data.membros.size() < 2
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['membros', 'ultimoConvite'])
+        && request.resource.data.membros == resource.data.membros.concat([request.auth.uid])
+        && conviteValido(request.resource.data.ultimoConvite, casaId);
+
+      // Sair da casa: a pessoa tira só o próprio uid. Se quem sai é o dono, a outra pessoa
+      // vira dona. Quem está sozinho não sai (a casa ficaria sem ninguém).
+      allow update: if logadoComSenha()
+        && request.auth.uid in resource.data.membros
+        && resource.data.membros.size() == 2
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['membros', 'donoId'])
+        && request.resource.data.membros == resource.data.membros.removeAll([request.auth.uid])
+        && ((resource.data.donoId == request.auth.uid
+              && request.resource.data.donoId == request.resource.data.membros[0])
+          || (resource.data.donoId != request.auth.uid
+              && request.resource.data.donoId == resource.data.donoId));
+
+      // Remover a outra pessoa: só o dono, e a casa fica só com ele.
+      allow update: if logadoComSenha()
+        && resource.data.donoId == request.auth.uid
+        && resource.data.membros.size() == 2
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['membros'])
+        && request.resource.data.membros == [request.auth.uid];
 
       // Sem delete da casa por enquanto.
 
@@ -203,6 +259,32 @@ service cloud.firestore {
           && (resource.data.origem == 'MANUAL'
             || !existsAfter(/databases/$(database)/documents/casas/$(casaId)/comodos/$(resource.data.comodoId)));
       }
+    }
+
+    // ---------- Convites ----------
+    // Quem recebe o código lê o convite para saber de qual casa é. Listar é negado: não há allow list.
+    match /convites/{codigo} {
+      allow get: if logadoComSenha();
+
+      // Código aleatório de 12 caracteres (SecureRandom, no app), válido por até 7 dias
+      // (mais 1 hora de folga para o relógio do celular). Só quem é da casa convida, só com lugar
+      // sobrando, e ultimoConvite da casa passa a apontar para ele no mesmo lote.
+      allow create: if logadoComSenha()
+        && codigo.matches('[a-z0-9]{12}')
+        && request.resource.data.keys().hasOnly(['casaId', 'criadoPor', 'expiraEm'])
+        && request.resource.data.keys().hasAll(['casaId', 'criadoPor', 'expiraEm'])
+        && request.resource.data.criadoPor == request.auth.uid
+        && request.resource.data.casaId is string
+        && membro(request.resource.data.casaId)
+        && get(caminhoCasa(request.resource.data.casaId)).data.membros.size() < 2
+        && getAfter(caminhoCasa(request.resource.data.casaId)).data.ultimoConvite == codigo
+        && request.resource.data.expiraEm is timestamp
+        && request.resource.data.expiraEm > request.time
+        && request.resource.data.expiraEm <= request.time + duration.value(7 * 24 + 1, 'h');
+
+      // Convite não muda: para outra validade, cancele e crie outro.
+      // Apagar: quem é da casa cancela, e quem acabou de entrar apaga no mesmo lote (getAfter).
+      allow delete: if membroDepois(resource.data.casaId);
     }
 
     // ---------- Lista de presentes ----------

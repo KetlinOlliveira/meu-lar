@@ -133,7 +133,7 @@ describe('atualizar e apagar usuarios/{uid}', () => {
 
 describe('negado por padrão', () => {
   test('coleções sem regra são negadas, mesmo logado com senha', async () => {
-    await assertFails(getDoc(doc(ana(), 'convites/qualquer')));
+    await assertFails(getDoc(doc(ana(), 'convidados/qualquer')));
     await assertFails(setDoc(doc(ana(), 'listas/qualquer'), { casaId: 'x' }));
     await assertFails(getDoc(doc(ana(), 'outra/coisa')));
   });
