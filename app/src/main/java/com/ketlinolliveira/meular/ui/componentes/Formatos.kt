@@ -1,7 +1,9 @@
 package com.ketlinolliveira.meular.ui.componentes
 
 import com.ketlinolliveira.meular.dominio.Dinheiro
+import java.math.BigDecimal
 import java.time.Instant
+import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.TextStyle
@@ -23,7 +25,9 @@ fun nomeMesCurto(mes: YearMonth): String =
     mes.month.getDisplayName(TextStyle.SHORT, PT_BR).removeSuffix(".").lowercase(PT_BR)
 
 /** "20 dez": dia e mês, no fuso dado. */
-fun diaEMes(quando: Instant, fuso: ZoneId): String {
-    val data = quando.atZone(fuso).toLocalDate()
-    return "${data.dayOfMonth} ${nomeMesCurto(YearMonth.from(data))}"
-}
+fun diaEMes(quando: Instant, fuso: ZoneId): String = diaEMes(quando.atZone(fuso).toLocalDate())
+
+fun diaEMes(data: LocalDate): String = "${data.dayOfMonth} ${nomeMesCurto(YearMonth.from(data))}"
+
+/** 13.65 → "13,65%". */
+fun porcentagemComVirgula(valor: BigDecimal): String = "${valor.toPlainString().replace('.', ',')}%"

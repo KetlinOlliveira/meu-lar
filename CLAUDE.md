@@ -16,7 +16,9 @@ App Android para uma pessoa ou casal descobrir quanto custa montar a casa, o que
 - Firebase pelo BoM, com os módulos principais (`firebase-auth`, `firebase-firestore`). Os módulos `-ktx` foram descontinuados.
 - O cache offline do Firestore basta. Não use Room.
 - Página da lista de presentes: HTML, CSS e JavaScript puros em `web/`, no Firebase Hosting.
-- Testes: JUnit para o domínio, Firebase Emulator para as regras de segurança.
+- API REST com Retrofit e kotlinx.serialization, só para a Selic do Banco Central.
+- Testes: JUnit para o domínio, MockWebServer para a API, Firebase Emulator para as regras de segurança.
+- GitHub Actions (`.github/workflows/testes.yml`): roda os testes do app, das regras e da página a cada push. Usa `.github/google-services-ci.json`, que é falso e só serve para compilar.
 
 ## Pastas
 ```
@@ -80,6 +82,8 @@ listas/{slug}/contribuicoes/{id}    nome, valorCentavos, mensagem?, situacao, ui
 - Porcentagem = saldo ÷ alvo, arredondada para baixo, de 0 a 100. Alvo = meta, falta do essencial ou falta da casa inteira. Faltam = alvo − saldo, mínimo 0. Meses: a mesma conta do Início (a meta entra como total sem itens sem preço).
 - Mês a mês: registros por pessoa nos últimos 5 meses, contando o atual, no fuso do relógio do app.
 - Cofrinho individual com 1 membro, conjunto com 2 (decide `membros`, não `comQuem`). Não apaga um valor maior que o saldo: parte dele já foi gasta.
+- Rendimento: estimativa sobre o saldo de hoje, sem novos valores e sem descontar imposto. Em 12 meses = saldo × taxa. Em 1 mês = saldo × ((1 + taxa)^(1/12) − 1). Arredonda para baixo. Nunca entra no saldo, na meta nem na previsão. Saldo zero ou negativo: sem cartão.
+- Selic = série 1178 do Banco Central (efetiva, % ao ano), buscada no máximo uma vez por dia e guardada só no aparelho. Se a busca falha, vale a última taxa guardada. A tela sempre mostra a taxa e o dia dela. Sem nenhuma taxa, mostra "Tentar de novo"; nunca uma taxa fixa no código.
 - Ordem de compra = prioridade, depois preço vigente crescente, depois `ordem`. Sem preço vai para o fim da sua prioridade.
 - Próximos passos = os 3 primeiros itens em FALTA nessa ordem, na casa inteira.
 - Todo total devolve também quantos itens ficaram sem preço, e a tela mostra essa quantidade. Havendo essencial sem preço, a previsão aparece como parcial.

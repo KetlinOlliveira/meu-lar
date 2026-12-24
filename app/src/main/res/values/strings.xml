@@ -570,6 +570,14 @@
     <string name="cofrinho_ja_da">Já dá!</string>
     <string name="cofrinho_completo">Completo!</string>
     <string name="cofrinho_informar_mes">Informar quanto guardar por mês</string>
+    <string name="cofrinho_rendimento">Se rendesse a Selic</string>
+    <string name="cofrinho_rendimento_o_que">O que é esta estimativa?</string>
+    <string name="cofrinho_rendimento_mes">Em 1 mês</string>
+    <string name="cofrinho_rendimento_ano">Em 12 meses</string>
+    <string name="cofrinho_rendimento_taxa">Estimativa com a Selic de %1$s ao ano (%2$s), antes do imposto.</string>
+    <string name="cofrinho_rendimento_explica">É quanto o que você tem guardado hoje renderia num investimento que paga 100%% da Selic, sem contar novos valores e sem descontar imposto de renda nem taxas. A taxa é a efetiva do dia, publicada pelo Banco Central, um pouco menor que a anunciada nas notícias, e muda com o tempo. O app não investe nem movimenta dinheiro.</string>
+    <string name="cofrinho_rendimento_buscando">Buscando a taxa no Banco Central…</string>
+    <string name="cofrinho_rendimento_sem_taxa">Não deu para buscar a taxa Selic agora.</string>
     <string name="cofrinho_mes_a_mes">Mês a mês</string>
     <string name="cofrinho_plano">Plano: %1$s</string>
     <string name="cofrinho_mes_valor">%1$s: %2$s</string>

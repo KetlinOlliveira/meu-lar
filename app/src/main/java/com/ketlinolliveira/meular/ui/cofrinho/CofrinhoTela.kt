@@ -162,6 +162,7 @@ private fun ConteudoCofrinho(
         )
         if (tela.conjunto) CartaoPessoas(tela, nomeOutra)
         CartaoQuantoFalta(tela, onInformarGuardar)
+        CartaoRendimento(tela.rendimento, viewModel::buscarTaxaDeNovo)
         if (tela.semRegistros) {
             Text(
                 stringResource(R.string.cofrinho_vazio),

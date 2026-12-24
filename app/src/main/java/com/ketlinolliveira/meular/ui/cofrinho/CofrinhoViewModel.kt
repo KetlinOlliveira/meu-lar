@@ -7,11 +7,15 @@ import com.ketlinolliveira.meular.dados.RepositorioCasa
 import com.ketlinolliveira.meular.dados.RepositorioCofrinho
 import com.ketlinolliveira.meular.dados.RepositorioConta
 import com.ketlinolliveira.meular.dados.observarCasaAtiva
+import com.ketlinolliveira.meular.dados.selic.RepositorioSelic
+import com.ketlinolliveira.meular.dominio.CalculoRendimento
 import com.ketlinolliveira.meular.dominio.Casa
 import com.ketlinolliveira.meular.dominio.Cofrinho
 import com.ketlinolliveira.meular.dominio.Guardado
 import com.ketlinolliveira.meular.dominio.LinhaAlvo
 import com.ketlinolliveira.meular.dominio.MesGuardado
+import com.ketlinolliveira.meular.dominio.Rendimento
+import com.ketlinolliveira.meular.dominio.TaxaSelic
 import com.ketlinolliveira.meular.dominio.outroMembro
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -23,6 +27,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -46,6 +51,17 @@ data class ValorRegistrado(val guardado: Guardado, val quem: Quem) {
     val meu: Boolean get() = quem == Quem.EU
 }
 
+/** O cartão "Se rendesse a Selic". */
+sealed interface EstadoRendimento {
+    /** Nada guardado ainda: o cartão não aparece. */
+    data object SemSaldo : EstadoRendimento
+    data object Buscando : EstadoRendimento
+
+    /** Nunca conseguiu buscar a taxa neste aparelho. */
+    data object SemTaxa : EstadoRendimento
+    data class Pronto(val rendimento: Rendimento) : EstadoRendimento
+}
+
 data class TelaCofrinho(
     val eu: String,
     val meuNome: String?,
@@ -65,6 +81,7 @@ data class TelaCofrinho(
     val meses: List<MesGuardado>,
     /** Todos os valores, do mais novo para o mais antigo. */
     val valores: List<ValorRegistrado>,
+    val rendimento: EstadoRendimento,
 ) {
     /** Duas pessoas na casa. Quem decide é membros, não comQuem. */
     val conjunto: Boolean get() = outra != null
@@ -86,6 +103,7 @@ class CofrinhoViewModel @Inject constructor(
     private val conta: RepositorioConta,
     private val casas: RepositorioCasa,
     private val cofrinho: RepositorioCofrinho,
+    private val selic: RepositorioSelic,
     private val relogio: Clock,
 ) : ViewModel() {
 
@@ -118,11 +136,27 @@ class CofrinhoViewModel @Inject constructor(
             if (uid == null) flowOf(null) else conta.observarUsuario(uid).map { it?.nome }.onStart { emit(null) }
         }
 
-    val estado: StateFlow<EstadoCofrinho> = combine(carga, guardados, nomeOutra) { c, lista, nome ->
+    private sealed interface BuscaTaxa {
+        data object Buscando : BuscaTaxa
+        data class Terminou(val taxa: TaxaSelic?) : BuscaTaxa
+    }
+
+    private val tentativaTaxa = MutableStateFlow(0)
+
+    /** Começa em Buscando para o resto da tela não esperar a internet. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val busca: Flow<BuscaTaxa> = tentativaTaxa.flatMapLatest {
+        flow {
+            emit(BuscaTaxa.Buscando)
+            emit(BuscaTaxa.Terminou(selic.taxa()))
+        }
+    }
+
+    val estado: StateFlow<EstadoCofrinho> = combine(carga, guardados, nomeOutra, busca) { c, lista, nome, taxa ->
         when {
             c == CargaCasa.Erro -> EstadoCofrinho.Erro
             c !is CargaCasa.Pronta || lista == null -> EstadoCofrinho.Carregando
-            else -> EstadoCofrinho.Pronto(montar(c, lista, nome))
+            else -> EstadoCofrinho.Pronto(montar(c, lista, nome, taxa))
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EstadoCofrinho.Carregando)
 
@@ -134,6 +168,10 @@ class CofrinhoViewModel @Inject constructor(
 
     fun tentarDeNovo() {
         tentativa.value++
+    }
+
+    fun buscarTaxaDeNovo() {
+        tentativaTaxa.value++
     }
 
     /**
@@ -174,7 +212,7 @@ class CofrinhoViewModel @Inject constructor(
         casas.salvarCasa(casa, casa.copy(metaCofrinhoCentavos = metaCentavos))
     }
 
-    private fun montar(carga: CargaCasa.Pronta, guardados: List<Guardado>, nomeOutra: String?): TelaCofrinho {
+    private fun montar(carga: CargaCasa.Pronta, guardados: List<Guardado>, nomeOutra: String?, busca: BuscaTaxa): TelaCofrinho {
         val (casa, _, itens) = carga.dados
         val eu = carga.usuario.uid
         val outra = casa.outroMembro(eu)
@@ -206,9 +244,19 @@ class CofrinhoViewModel @Inject constructor(
                 }
                 ValorRegistrado(g, quem)
             },
+            rendimento = rendimento(casa.jaGuardadoCentavos, busca),
         ).also {
             ultima = carga
             ultimaTela = it
         }
+    }
+
+    private fun rendimento(saldoCentavos: Long, busca: BuscaTaxa): EstadoRendimento {
+        if (saldoCentavos <= 0) return EstadoRendimento.SemSaldo
+        val taxa = when (busca) {
+            BuscaTaxa.Buscando -> return EstadoRendimento.Buscando
+            is BuscaTaxa.Terminou -> busca.taxa ?: return EstadoRendimento.SemTaxa
+        }
+        return CalculoRendimento.estimar(saldoCentavos, taxa)?.let(EstadoRendimento::Pronto) ?: EstadoRendimento.SemSaldo
     }
 }

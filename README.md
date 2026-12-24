@@ -7,6 +7,7 @@
   <img src="https://img.shields.io/badge/Jetpack%20Compose-15111F?style=for-the-badge&logo=jetpackcompose&logoColor=FCB072" alt="Jetpack Compose">
   <img src="https://img.shields.io/badge/Firebase-15111F?style=for-the-badge&logo=firebase&logoColor=FCB072" alt="Firebase">
   <img src="https://img.shields.io/badge/vers%C3%A3o-0.2.0-FCB072?style=for-the-badge&labelColor=15111F" alt="Versão 0.2.0">
+  <a href="https://github.com/KetlinOlliveira/meu-lar/actions/workflows/testes.yml"><img src="https://img.shields.io/github/actions/workflow/status/KetlinOlliveira/meu-lar/testes.yml?style=for-the-badge&label=testes&labelColor=15111F" alt="Situação dos testes automáticos"></a>
 </p>
 
 O Meu Lar é um aplicativo Android para montar o enxoval e a casa, cômodo por cômodo, no ritmo de quem está se mudando. Dá para planejar só ou a dois, cada pessoa no seu celular.
@@ -44,6 +45,7 @@ Este projeto surgiu de uma necessidade que eu identifiquei: ter um aplicativo gr
 
 **Guardar**
 - O Cofrinho acompanha a meta, quanto cada pessoa guardou e o mês a mês. Ele registra os valores, não movimenta dinheiro.
+- Uma estimativa mostra quanto esse valor renderia pela Selic, com a taxa buscada no Banco Central.
 
 **Dividir**
 - Um convite por link, QR Code ou código coloca duas pessoas na mesma casa, com tudo sincronizado.
@@ -76,8 +78,11 @@ A ideia é que planejar a casa seja gostoso, sem cara de planilha.
 | **Firebase Authentication** | Cuida do login e da recuperação de senha. |
 | **Cloud Firestore** | Sincroniza em tempo real e funciona sem internet. Dispensa manter um servidor próprio. |
 | **Firebase Hosting, HTML, CSS e JavaScript** | Publicam as páginas do convite e da lista de presentes, que abrem sem instalar o app. |
+| **Retrofit e API REST do Banco Central** | Buscam a taxa Selic no máximo uma vez por dia. Sem internet, vale a última taxa, sempre com a data dela. |
 | **ZXing** | Desenha o QR Code do convite. |
 | **JUnit e Firebase Emulator** | Testam os cálculos, os ViewModels e as regras de segurança sem tocar nos dados reais. |
+| **MockWebServer** | Faz o papel do Banco Central nos testes, inclusive fora do ar ou com resposta errada. |
+| **GitHub Actions** | Roda todos os testes e compila o app a cada push. |
 
 O Firebase é usado só no plano gratuito.
 
@@ -102,6 +107,7 @@ flowchart LR
     Repo --> Cat
     Repo --> Regras
     Repo <--> FB[("Firebase")]
+    Repo --> BC["API do<br/>Banco Central"]
     Web["Página web<br/>lista de presentes"] <--> FB
 ```
 
@@ -109,7 +115,7 @@ flowchart LR
 | --- | --- | --- |
 | `ui` | Telas, componentes, tema e ViewModels | O visual muda sem mexer nas regras |
 | `dominio` | Modelos, geração do plano e cálculos | É Kotlin puro, sem Android nem Firebase, então é rápido de testar |
-| `dados` | Repositórios, Firestore e leitura do catálogo | Trocar a origem dos dados não afeta as telas |
+| `dados` | Repositórios, Firestore, API do Banco Central e leitura do catálogo | Trocar a origem dos dados não afeta as telas |
 
 ```
 app/src/main/java/com/ketlinolliveira/meular/
@@ -176,6 +182,8 @@ Para gerar o APK assinado e instalar no celular de outra pessoa, veja [docs/INST
 cd firebase && npm test      # regras de segurança (precisa do Java 25 ou mais novo)
 cd web && npm test           # código Pix e convite
 ```
+
+Os três também rodam sozinhos no GitHub a cada push ([resultados](https://github.com/KetlinOlliveira/meu-lar/actions/workflows/testes.yml)).
 
 No Linux e no Mac, troque `./gradlew` por `sh gradlew`.
 

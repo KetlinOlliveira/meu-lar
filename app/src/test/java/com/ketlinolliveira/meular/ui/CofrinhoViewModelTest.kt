@@ -3,6 +3,7 @@ package com.ketlinolliveira.meular.ui
 import com.ketlinolliveira.meular.dados.RepositorioCasaFalso
 import com.ketlinolliveira.meular.dados.RepositorioCofrinhoFalso
 import com.ketlinolliveira.meular.dados.RepositorioContaFalso
+import com.ketlinolliveira.meular.dados.selic.RepositorioSelicFalso
 import com.ketlinolliveira.meular.dominio.Casa
 import com.ketlinolliveira.meular.dominio.CasaCompleta
 import com.ketlinolliveira.meular.dominio.ComQuem
@@ -14,12 +15,14 @@ import com.ketlinolliveira.meular.dominio.Mobilia
 import com.ketlinolliveira.meular.dominio.Pretende
 import com.ketlinolliveira.meular.dominio.Sessao
 import com.ketlinolliveira.meular.dominio.Situacao
+import com.ketlinolliveira.meular.dominio.TaxaSelic
 import com.ketlinolliveira.meular.dominio.TipoAlvo
 import com.ketlinolliveira.meular.dominio.TipoImovel
 import com.ketlinolliveira.meular.dominio.Usuario
 import com.ketlinolliveira.meular.dominio.item
 import com.ketlinolliveira.meular.ui.cofrinho.CofrinhoViewModel
 import com.ketlinolliveira.meular.ui.cofrinho.EstadoCofrinho
+import com.ketlinolliveira.meular.ui.cofrinho.EstadoRendimento
 import com.ketlinolliveira.meular.ui.cofrinho.Quem
 import com.ketlinolliveira.meular.ui.cofrinho.TelaCofrinho
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -34,8 +37,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.math.BigDecimal
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -49,6 +54,7 @@ class CofrinhoViewModelTest {
     private val conta = RepositorioContaFalso(Sessao.Logado("ana", "ana@exemplo.com"))
     private val casas = RepositorioCasaFalso()
     private val cofrinho = RepositorioCofrinhoFalso(casas)
+    private val selic = RepositorioSelicFalso(TaxaSelic(BigDecimal("12"), LocalDate.of(2026, 12, 18)))
 
     private val casa = Casa(
         id = "c1", donoId = "ana", membros = listOf("ana"), fase = Fase.VOU_ME_MUDAR,
@@ -72,7 +78,7 @@ class CofrinhoViewModelTest {
     }
 
     private fun TestScope.viewModel(): CofrinhoViewModel {
-        val vm = CofrinhoViewModel(conta, casas, cofrinho, relogio)
+        val vm = CofrinhoViewModel(conta, casas, cofrinho, selic, relogio)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.estado.collect {} }
         return vm
     }
@@ -182,5 +188,34 @@ class CofrinhoViewModelTest {
         val antes = casas.abertas.value.getValue("c1")
         casas.aplicarPlano(antes, antes.casa.copy(uf = "SP"), com.ketlinolliveira.meular.dominio.Plano(antes.comodos, antes.itens), "ana")
         assertEquals(1_000_000L, vm.tela.metaCentavos)
+    }
+
+    @Test
+    fun `rendimento acompanha o saldo sem buscar a taxa de novo`() = runTest {
+        val vm = viewModel()
+        // R$ 500 a 12% ao ano = R$ 60 em 12 meses.
+        assertEquals(6_000L, (vm.tela.rendimento as EstadoRendimento.Pronto).rendimento.emDozeMesesCentavos)
+        vm.guardar(50_000)
+        assertEquals(12_000L, (vm.tela.rendimento as EstadoRendimento.Pronto).rendimento.emDozeMesesCentavos)
+        assertEquals(1, selic.buscas)
+    }
+
+    @Test
+    fun `sem taxa o resto do cofrinho aparece, e tentar de novo busca`() = runTest {
+        val taxa = selic.resposta
+        selic.resposta = null
+        val vm = viewModel()
+        assertEquals(EstadoRendimento.SemTaxa, vm.tela.rendimento)
+        assertEquals(50_000L, vm.tela.saldoCentavos)
+
+        selic.resposta = taxa
+        vm.buscarTaxaDeNovo()
+        assertTrue(vm.tela.rendimento is EstadoRendimento.Pronto)
+    }
+
+    @Test
+    fun `sem saldo o cartao de rendimento nao aparece`() = runTest {
+        mudarCasa { it.copy(casa = it.casa.copy(jaGuardadoCentavos = 0)) }
+        assertEquals(EstadoRendimento.SemSaldo, viewModel().tela.rendimento)
     }
 }
