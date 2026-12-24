@@ -5,6 +5,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -80,16 +81,24 @@ fun EntradaSuave(modifier: Modifier = Modifier, indice: Int = 0, conteudo: @Comp
 }
 
 /**
+ * Falso enquanto a tela ainda está escondida embaixo da abertura do app.
+ * Quem anima ao entrar espera ficar verdadeiro, para a pessoa ver o movimento.
+ */
+val LocalTelaAVista = compositionLocalOf { true }
+
+/**
  * Fração de 0 a 1 para barras de progresso: na primeira vez preenche a partir do zero,
  * depois anda até o valor novo. Sem animações, já mostra o valor final.
+ * Embaixo da abertura, espera a tela aparecer para começar a encher.
  */
 @Composable
 fun fracaoAnimada(alvo: Float): Float {
     val semAnimacao = animacoesDesligadas()
+    val aVista = LocalTelaAVista.current
     val fracao = remember { Animatable(if (semAnimacao) alvo else 0f) }
-    LaunchedEffect(alvo) {
+    LaunchedEffect(alvo, aVista) {
         if (semAnimacao) fracao.snapTo(alvo)
-        else fracao.animateTo(alvo, tween(Movimento.LONGO, easing = FastOutSlowInEasing))
+        else if (aVista) fracao.animateTo(alvo, tween(Movimento.LONGO, easing = FastOutSlowInEasing))
     }
     return if (semAnimacao) alvo else fracao.value
 }

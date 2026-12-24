@@ -110,6 +110,7 @@ import com.ketlinolliveira.meular.ui.casa.Mensagem
 import com.ketlinolliveira.meular.ui.componentes.BotaoPrincipal
 import com.ketlinolliveira.meular.ui.componentes.Cartao
 import com.ketlinolliveira.meular.ui.componentes.GrupoAvatares
+import com.ketlinolliveira.meular.ui.componentes.LocalTelaAVista
 import com.ketlinolliveira.meular.ui.componentes.ImagemComodo
 import com.ketlinolliveira.meular.ui.componentes.ImagemGeral
 import com.ketlinolliveira.meular.ui.componentes.ImagemItem
@@ -534,7 +535,8 @@ private fun FalasDica(tela: TelaInicio, acoes: AcoesInicio, aberta: Boolean) {
 private fun PassarSozinho(pager: PagerState, podePassar: Boolean, dedoNoBalao: Boolean) {
     val leitor = leitorDeTelaLigado()
     val ciclo by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    val emTela = ciclo.isAtLeast(Lifecycle.State.RESUMED)
+    // Embaixo da abertura do app ainda não está em tela.
+    val emTela = ciclo.isAtLeast(Lifecycle.State.RESUMED) && LocalTelaAVista.current
     LaunchedEffect(pager, podePassar, emTela, leitor, dedoNoBalao) {
         if (!podePassar || !emTela || leitor || dedoNoBalao) return@LaunchedEffect
         // A rolagem não é chave do efeito: se fosse, começar a passagem cancelaria a própria passagem.

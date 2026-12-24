@@ -6,6 +6,7 @@ import com.ketlinolliveira.meular.dados.ConvitePendente
 import com.ketlinolliveira.meular.dados.RepositorioConta
 import com.ketlinolliveira.meular.dados.RepositorioMembros
 import com.ketlinolliveira.meular.dominio.Sessao
+import com.ketlinolliveira.meular.ui.abertura.RelogioAbertura
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -66,6 +67,15 @@ class RaizViewModel @Inject constructor(
 
     /** Código do convite esperando resposta (veio pelo link ou foi digitado no Perfil). */
     val convite: StateFlow<String?> = convitePendente.codigo
+
+    /**
+     * A abertura passa uma vez por início do app. Fica em memória comum, de propósito:
+     * girar a tela não repete, e o app encerrado em segundo plano mostra de novo.
+     */
+    var aberturaTerminada = false
+
+    /** Onde a abertura está, para girar a tela no meio dela não recomeçar. */
+    val relogioAbertura = RelogioAbertura()
 
     private val _removida = MutableStateFlow(false)
 

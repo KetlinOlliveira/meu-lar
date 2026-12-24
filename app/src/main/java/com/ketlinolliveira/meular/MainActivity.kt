@@ -2,6 +2,7 @@ package com.ketlinolliveira.meular
 
 import android.content.Intent
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -26,6 +27,10 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
+        // A tela do sistema já é o primeiro quadro da abertura: sai na hora, sem a animação dela.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            splashScreen.setOnExitAnimationListener { it.remove() }
+        }
         // Só na primeira criação: girar a tela recria a activity com o mesmo intent,
         // e o convite já respondido não pode voltar.
         if (savedInstanceState == null) lerConvite(intent)

@@ -97,6 +97,7 @@ Layout inspirado no app Meu Kanto, identidade própria. Limpo, escuro, sem exage
 - Quatro abas: Início, Casa, Cofrinho e Perfil. Em tela estreita com letra grande, o nome da aba encolhe um pouco em vez de quebrar.
 - Cofrinho: o porquinho 3D `cofrinho_porquinho` fica no meio do anel da meta, decorativo. No menu vai o ícone de uma cor só, `ic_cofrinho`. As cores das pessoas (`Cores.PessoaVoce`, `Cores.PessoaOutra`) são as mesmas nos avatares e nos gráficos.
 - Mascote: um gatinho 3D, imagens `gato_*` em `res/drawable-nodpi/`, desenhado pelo componente `Mascote` (`ui/componentes/Mascote.kt`). No máximo um por tela, só em boas-vindas, Início, estado vazio, erro e comemoração. É decorativo: sem descrição para o leitor de tela.
+- Abertura: fica em `ui/abertura/Abertura.kt` e dura 3,5 s. A caixa de mudança abre, os objetos saem, o nome entra e a tela seguinte aparece de cima para baixo, já no lugar. `ic_abertura_caixa.xml`, a tela de abertura do Android 12 ou mais novo, tem que ser igual ao primeiro quadro dela. Passa uma vez por início do app e não aparece com as animações desligadas.
 
 ## Ícones
 - `icone` guarda o nome do arquivo sem extensão, por exemplo `comodo_varanda`. Nunca guarde o número de `R.drawable`, que muda a cada compilação.
