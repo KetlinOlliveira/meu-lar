@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- As imagens são achadas pelo nome (getIdentifier), então o build de release não pode apagá-las. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/item_*,@drawable/comodo_*,@drawable/geral_*" />
+    tools:keep="@drawable/item_*,@drawable/comodo_*,@drawable/geral_*,@drawable/cena_*" />

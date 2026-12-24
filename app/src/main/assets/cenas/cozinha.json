@@ -1,0 +1,208 @@
+{
+ "comodo": "cozinha",
+ "fundo": "cena_cozinha_fundo",
+ "largura": 1196,
+ "altura": 1068,
+ "itens": [
+  {
+   "catalogoId": "armario_cozinha",
+   "imagem": "cena_cozinha_armario_cozinha",
+   "x": 220,
+   "y": 147,
+   "largura": 229,
+   "altura": 213,
+   "marcadorX": 339,
+   "marcadorY": 251
+  },
+  {
+   "catalogoId": "assadeiras",
+   "imagem": "cena_cozinha_assadeiras",
+   "x": 105,
+   "y": 294,
+   "largura": 176,
+   "altura": 124,
+   "marcadorX": 193,
+   "marcadorY": 356
+  },
+  {
+   "catalogoId": "copos",
+   "imagem": "cena_cozinha_copos",
+   "x": 849,
+   "y": 197,
+   "largura": 113,
+   "altura": 120,
+   "marcadorX": 912,
+   "marcadorY": 270
+  },
+  {
+   "catalogoId": "escorredor_louca",
+   "imagem": "cena_cozinha_escorredor_louca",
+   "x": 593,
+   "y": 232,
+   "largura": 147,
+   "altura": 125,
+   "marcadorX": 662,
+   "marcadorY": 293
+  },
+  {
+   "catalogoId": "facas_tabua",
+   "imagem": "cena_cozinha_facas_tabua",
+   "x": 846,
+   "y": 383,
+   "largura": 143,
+   "altura": 137,
+   "marcadorX": 897,
+   "marcadorY": 462
+  },
+  {
+   "catalogoId": "filtro_agua",
+   "imagem": "cena_cozinha_filtro_agua",
+   "x": 957,
+   "y": 411,
+   "largura": 89,
+   "altura": 162,
+   "marcadorX": 1000,
+   "marcadorY": 491
+  },
+  {
+   "catalogoId": "fogao",
+   "imagem": "cena_cozinha_fogao",
+   "x": 432,
+   "y": 279,
+   "largura": 242,
+   "altura": 347,
+   "marcadorX": 568,
+   "marcadorY": 458
+  },
+  {
+   "catalogoId": "geladeira",
+   "imagem": "cena_cozinha_geladeira",
+   "x": 76,
+   "y": 364,
+   "largura": 257,
+   "altura": 405,
+   "marcadorX": 205,
+   "marcadorY": 561
+  },
+  {
+   "catalogoId": "liquidificador",
+   "imagem": "cena_cozinha_liquidificador",
+   "x": 385,
+   "y": 298,
+   "largura": 71,
+   "altura": 126,
+   "marcadorX": 415,
+   "marcadorY": 353
+  },
+  {
+   "catalogoId": "lixeira_cozinha",
+   "imagem": "cena_cozinha_lixeira_cozinha",
+   "x": 887,
+   "y": 657,
+   "largura": 123,
+   "altura": 182,
+   "marcadorX": 948,
+   "marcadorY": 744
+  },
+  {
+   "catalogoId": "mesa_cadeiras",
+   "imagem": "cena_cozinha_mesa_cadeiras",
+   "x": 370,
+   "y": 538,
+   "largura": 415,
+   "altura": 398,
+   "marcadorX": 631,
+   "marcadorY": 735
+  },
+  {
+   "catalogoId": "micro_ondas",
+   "imagem": "cena_cozinha_micro_ondas",
+   "x": 767,
+   "y": 335,
+   "largura": 161,
+   "altura": 144,
+   "marcadorX": 834,
+   "marcadorY": 397
+  },
+  {
+   "catalogoId": "panela_pressao",
+   "imagem": "cena_cozinha_panela_pressao",
+   "x": 520,
+   "y": 333,
+   "largura": 76,
+   "altura": 74,
+   "marcadorX": 557,
+   "marcadorY": 370
+  },
+  {
+   "catalogoId": "panelas",
+   "imagem": "cena_cozinha_panelas",
+   "x": 442,
+   "y": 300,
+   "largura": 201,
+   "altura": 96,
+   "marcadorX": 505,
+   "marcadorY": 328
+  },
+  {
+   "catalogoId": "panos_esponjas",
+   "imagem": "cena_cozinha_panos_esponjas",
+   "x": 403,
+   "y": 381,
+   "largura": 91,
+   "altura": 91,
+   "marcadorX": 449,
+   "marcadorY": 424
+  },
+  {
+   "catalogoId": "panos_prato",
+   "imagem": "cena_cozinha_panos_prato",
+   "x": 569,
+   "y": 458,
+   "largura": 88,
+   "altura": 105,
+   "marcadorX": 597,
+   "marcadorY": 510
+  },
+  {
+   "catalogoId": "potes_organizadores",
+   "imagem": "cena_cozinha_potes_organizadores",
+   "x": 767,
+   "y": 154,
+   "largura": 153,
+   "altura": 117,
+   "marcadorX": 844,
+   "marcadorY": 203
+  },
+  {
+   "catalogoId": "pratos_talheres",
+   "imagem": "cena_cozinha_pratos_talheres",
+   "x": 457,
+   "y": 602,
+   "largura": 215,
+   "altura": 130,
+   "marcadorX": 585,
+   "marcadorY": 663
+  },
+  {
+   "catalogoId": "utensilios",
+   "imagem": "cena_cozinha_utensilios",
+   "x": 709,
+   "y": 261,
+   "largura": 109,
+   "altura": 159,
+   "marcadorX": 750,
+   "marcadorY": 347
+  },
+  {
+   "catalogoId": "xicaras",
+   "imagem": "cena_cozinha_xicaras",
+   "x": 896,
+   "y": 281,
+   "largura": 145,
+   "altura": 71,
+   "marcadorX": 961,
+   "marcadorY": 322
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+{
+ "comodo": "sala",
+ "fundo": "cena_sala_fundo",
+ "largura": 1196,
+ "altura": 1068,
+ "itens": [
+  {
+   "catalogoId": "almofadas",
+   "imagem": "cena_sala_almofadas",
+   "x": 189,
+   "y": 428,
+   "largura": 299,
+   "altura": 206,
+   "marcadorX": 341,
+   "marcadorY": 532
+  },
+  {
+   "catalogoId": "cortina_sala",
+   "imagem": "cena_sala_cortina_sala",
+   "x": 343,
+   "y": 108,
+   "largura": 361,
+   "altura": 396,
+   "marcadorX": 603,
+   "marcadorY": 261
+  },
+  {
+   "catalogoId": "luminaria_piso",
+   "imagem": "cena_sala_luminaria_piso",
+   "x": 41,
+   "y": 367,
+   "largura": 278,
+   "altura": 384,
+   "marcadorX": 222,
+   "marcadorY": 464
+  },
+  {
+   "catalogoId": "mesa_centro",
+   "imagem": "cena_sala_mesa_centro",
+   "x": 479,
+   "y": 661,
+   "largura": 221,
+   "altura": 154,
+   "marcadorX": 589,
+   "marcadorY": 724
+  },
+  {
+   "catalogoId": "quadros",
+   "imagem": "cena_sala_quadros",
+   "x": 150,
+   "y": 181,
+   "largura": 220,
+   "altura": 223,
+   "marcadorX": 214,
+   "marcadorY": 290
+  },
+  {
+   "catalogoId": "rack_tv",
+   "imagem": "cena_sala_rack_tv",
+   "x": 765,
+   "y": 451,
+   "largura": 339,
+   "altura": 320,
+   "marcadorX": 963,
+   "marcadorY": 654
+  },
+  {
+   "catalogoId": "sofa",
+   "imagem": "cena_sala_sofa",
+   "x": 127,
+   "y": 418,
+   "largura": 436,
+   "altura": 347,
+   "marcadorX": 342,
+   "marcadorY": 628
+  },
+  {
+   "catalogoId": "tapete_sala",
+   "imagem": "cena_sala_tapete_sala",
+   "x": 275,
+   "y": 645,
+   "largura": 651,
+   "altura": 319,
+   "marcadorX": 574,
+   "marcadorY": 841
+  },
+  {
+   "catalogoId": "tv",
+   "imagem": "cena_sala_tv",
+   "x": 841,
+   "y": 315,
+   "largura": 203,
+   "altura": 287,
+   "marcadorX": 940,
+   "marcadorY": 464
+  }
+ ]
+}

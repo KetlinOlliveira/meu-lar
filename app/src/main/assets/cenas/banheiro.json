@@ -1,0 +1,88 @@
+{
+ "comodo": "banheiro",
+ "fundo": "cena_banheiro_fundo",
+ "largura": 1196,
+ "altura": 1068,
+ "itens": [
+  {
+   "catalogoId": "chuveiro",
+   "imagem": "cena_banheiro_chuveiro",
+   "x": 132,
+   "y": 251,
+   "largura": 207,
+   "altura": 353,
+   "marcadorX": 230,
+   "marcadorY": 376
+  },
+  {
+   "catalogoId": "cortina_box",
+   "imagem": "cena_banheiro_cortina_box",
+   "x": 294,
+   "y": 259,
+   "largura": 253,
+   "altura": 443,
+   "marcadorX": 401,
+   "marcadorY": 483
+  },
+  {
+   "catalogoId": "escova_sanitaria",
+   "imagem": "cena_banheiro_escova_sanitaria",
+   "x": 653,
+   "y": 323,
+   "largura": 98,
+   "altura": 223,
+   "marcadorX": 702,
+   "marcadorY": 468
+  },
+  {
+   "catalogoId": "espelho_banheiro",
+   "imagem": "cena_banheiro_espelho_banheiro",
+   "x": 884,
+   "y": 185,
+   "largura": 151,
+   "altura": 242,
+   "marcadorX": 962,
+   "marcadorY": 303
+  },
+  {
+   "catalogoId": "lixeira_banheiro",
+   "imagem": "cena_banheiro_lixeira_banheiro",
+   "x": 983,
+   "y": 624,
+   "largura": 121,
+   "altura": 170,
+   "marcadorX": 1043,
+   "marcadorY": 708
+  },
+  {
+   "catalogoId": "porta_escova",
+   "imagem": "cena_banheiro_porta_escova",
+   "x": 911,
+   "y": 404,
+   "largura": 99,
+   "altura": 178,
+   "marcadorX": 961,
+   "marcadorY": 512
+  },
+  {
+   "catalogoId": "tapete_banheiro",
+   "imagem": "cena_banheiro_tapete_banheiro",
+   "x": 454,
+   "y": 706,
+   "largura": 357,
+   "altura": 185,
+   "marcadorX": 632,
+   "marcadorY": 798
+  },
+  {
+   "catalogoId": "toalhas",
+   "imagem": "cena_banheiro_toalhas",
+   "x": 435,
+   "y": 103,
+   "largura": 167,
+   "altura": 165,
+   "marcadorX": 515,
+   "marcadorY": 191
+  }
+ ]
+}

@@ -1,0 +1,128 @@
+{
+ "comodo": "quarto",
+ "fundo": "cena_quarto_fundo",
+ "largura": 1196,
+ "altura": 1068,
+ "itens": [
+  {
+   "catalogoId": "abajur",
+   "imagem": "cena_quarto_abajur",
+   "x": 475,
+   "y": 286,
+   "largura": 114,
+   "altura": 157,
+   "marcadorX": 532,
+   "marcadorY": 360
+  },
+  {
+   "catalogoId": "cabides",
+   "imagem": "cena_quarto_cabides",
+   "x": 559,
+   "y": 118,
+   "largura": 156,
+   "altura": 119,
+   "marcadorX": 623,
+   "marcadorY": 179
+  },
+  {
+   "catalogoId": "cama",
+   "imagem": "cena_quarto_cama",
+   "x": 158,
+   "y": 379,
+   "largura": 493,
+   "altura": 438,
+   "marcadorX": 304,
+   "marcadorY": 463
+  },
+  {
+   "catalogoId": "cobertor",
+   "imagem": "cena_quarto_cobertor",
+   "x": 419,
+   "y": 527,
+   "largura": 144,
+   "altura": 127,
+   "marcadorX": 489,
+   "marcadorY": 589
+  },
+  {
+   "catalogoId": "colchao",
+   "imagem": "cena_quarto_colchao",
+   "x": 190,
+   "y": 511,
+   "largura": 447,
+   "altura": 242,
+   "marcadorX": 443,
+   "marcadorY": 709
+  },
+  {
+   "catalogoId": "cortina_quarto",
+   "imagem": "cena_quarto_cortina_quarto",
+   "x": 98,
+   "y": 158,
+   "largura": 386,
+   "altura": 502,
+   "marcadorX": 213,
+   "marcadorY": 346
+  },
+  {
+   "catalogoId": "espelho_quarto",
+   "imagem": "cena_quarto_espelho_quarto",
+   "x": 981,
+   "y": 417,
+   "largura": 145,
+   "altura": 366,
+   "marcadorX": 1051,
+   "marcadorY": 600
+  },
+  {
+   "catalogoId": "guarda_roupa",
+   "imagem": "cena_quarto_guarda_roupa",
+   "x": 703,
+   "y": 184,
+   "largura": 328,
+   "altura": 515,
+   "marcadorX": 856,
+   "marcadorY": 434
+  },
+  {
+   "catalogoId": "mesa_cabeceira",
+   "imagem": "cena_quarto_mesa_cabeceira",
+   "x": 453,
+   "y": 389,
+   "largura": 173,
+   "altura": 175,
+   "marcadorX": 552,
+   "marcadorY": 479
+  },
+  {
+   "catalogoId": "roupa_cama",
+   "imagem": "cena_quarto_roupa_cama",
+   "x": 254,
+   "y": 501,
+   "largura": 381,
+   "altura": 222,
+   "marcadorX": 379,
+   "marcadorY": 637
+  },
+  {
+   "catalogoId": "travesseiros",
+   "imagem": "cena_quarto_travesseiros",
+   "x": 198,
+   "y": 439,
+   "largura": 281,
+   "altura": 158,
+   "marcadorX": 368,
+   "marcadorY": 495
+  },
+  {
+   "catalogoId": "ventilador",
+   "imagem": "cena_quarto_ventilador",
+   "x": 806,
+   "y": 621,
+   "largura": 181,
+   "altura": 240,
+   "marcadorX": 888,
+   "marcadorY": 690
+  }
+ ]
+}

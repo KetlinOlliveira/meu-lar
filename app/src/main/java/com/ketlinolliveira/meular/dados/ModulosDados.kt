@@ -5,6 +5,8 @@ import com.ketlinolliveira.meular.BuildConfig
 import com.google.firebase.firestore.FirebaseFirestore
 import com.ketlinolliveira.meular.dados.catalogo.RepositorioCatalogo
 import com.ketlinolliveira.meular.dados.catalogo.RepositorioCatalogoAssets
+import com.ketlinolliveira.meular.dados.catalogo.RepositorioCenas
+import com.ketlinolliveira.meular.dados.catalogo.RepositorioCenasAssets
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -64,4 +66,7 @@ abstract class ModuloRepositorios {
 
     @Binds
     abstract fun repositorioCatalogo(impl: RepositorioCatalogoAssets): RepositorioCatalogo
+
+    @Binds
+    abstract fun repositorioCenas(impl: RepositorioCenasAssets): RepositorioCenas
 }

@@ -1,0 +1,98 @@
+{
+ "comodo": "area_servico",
+ "fundo": "cena_area_servico_fundo",
+ "largura": 1196,
+ "altura": 1068,
+ "itens": [
+  {
+   "catalogoId": "aspirador",
+   "imagem": "cena_area_servico_aspirador",
+   "x": 772,
+   "y": 640,
+   "largura": 258,
+   "altura": 259,
+   "marcadorX": 917,
+   "marcadorY": 750
+  },
+  {
+   "catalogoId": "balde",
+   "imagem": "cena_area_servico_balde",
+   "x": 430,
+   "y": 594,
+   "largura": 136,
+   "altura": 126,
+   "marcadorX": 494,
+   "marcadorY": 646
+  },
+  {
+   "catalogoId": "cesto_roupa",
+   "imagem": "cena_area_servico_cesto_roupa",
+   "x": 626,
+   "y": 400,
+   "largura": 147,
+   "altura": 168,
+   "marcadorX": 689,
+   "marcadorY": 476
+  },
+  {
+   "catalogoId": "ferro_passar",
+   "imagem": "cena_area_servico_ferro_passar",
+   "x": 599,
+   "y": 580,
+   "largura": 109,
+   "altura": 129,
+   "marcadorX": 642,
+   "marcadorY": 650
+  },
+  {
+   "catalogoId": "maquina_lavar",
+   "imagem": "cena_area_servico_maquina_lavar",
+   "x": 77,
+   "y": 369,
+   "largura": 304,
+   "altura": 406,
+   "marcadorX": 228,
+   "marcadorY": 569
+  },
+  {
+   "catalogoId": "produtos_limpeza",
+   "imagem": "cena_area_servico_produtos_limpeza",
+   "x": 161,
+   "y": 163,
+   "largura": 138,
+   "altura": 177,
+   "marcadorX": 218,
+   "marcadorY": 262
+  },
+  {
+   "catalogoId": "tabua_passar",
+   "imagem": "cena_area_servico_tabua_passar",
+   "x": 428,
+   "y": 625,
+   "largura": 320,
+   "altura": 312,
+   "marcadorX": 571,
+   "marcadorY": 721
+  },
+  {
+   "catalogoId": "varal",
+   "imagem": "cena_area_servico_varal",
+   "x": 722,
+   "y": 440,
+   "largura": 345,
+   "altura": 312,
+   "marcadorX": 888,
+   "marcadorY": 580
+  },
+  {
+   "catalogoId": "vassoura_rodo",
+   "imagem": "cena_area_servico_vassoura_rodo",
+   "x": 454,
+   "y": 173,
+   "largura": 209,
+   "altura": 444,
+   "marcadorX": 590,
+   "marcadorY": 551
+  }
+ ]
+}

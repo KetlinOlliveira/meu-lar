@@ -1,0 +1,48 @@
+{
+ "comodo": "escritorio",
+ "fundo": "cena_escritorio_fundo",
+ "largura": 1196,
+ "altura": 1068,
+ "itens": [
+  {
+   "catalogoId": "cadeira_escritorio",
+   "imagem": "cena_escritorio_cadeira_escritorio",
+   "x": 341,
+   "y": 475,
+   "largura": 246,
+   "altura": 348,
+   "marcadorX": 474,
+   "marcadorY": 624
+  },
+  {
+   "catalogoId": "estante",
+   "imagem": "cena_escritorio_estante",
+   "x": 779,
+   "y": 189,
+   "largura": 278,
+   "altura": 563,
+   "marcadorX": 918,
+   "marcadorY": 466
+  },
+  {
+   "catalogoId": "luminaria_mesa",
+   "imagem": "cena_escritorio_luminaria_mesa",
+   "x": 125,
+   "y": 373,
+   "largura": 133,
+   "altura": 165,
+   "marcadorX": 181,
+   "marcadorY": 424
+  },
+  {
+   "catalogoId": "mesa_trabalho",
+   "imagem": "cena_escritorio_mesa_trabalho",
+   "x": 120,
+   "y": 298,
+   "largura": 462,
+   "altura": 462,
+   "marcadorX": 341,
+   "marcadorY": 481
+  }
+ ]
+}
