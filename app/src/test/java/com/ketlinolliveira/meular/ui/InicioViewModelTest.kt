@@ -1,12 +1,13 @@
 package com.ketlinolliveira.meular.ui
 
 import com.ketlinolliveira.meular.dados.RepositorioCasaFalso
+import com.ketlinolliveira.meular.dados.PreferenciaDicaFalsa
 import com.ketlinolliveira.meular.dados.RepositorioContaFalso
-import androidx.lifecycle.SavedStateHandle
 import com.ketlinolliveira.meular.dados.catalogo.RepositorioCatalogoFalso
-import com.ketlinolliveira.meular.dados.catalogo.RepositorioCenasFalso
+import com.ketlinolliveira.meular.dominio.ComQuem
 import com.ketlinolliveira.meular.dominio.Comodo
 import com.ketlinolliveira.meular.dominio.Plano
+import com.ketlinolliveira.meular.dominio.PassoDica
 import com.ketlinolliveira.meular.dominio.Previsao
 import com.ketlinolliveira.meular.dominio.Prioridade
 import com.ketlinolliveira.meular.dominio.Sessao
@@ -24,6 +25,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -55,8 +57,10 @@ class InicioViewModelTest {
         ),
     )
 
-    private fun TestScope.viewModel(estadoSalvo: SavedStateHandle = SavedStateHandle()): InicioViewModel {
-        val vm = InicioViewModel(estadoSalvo, conta, casas, RepositorioCatalogoFalso(), RepositorioCenasFalso(), relogio, abertura)
+    private val preferenciaDica = PreferenciaDicaFalsa()
+
+    private fun TestScope.viewModel(): InicioViewModel {
+        val vm = InicioViewModel(conta, casas, RepositorioCatalogoFalso(), relogio, abertura, preferenciaDica)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.estado.collect {} }
         return vm
     }
@@ -148,53 +152,86 @@ class InicioViewModelTest {
         assertNull(viewModel().tela.porcentagemPaga)
     }
 
+    // --- balão do gatinho ---
+
+    /** Casa com convite na conta: o plano tem um item comprado, então só "marcar" já está feito. */
+    private val casaComParceiro = casaDaAna(guardarPorMesCentavos = null).copy(comQuem = ComQuem.PARCEIRO)
+
     @Test
-    fun `comeca marcando a primeira proxima compra, no comodo dela`() = runTest {
+    fun `balao abre na primeira fala que falta`() = runTest {
+        prepararCasa(conta, casas, casaComParceiro, plano)
+        val tela = viewModel().tela
+        assertEquals(listOf(true, false, false), tela.passosDica.map { it.feito })
+        assertTrue(tela.dicaAberta)
+        assertEquals("marcar já está feito", 1, tela.falaInicial)
+    }
+
+    @Test
+    fun `casa de quem mora sozinho tem dois passos`() = runTest {
+        prepararCasa(conta, casas, casaDaAna(guardarPorMesCentavos = null), plano)
+        assertEquals(listOf(PassoDica.MARCAR_ITENS, PassoDica.GUARDAR_POR_MES), viewModel().tela.passosDica.map { it.passo })
+    }
+
+    @Test
+    fun `concluir um passo leva a fala ao proximo que falta`() = runTest {
+        prepararCasa(conta, casas, casaComParceiro, plano)
+        val vm = viewModel()
+        casas.salvarCasa(casaComParceiro, casaComParceiro.copy(guardarPorMesCentavos = 90_000))
+        assertEquals(2, vm.tela.falaInicial)
+        assertTrue(vm.tela.dicaAberta)
+    }
+
+    @Test
+    fun `fechado no X continua fechado ao reabrir o app`() = runTest {
+        prepararCasa(conta, casas, casaComParceiro, plano)
+        viewModel().fecharDica()
+        assertFalse(viewModel().tela.dicaAberta)
+    }
+
+    @Test
+    fun `tocar no gato abre e continua aberto ao reabrir o app`() = runTest {
+        prepararCasa(conta, casas, casaComParceiro, plano)
+        val vm = viewModel()
+        vm.fecharDica()
+        assertFalse(vm.tela.dicaAberta)
+        vm.abrirDica()
+        assertTrue(vm.tela.dicaAberta)
+        assertTrue(viewModel().tela.dicaAberta)
+    }
+
+    @Test
+    fun `com tudo feito o balao comeca fechado`() = runTest {
         prepararCasa(conta, casas, casaDaAna(), plano)
         val tela = viewModel().tela
-        assertEquals("cozinha", tela.comodoAberto?.comodo?.id)
-        assertEquals("geladeira", tela.itemMarcado?.id)
-        assertEquals("cozinha", tela.cena?.cena?.comodo)
+        assertTrue(tela.dicaConcluida)
+        assertFalse(tela.dicaAberta)
     }
 
     @Test
-    fun `trocar de comodo marca o primeiro que falta nele, e comodo sem falta fica sem marca`() = runTest {
-        prepararCasa(conta, casas, casaDaAna(), plano)
+    fun `concluir o ultimo passo com o balao aberto mostra a frase final`() = runTest {
+        val casa = casaDaAna(guardarPorMesCentavos = null)
+        prepararCasa(conta, casas, casa, plano)
         val vm = viewModel()
-        vm.trocarComodo(1)
-        assertEquals("sala", vm.tela.comodoAberto?.comodo?.id)
-        assertNull("a sala só tem um não preciso", vm.tela.itemMarcado)
-        vm.trocarComodo(1)
-        assertEquals("dá a volta", "cozinha", vm.tela.comodoAberto?.comodo?.id)
-        assertEquals("geladeira", vm.tela.itemMarcado?.id)
-        vm.trocarComodo(-1)
-        assertEquals("sala", vm.tela.comodoAberto?.comodo?.id)
+        assertTrue(vm.tela.dicaAberta)
+        casas.salvarCasa(casa, casa.copy(guardarPorMesCentavos = 90_000))
+        assertTrue(vm.tela.dicaConcluida)
+        assertTrue("fica aberto até a pessoa fechar", vm.tela.dicaAberta)
     }
 
     @Test
-    fun `tocar numa compra marca o item e leva a cena ao comodo dele`() = runTest {
-        prepararCasa(conta, casas, casaDaAna(), plano)
+    fun `desfazer o que foi feito faz o passo voltar a faltar`() = runTest {
+        prepararCasa(conta, casas, casaComParceiro, plano)
         val vm = viewModel()
-        vm.trocarComodo(1)
-        val liquidificador = vm.tela.proximosPassos.first { it.id == "liquidificador" }
-        vm.marcarItem(liquidificador)
-        assertEquals("cozinha", vm.tela.comodoAberto?.comodo?.id)
-        assertEquals("liquidificador", vm.tela.itemMarcado?.id)
+        val fogao = plano.itens.first { it.id == "fogao" }
+        casas.salvarItem("c1", fogao, fogao.copy(situacao = Situacao.FALTA, valorPagoCentavos = null), 0, "ana")
+        assertFalse(vm.tela.passosDica.first().feito)
     }
 
     @Test
-    fun `item marcado que saiu do falta passa a marca para o proximo`() = runTest {
+    fun `com e sem lista de presentes`() = runTest {
         prepararCasa(conta, casas, casaDaAna(), plano)
-        val vm = viewModel()
-        val geladeira = vm.tela.itemMarcado!!
-        casas.salvarItem("c1", geladeira, geladeira.copy(situacao = Situacao.COMPREI), 0, "ana")
-        assertEquals("panela", vm.tela.itemMarcado?.id)
-    }
-
-    @Test
-    fun `comodo e item escolhidos voltam depois de recriar a tela`() = runTest {
-        prepararCasa(conta, casas, casaDaAna(), plano)
-        val salvo = SavedStateHandle(mapOf("inicio_comodo" to "cozinha", "inicio_item" to "liquidificador"))
-        assertEquals("liquidificador", viewModel(salvo).tela.itemMarcado?.id)
+        assertFalse(viewModel().tela.temLista)
+        prepararCasa(conta, casas, casaDaAna().copy(listaSlug = "abc123defg"), plano)
+        assertTrue(viewModel().tela.temLista)
     }
 }

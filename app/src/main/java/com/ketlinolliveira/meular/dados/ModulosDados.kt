@@ -62,6 +62,9 @@ abstract class ModuloRepositorios {
     abstract fun convitePendente(impl: ConvitePendenteAparelho): ConvitePendente
 
     @Binds
+    abstract fun preferenciaDica(impl: PreferenciaDicaAparelho): PreferenciaDica
+
+    @Binds
     abstract fun imagens(impl: ImagensApp): Imagens
 
     @Binds

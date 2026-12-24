@@ -271,9 +271,6 @@
     <string name="inicio_avatares_juntos">Vocês planejam juntos</string>
     <string name="inicio_comodo_anterior">Cômodo anterior</string>
     <string name="inicio_comodo_proximo">Próximo cômodo</string>
-    <string name="inicio_cena_descricao">%1$s, %2$d%% pronto. Abrir cômodo</string>
-    <string name="inicio_cena_descricao_sem_porcentagem">%1$s. Abrir cômodo</string>
-    <string name="inicio_balao">%1$s · %2$s</string>
     <string name="inicio_porcentagem">%1$d%%</string>
     <string name="inicio_montada">montada</string>
     <string name="inicio_paga">paga</string>
@@ -292,11 +289,37 @@
         <item quantity="other">%1$d itens sem preço ficaram fora da conta.</item>
     </plurals>
     <string name="inicio_entendi">Entendi</string>
-    <string name="inicio_proximas_compras">Próximas compras</string>
     <string name="inicio_preco_estimado">~%1$s</string>
     <string name="inicio_preco_estimado_falado">cerca de %1$s</string>
     <string name="inicio_sem_preco">Sem preço</string>
-    <string name="inicio_compra_descricao">%1$s, %2$s, %3$s</string>
+    <string name="inicio_dica_marcar">Marque o que você já tem em casa.</string>
+    <string name="inicio_dica_marcar_botao">Ver itens</string>
+    <string name="inicio_dica_guardar">Quanto dá para guardar por mês?</string>
+    <string name="inicio_dica_convidar">Vai morar com alguém? Planejem juntos.</string>
+    <string name="inicio_dica_convidar_botao">Convidar</string>
+    <string name="inicio_dica_feito">Feito</string>
+    <plurals name="inicio_dica_final">
+        <item quantity="one">Você já tem %1$d de %2$d item essencial.</item>
+        <item quantity="many">Você já tem %1$d dos %2$d itens essenciais.</item>
+        <item quantity="other">Você já tem %1$d dos %2$d itens essenciais.</item>
+    </plurals>
+    <string name="inicio_dica_sem_essenciais">Sua casa não tem itens essenciais.</string>
+    <string name="inicio_dica_fechar">Fechar a dica</string>
+    <string name="inicio_dica_pontos">Dica %1$d de %2$d. Ver a próxima</string>
+    <string name="inicio_dica_mostrar">Mostrar a dica do gatinho</string>
+    <string name="inicio_convidar">Convidar</string>
+    <string name="inicio_porcentagem_palavra">%1$d%% %2$s</string>
+    <string name="inicio_proxima_compra">Próxima compra</string>
+    <string name="inicio_proxima_compra_ordem">Por prioridade, do mais barato ao mais caro</string>
+    <string name="inicio_prioridade_preco">%1$s · %2$s</string>
+    <string name="inicio_depois">Depois</string>
+    <string name="inicio_comodos">Cômodos</string>
+    <string name="inicio_comodo_sem_itens">Sem itens</string>
+    <string name="inicio_comodo_descricao">%1$s: %2$d%%</string>
+    <string name="inicio_comodo_descricao_sem_itens">%1$s: sem itens</string>
+    <string name="inicio_lista_titulo">Lista de presentes</string>
+    <string name="inicio_lista_texto">Para o chá de casa nova</string>
+    <string name="inicio_lista_sua_texto">Veja as reservas e contribuições</string>
 
     <!-- Perfil -->
     <string name="perfil_sua_casa">Sua casa</string>

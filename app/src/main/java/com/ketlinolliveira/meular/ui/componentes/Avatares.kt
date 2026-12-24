@@ -6,9 +6,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -40,9 +43,17 @@ private val SOBREPOSICAO = 10.dp
  * Círculos com a inicial de cada pessoa da casa, um pouco sobrepostos.
  * Com uma pessoa só, o segundo é um círculo tracejado com "+", que convida a outra.
  * O grupo inteiro é um botão: descricao é o que o leitor de tela diz.
+ * textoAoLado aparece depois dos círculos, como o "Convidar" do Início; alfaTexto deixa a palavra surgir aos poucos.
  */
 @Composable
-fun GrupoAvatares(pessoas: List<PessoaAvatar>, descricao: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun GrupoAvatares(
+    pessoas: List<PessoaAvatar>,
+    descricao: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    textoAoLado: String? = null,
+    alfaTexto: () -> Float = { 1f },
+) {
     Surface(
         onClick = onClick,
         modifier = modifier.clearAndSetSemantics {
@@ -56,6 +67,17 @@ fun GrupoAvatares(pessoas: List<PessoaAvatar>, descricao: String, onClick: () ->
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(-SOBREPOSICAO)) {
             pessoas.forEach { Avatar(it) }
             if (pessoas.size < 2) ConviteTracejado(Modifier)
+            // Dentro do mesmo botão: tocar na palavra é o mesmo que tocar nos círculos.
+            if (textoAoLado != null) {
+                Text(
+                    textoAoLado,
+                    color = Cores.Acao,
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier
+                        .padding(start = SOBREPOSICAO + 8.dp, end = 4.dp)
+                        .graphicsLayer { alpha = alfaTexto() },
+                )
+            }
         }
     }
 }

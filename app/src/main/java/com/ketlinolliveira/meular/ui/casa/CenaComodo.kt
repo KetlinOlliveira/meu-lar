@@ -329,14 +329,14 @@ private fun BotoesAcessiveis(
     }
 }
 
-// --- Desenho comum à visão 3D da aba Casa e à cena do Início ---
+// --- Desenho da cena ---
 
 /**
  * Imagens da cena decodificadas fora da thread da tela, todas com a mesma redução, para o fundo
  * e os recortes continuarem se encaixando. null enquanto não ficam prontas.
  */
 @Composable
-internal fun imagensDaCena(dados: Cena, larguraPx: Int): Map<String, ImageBitmap>? {
+private fun imagensDaCena(dados: Cena, larguraPx: Int): Map<String, ImageBitmap>? {
     var reducao = 1
     while (dados.largura / (reducao * 2) >= larguraPx) reducao *= 2
     val recursos = LocalResources.current
@@ -351,7 +351,7 @@ internal fun imagensDaCena(dados: Cena, larguraPx: Int): Map<String, ImageBitmap
  * Fundo com tudo em cinza e, por cima, cada recorte com a opacidade de cor (0 = cinza, 1 = colorido)
  * e o crescimento dele. Ocupa o tamanho inteiro do desenho.
  */
-internal fun DrawScope.desenharCena(
+private fun DrawScope.desenharCena(
     cena: CenaMontada,
     imagens: Map<String, ImageBitmap>,
     cor: (ItemCenaMontado) -> Float,
@@ -385,7 +385,7 @@ internal fun DrawScope.desenharCena(
 }
 
 /** Círculo em Cores.Acao com borda na cor do fundo. */
-internal fun DrawScope.desenharMarcador(centro: Offset, raio: Float, borda: Float) {
+private fun DrawScope.desenharMarcador(centro: Offset, raio: Float, borda: Float) {
     drawCircle(Cores.Fundo, radius = raio + borda, center = centro)
     drawCircle(Cores.Acao, radius = raio, center = centro)
 }

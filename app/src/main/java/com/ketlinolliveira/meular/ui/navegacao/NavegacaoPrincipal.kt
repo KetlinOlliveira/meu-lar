@@ -87,6 +87,7 @@ fun NavegacaoPrincipal(navController: NavHostController = rememberNavController(
                             onAbrirCasa = { navController.irParaAba(AbaPrincipal.CASA) },
                             onInformarGuardar = { navController.navigate(Rotas.editar(SecaoEdicao.RITMO)) },
                             onAbrirJuntos = { navController.navigate(Rotas.JUNTOS) },
+                            onAbrirLista = { navController.navigate(Rotas.LISTA) },
                         )
                         AbaPrincipal.CASA -> CasaTela(onAbrirLista = { navController.navigate(Rotas.LISTA) })
                         AbaPrincipal.PERFIL -> PerfilTela(

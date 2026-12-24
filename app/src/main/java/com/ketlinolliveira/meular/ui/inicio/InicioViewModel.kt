@@ -1,27 +1,23 @@
 package com.ketlinolliveira.meular.ui.inicio
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ketlinolliveira.meular.dados.CargaCasa
+import com.ketlinolliveira.meular.dados.PreferenciaDica
 import com.ketlinolliveira.meular.dados.RepositorioCasa
 import com.ketlinolliveira.meular.dados.RepositorioConta
 import com.ketlinolliveira.meular.dados.catalogo.RepositorioCatalogo
-import com.ketlinolliveira.meular.dados.catalogo.RepositorioCenas
 import com.ketlinolliveira.meular.dados.observarCasaAtiva
 import com.ketlinolliveira.meular.dominio.Calculos
 import com.ketlinolliveira.meular.dominio.Casa
 import com.ketlinolliveira.meular.dominio.Catalogo
-import com.ketlinolliveira.meular.dominio.Cena
-import com.ketlinolliveira.meular.dominio.CenaMontada
-import com.ketlinolliveira.meular.dominio.Cenas
 import com.ketlinolliveira.meular.dominio.Comodo
+import com.ketlinolliveira.meular.dominio.DicaGatinho
+import com.ketlinolliveira.meular.dominio.EstadoPasso
 import com.ketlinolliveira.meular.dominio.Item
-import com.ketlinolliveira.meular.dominio.ItemCenaMontado
 import com.ketlinolliveira.meular.dominio.Previsao
 import com.ketlinolliveira.meular.dominio.Progresso
 import com.ketlinolliveira.meular.dominio.ResumoCasa
-import com.ketlinolliveira.meular.dominio.Situacao
 import com.ketlinolliveira.meular.dominio.Total
 import com.ketlinolliveira.meular.dominio.outroMembro
 import com.ketlinolliveira.meular.ui.casa.AberturaCasa
@@ -39,6 +35,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.LocalDate
@@ -71,41 +68,42 @@ data class TelaInicio(
     /** "1% paga". null quando não há nada gasto nem a gastar. */
     val porcentagemPaga: Int?,
     val proximosPassos: List<Item>,
-    /** Na ordem da casa: as setas dão a volta nesta lista. */
+    /** Na ordem da casa. */
     val comodos: List<ComodoInicio>,
-    /** Cômodo que a cena mostra agora. */
-    val comodoAberto: ComodoInicio?,
-    /** Cena 3D do cômodo aberto. null quando ele não tem cena (criado pela pessoa, ou sem arquivo). */
-    val cena: CenaMontada?,
-    /** Item com o marcador e o balão. null quando o cômodo não tem nada em falta. */
-    val itemMarcado: Item?,
     val estimativaNacional: Boolean,
+    /** A casa já tem lista de presentes. */
+    val temLista: Boolean,
+    /** As falas do gatinho, com o que já foi feito. */
+    val passosDica: List<EstadoPasso>,
+    /** O balão do gatinho está aberto. */
+    val dicaAberta: Boolean,
 ) {
     /** Itens que ficaram de fora do custo da casa inteira por não ter preço. */
     val semPrecoCasaInteira: Int get() = jaGasto.semPreco + faltaCasaInteira.semPreco
 
-    /** Onde o item marcado está desenhado na cena. null quando ele não aparece nela: o balão vai embaixo. */
-    val itemMarcadoNaCena: ItemCenaMontado? get() = itemMarcado?.let { m -> cena?.itens?.firstOrNull { it.item?.id == m.id } }
+    /** Com tudo feito, o balão mostra só a frase final. */
+    val dicaConcluida: Boolean get() = passosDica.all { it.feito }
+
+    /** A fala que o balão mostra ao abrir: a primeira que falta. */
+    val falaInicial: Int get() = DicaGatinho.primeiraQueFalta(passosDica) ?: 0
 }
 
 @HiltViewModel
 class InicioViewModel @Inject constructor(
-    private val estadoSalvo: SavedStateHandle,
     private val conta: RepositorioConta,
     private val casas: RepositorioCasa,
     private val catalogos: RepositorioCatalogo,
-    private val repositorioCenas: RepositorioCenas,
     private val relogio: Clock,
     private val abertura: AberturaCasa,
+    private val preferenciaDica: PreferenciaDica,
 ) : ViewModel() {
 
     private val tentativa = MutableStateFlow(0)
     private val catalogo = MutableStateFlow<Catalogo?>(null)
-    private val cenas = MutableStateFlow<Map<String, Cena>>(emptyMap())
 
-    // Escolhas da tela, pelos ids: voltam se o Android fechar o app.
-    private val comodoEscolhido = estadoSalvo.getStateFlow<String?>(CHAVE_COMODO, null)
-    private val itemEscolhido = estadoSalvo.getStateFlow<String?>(CHAVE_ITEM, null)
+    // Se o balão está aberto, por casa. Decidido ao ver a casa pela primeira vez e depois só pelo X e pelo gato.
+    private val dicaAberta = MutableStateFlow<Map<String, Boolean>>(emptyMap())
+    private var casaAtualId: String? = null
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val carga: Flow<CargaCasa> = tentativa
@@ -121,42 +119,32 @@ class InicioViewModel @Inject constructor(
             if (uid == null) flowOf(null) else conta.observarUsuario(uid).map { it?.nome }.onStart { emit(null) }
         }
 
-    val estado: StateFlow<EstadoInicio> = combine(
-        carga, combine(catalogo, cenas, ::Pair), comodoEscolhido, itemEscolhido, nomeOutro,
-    ) { c, (cat, cenasPorTipo), comodoId, itemId, outro ->
+    val estado: StateFlow<EstadoInicio> = combine(carga, catalogo, nomeOutro, dicaAberta) { c, cat, outro, abertas ->
         when (c) {
             CargaCasa.Carregando -> EstadoInicio.Carregando
             CargaCasa.Erro -> EstadoInicio.Erro
-            is CargaCasa.Pronta -> EstadoInicio.Pronto(montar(c, cat, cenasPorTipo, comodoId, itemId, outro))
+            is CargaCasa.Pronta -> EstadoInicio.Pronto(montar(c, cat, outro, abertas))
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EstadoInicio.Carregando)
 
-    private var ultimaTela: TelaInicio? = null
-
     init {
         viewModelScope.launch { catalogo.value = catalogos.catalogo() }
-        // Sem as cenas o Início mostra a imagem do cômodo no lugar.
-        viewModelScope.launch { cenas.value = runCatching { repositorioCenas.cenas() }.getOrDefault(emptyMap()) }
     }
 
     fun tentarDeNovo() {
         tentativa.value++
     }
 
-    /** Setas: anda na lista de cômodos dando a volta. O item marcado passa a ser o primeiro em falta do novo cômodo. */
-    fun trocarComodo(passo: Int) {
-        val tela = ultimaTela ?: return
-        if (tela.comodos.isEmpty()) return
-        val atual = tela.comodos.indexOfFirst { it.comodo.id == tela.comodoAberto?.comodo?.id }.coerceAtLeast(0)
-        val proximo = Math.floorMod(atual + passo, tela.comodos.size)
-        estadoSalvo[CHAVE_COMODO] = tela.comodos[proximo].comodo.id
-        estadoSalvo[CHAVE_ITEM] = null
-    }
+    /** X do balão: fecha e lembra neste aparelho. */
+    fun fecharDica() = mudarDica(aberta = false)
 
-    /** Cartão das próximas compras: marca o item e leva a cena para o cômodo dele. */
-    fun marcarItem(item: Item) {
-        estadoSalvo[CHAVE_COMODO] = item.comodoId
-        estadoSalvo[CHAVE_ITEM] = item.id
+    /** Toque no gato com o balão fechado. */
+    fun abrirDica() = mudarDica(aberta = true)
+
+    private fun mudarDica(aberta: Boolean) {
+        val casaId = casaAtualId ?: return
+        preferenciaDica.guardar(casaId, fechada = !aberta)
+        dicaAberta.update { it + (casaId to aberta) }
     }
 
     /** Pede para a aba Casa abrir o painel do item. A tela troca de aba em seguida. */
@@ -165,22 +153,18 @@ class InicioViewModel @Inject constructor(
     /** Pede para a aba Casa abrir o cômodo. */
     fun abrirComodo(comodoId: String) = abertura.abrir(comodoId)
 
-    private fun montar(
-        carga: CargaCasa.Pronta,
-        cat: Catalogo?,
-        cenasPorTipo: Map<String, Cena>,
-        comodoId: String?,
-        itemId: String?,
-        nomeOutro: String?,
-    ): TelaInicio {
+    private fun montar(carga: CargaCasa.Pronta, cat: Catalogo?, nomeOutro: String?, abertas: Map<String, Boolean>): TelaInicio {
         val (casa, comodos, itens) = carga.dados
         val hoje = LocalDate.now(relogio)
         val faltaEssencial = Calculos.faltaDoEssencial(itens)
         val faltaCasaInteira = Calculos.faltaCasaInteira(itens)
         val jaGasto = Calculos.jaGasto(itens)
-        val proximos = Calculos.proximosPassos(itens)
-        val comodosInicio = comodos.map { ComodoInicio(it, ResumoCasa.doComodo(itens, it.id).progresso) }
-        val (aberto, marcado) = Selecao.escolher(comodos, itens, comodoId, itemId)
+        val passos = DicaGatinho.passos(casa, itens)
+        casaAtualId = casa.id
+        // Primeira vez que esta casa aparece: decide pelos passos e pelo que ficou gravado no aparelho.
+        // Depois disso, concluir o último passo com o balão aberto deixa a frase final até a pessoa fechar.
+        val aberta = abertas[casa.id] ?: DicaGatinho.comecaAberta(passos, preferenciaDica.fechada(casa.id))
+            .also { decidida -> dicaAberta.update { it + (casa.id to decidida) } }
         return TelaInicio(
             nome = carga.usuario.nome,
             aDois = casa.membros.size == Casa.MAXIMO_MEMBROS,
@@ -193,34 +177,12 @@ class InicioViewModel @Inject constructor(
             faltaCasaInteira = faltaCasaInteira,
             previsaoCasaInteira = Calculos.preverMudanca(faltaCasaInteira, casa.jaGuardadoCentavos, casa.guardarPorMesCentavos, hoje),
             porcentagemPaga = Calculos.porcentagemPaga(jaGasto, faltaCasaInteira),
-            proximosPassos = proximos,
-            comodos = comodosInicio,
-            comodoAberto = comodosInicio.firstOrNull { it.comodo.id == aberto?.id },
-            cena = aberto?.let { co -> cenasPorTipo[co.tipo]?.let { Cenas.montar(it, co, itens) } },
-            itemMarcado = marcado,
+            proximosPassos = Calculos.proximosPassos(itens),
+            comodos = comodos.map { ComodoInicio(it, ResumoCasa.doComodo(itens, it.id).progresso) },
             estimativaNacional = cat?.ehEstimativaNacional(casa.uf) ?: true,
-        ).also { ultimaTela = it }
-    }
-
-    private companion object {
-        const val CHAVE_COMODO = "inicio_comodo"
-        const val CHAVE_ITEM = "inicio_item"
-    }
-}
-
-/** Qual cômodo a cena mostra e qual item fica marcado. */
-internal object Selecao {
-
-    /**
-     * Cômodo: o escolhido, senão o da primeira próxima compra, senão o primeiro da casa.
-     * Item: o escolhido, se ainda está em FALTA e é desse cômodo; senão o primeiro em FALTA do cômodo na ordem de compra.
-     */
-    fun escolher(comodos: List<Comodo>, itens: List<Item>, comodoId: String?, itemId: String?): Pair<Comodo?, Item?> {
-        val emFalta = Calculos.ordenarParaCompra(itens.filter { it.situacao == Situacao.FALTA })
-        val comodo = comodos.firstOrNull { it.id == comodoId }
-            ?: comodos.firstOrNull { it.id == emFalta.firstOrNull()?.comodoId }
-            ?: comodos.firstOrNull()
-        val escolhido = emFalta.firstOrNull { it.id == itemId && it.comodoId == comodo?.id }
-        return comodo to (escolhido ?: emFalta.firstOrNull { it.comodoId == comodo?.id })
+            temLista = casa.listaSlug != null,
+            passosDica = passos,
+            dicaAberta = aberta,
+        )
     }
 }

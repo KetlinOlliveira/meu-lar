@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -42,6 +43,7 @@ private val RecuoTexto = 8.dp
  * Se alguma palavra não couber inteira no segmento (fonte grande, tela estreita),
  * as opções passam a ficar uma embaixo da outra, em vez de partir a palavra no meio.
  * icone e corIcone são opcionais: servem para mostrar, por exemplo, o ícone de cada prioridade.
+ * corTrilho, forma e contornoApagado mudam a aparência (o Início usa pílula sobre trilho escuro, sem contorno).
  */
 @Composable
 fun <T> SeletorSegmentado(
@@ -52,6 +54,9 @@ fun <T> SeletorSegmentado(
     modifier: Modifier = Modifier,
     icone: (T) -> Int? = { null },
     corIcone: (T) -> Color = { Cores.Texto },
+    corTrilho: Color = Cores.Cartao,
+    forma: Shape = FormatoCartao,
+    contornoApagado: Boolean = true,
 ) {
     val rotulos = opcoes.map { rotulo(it) }
     val estilo = MaterialTheme.typography.labelLarge
@@ -69,20 +74,20 @@ fun <T> SeletorSegmentado(
 
         val fundo = Modifier
             .fillMaxWidth()
-            .background(Cores.Cartao, FormatoCartao)
+            .background(corTrilho, forma)
             .padding(Folga)
             .selectableGroup()
 
         if (empilhar) {
             Column(fundo, verticalArrangement = Arrangement.spacedBy(Folga)) {
                 opcoes.forEachIndexed { i, opcao ->
-                    Segmento(rotulos[i], icone(opcao), corIcone(opcao), opcao == selecionada, { onSelecionar(opcao) }, Modifier.fillMaxWidth())
+                    Segmento(rotulos[i], icone(opcao), corIcone(opcao), opcao == selecionada, { onSelecionar(opcao) }, Modifier.fillMaxWidth(), forma, contornoApagado)
                 }
             }
         } else {
             Row(fundo.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Folga)) {
                 opcoes.forEachIndexed { i, opcao ->
-                    Segmento(rotulos[i], icone(opcao), corIcone(opcao), opcao == selecionada, { onSelecionar(opcao) }, Modifier.weight(1f).fillMaxHeight())
+                    Segmento(rotulos[i], icone(opcao), corIcone(opcao), opcao == selecionada, { onSelecionar(opcao) }, Modifier.weight(1f).fillMaxHeight(), forma, contornoApagado)
                 }
             }
         }
@@ -97,14 +102,16 @@ private fun Segmento(
     ativo: Boolean,
     onClick: () -> Unit,
     modifier: Modifier,
+    forma: Shape,
+    contornoApagado: Boolean,
 ) {
     // Borda discreta mesmo sem seleção, igual à dos campos, para mostrar onde dá para tocar.
     Row(
         modifier = modifier
             .heightIn(min = Medidas.ToqueMinimo)
-            .clip(FormatoCartao)
-            .background(if (ativo) Cores.Acao else Cores.Cartao)
-            .border(1.dp, if (ativo) Cores.Acao else Cores.Contorno, FormatoCartao)
+            .clip(forma)
+            .background(if (ativo) Cores.Acao else Color.Transparent)
+            .border(1.dp, if (ativo) Cores.Acao else if (contornoApagado) Cores.Contorno else Color.Transparent, forma)
             .selectable(selected = ativo, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = RecuoTexto, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),

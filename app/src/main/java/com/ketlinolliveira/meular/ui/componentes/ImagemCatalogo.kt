@@ -47,6 +47,12 @@ fun ImagemComodo(tipo: String, modifier: Modifier = Modifier, ladoDp: Dp = 140.d
     ImagemOuSubstituto("comodo_$tipo", ladoDp, modifier)
 }
 
+/** Imagem geral do app: res/drawable-nodpi/geral_{id}, como geral_presente. */
+@Composable
+fun ImagemGeral(id: String, modifier: Modifier = Modifier, ladoDp: Dp = 140.dp) {
+    ImagemOuSubstituto("geral_$id", ladoDp, modifier)
+}
+
 /** Quanto a imagem ocupa do quadro: um pouco menor, para sobrar uma folga em volta e nada encostar na borda. */
 private const val ESCALA_IMAGEM = 0.9f
 
