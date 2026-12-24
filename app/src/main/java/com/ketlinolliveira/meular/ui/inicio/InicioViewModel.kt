@@ -8,6 +8,7 @@ import com.ketlinolliveira.meular.dados.RepositorioConta
 import com.ketlinolliveira.meular.dados.catalogo.RepositorioCatalogo
 import com.ketlinolliveira.meular.dados.observarCasaAtiva
 import com.ketlinolliveira.meular.dominio.Calculos
+import com.ketlinolliveira.meular.dominio.Casa
 import com.ketlinolliveira.meular.dominio.Catalogo
 import com.ketlinolliveira.meular.dominio.Comodo
 import com.ketlinolliveira.meular.dominio.Item
@@ -52,6 +53,8 @@ data class TelaInicio(
     val proximosPassos: List<Item>,
     val comodos: List<ComodoInicio>,
     val estimativaNacional: Boolean,
+    /** A casa já tem duas pessoas planejando. */
+    val aDois: Boolean = false,
 ) {
     /** Itens que ficaram de fora do custo da casa inteira por não ter preço. */
     val semPrecoCasaInteira: Int get() = jaGasto.semPreco + faltaCasaInteira.semPreco
@@ -112,6 +115,7 @@ class InicioViewModel @Inject constructor(
             proximosPassos = Calculos.proximosPassos(itens),
             comodos = comodos.map { ComodoInicio(it, ResumoCasa.doComodo(itens, it.id).progresso) },
             estimativaNacional = cat?.ehEstimativaNacional(casa.uf) ?: true,
+            aDois = casa.membros.size == Casa.MAXIMO_MEMBROS,
         )
     }
 }

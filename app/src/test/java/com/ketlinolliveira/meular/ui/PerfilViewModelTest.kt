@@ -1,5 +1,6 @@
 package com.ketlinolliveira.meular.ui
 
+import com.ketlinolliveira.meular.dados.ConvitePendenteFalso
 import com.ketlinolliveira.meular.dados.RepositorioCasaFalso
 import com.ketlinolliveira.meular.dados.RepositorioContaFalso
 import com.ketlinolliveira.meular.dados.catalogo.RepositorioCatalogoFalso
@@ -17,6 +18,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -30,6 +32,7 @@ class PerfilViewModelTest {
 
     private val conta = RepositorioContaFalso(Sessao.Logado("ana", "ana@exemplo.com"))
     private val casas = RepositorioCasaFalso()
+    private val pendente = ConvitePendenteFalso()
     private val casa = casaDaAna()
     private val comFator = catalogoReal.copy(
         fatoresUf = catalogoReal.fatoresUf + ("SP" to FatorUf(BigDecimal("1.10"), "fonte de teste")),
@@ -38,7 +41,7 @@ class PerfilViewModelTest {
     private fun TestScope.viewModel(catalogo: com.ketlinolliveira.meular.dominio.Catalogo = catalogoReal): PerfilViewModel {
         val plano = GeradorPlano.gerar(casa.imovel, casa.uf, catalogo)
         prepararCasa(conta, casas, casa, plano)
-        val vm = PerfilViewModel(conta, casas, RepositorioCatalogoFalso(catalogo))
+        val vm = PerfilViewModel(conta, casas, RepositorioCatalogoFalso(catalogo), pendente)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.estado.collect {} }
         return vm
     }
@@ -75,5 +78,19 @@ class PerfilViewModelTest {
         val vm = viewModel()
         vm.mudarUf(Uf.BA)
         assertTrue(casas.planosAplicados.isEmpty())
+    }
+
+    @Test
+    fun `recebi um convite guarda o codigo digitado ou o link colado`() = runTest {
+        val vm = viewModel()
+        assertFalse(vm.receberConvite("abc"))
+        assertNull(pendente.codigo.value)
+        assertTrue(vm.receberConvite("https://meu-lar-c95d9.web.app/convite/abcdefgh2345"))
+        assertEquals("abcdefgh2345", pendente.codigo.value)
+    }
+
+    @Test
+    fun `sozinha nao tem nome de outra pessoa`() = runTest {
+        assertNull((viewModel().estado.value as EstadoPerfil.Pronto).nomeOutro)
     }
 }

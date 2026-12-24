@@ -278,7 +278,6 @@
     <string name="inicio_comodo_descricao">%1$s: %2$s</string>
     <string name="inicio_convite_titulo">Convide quem vai morar com você</string>
     <string name="inicio_convite_texto">Vocês vão poder montar a casa juntos.</string>
-    <string name="em_breve">Em breve</string>
 
     <!-- Perfil -->
     <string name="perfil_sua_casa">Sua casa</string>
@@ -420,4 +419,67 @@
     <string name="pix_dica_celular">Com DDD, por exemplo (71) 99999-9999</string>
     <string name="pix_dica_email">O e-mail cadastrado como chave</string>
     <string name="pix_dica_aleatoria">Os 36 caracteres, com os hífens</string>
+    <!-- Casa a dois: convite, aceitar, sair e remover -->
+    <string name="juntos_titulo">Planejem a casa juntos</string>
+    <string name="juntos_texto">Com o convite, a outra pessoa entra nesta casa. Vocês dois veem e editam o mesmo plano, e o que um marcar aparece para o outro.</string>
+    <string name="juntos_quem">Quem planeja</string>
+    <string name="juntos_voce">Você</string>
+    <string name="juntos_sem_nome">Outra pessoa</string>
+    <string name="juntos_criou">Criou a casa</string>
+    <string name="juntos_criar">Criar convite</string>
+    <string name="juntos_criando">Criando o convite…</string>
+    <string name="juntos_erro_criar">Não deu para criar o convite. Confira a internet e tente de novo.</string>
+    <string name="juntos_erro_gravar">Não deu para salvar. Confira a internet e tente de novo.</string>
+    <string name="juntos_convite">Convite</string>
+    <string name="juntos_qr_descricao">QR Code do link do convite</string>
+    <string name="juntos_qr_dica">No outro celular, aponte a câmera para o código ou abra o link.</string>
+    <string name="juntos_codigo">Código: %1$s</string>
+    <string name="juntos_validade">Vale até %1$s</string>
+    <string name="juntos_copiar">Copiar código</string>
+    <string name="juntos_copiado">Código copiado</string>
+    <string name="juntos_compartilhar">Compartilhar link</string>
+    <string name="juntos_mensagem">Vamos planejar a nossa casa juntos no Meu Lar? Abra o link no celular com o app instalado: %1$s\nSe preferir, digite o código %2$s em Perfil, Recebi um convite.</string>
+    <string name="juntos_cancelar">Cancelar convite</string>
+    <string name="juntos_cancelar_titulo">Cancelar o convite?</string>
+    <string name="juntos_cancelar_texto">O link e o código param de funcionar. Você pode criar outro depois.</string>
+    <string name="juntos_cheia">A casa já tem duas pessoas, o máximo. Para convidar outra, uma das duas precisa sair.</string>
+    <string name="juntos_sair">Sair da casa</string>
+    <string name="juntos_sair_titulo">Sair da casa?</string>
+    <string name="juntos_sair_texto">Você deixa de ver e editar este plano. A outra pessoa continua com ele.</string>
+    <string name="juntos_sair_texto_dona">Você deixa de ver e editar este plano. A outra pessoa continua com ele e passa a ser quem criou a casa.</string>
+    <string name="juntos_remover">Remover</string>
+    <string name="juntos_remover_descricao">Remover %1$s da casa</string>
+    <string name="juntos_remover_titulo">Remover %1$s?</string>
+    <string name="juntos_remover_texto">Essa pessoa deixa de ver e editar o plano. O que ela já marcou continua aqui.</string>
+    <string name="juntos_removida_titulo">Você saiu da casa compartilhada</string>
+    <string name="juntos_removida_texto">Quem criou a casa tirou você dela. Se você tinha um plano seu, ele volta a aparecer.</string>
+    <string name="juntos_entendi">Entendi</string>
+    <string name="inicio_convite_abrir">Convidar</string>
+    <string name="inicio_juntos_titulo">Vocês planejam juntos</string>
+    <string name="inicio_juntos_texto">Tudo que um marcar aparece para o outro.</string>
+
+    <string name="aceitar_titulo">Convite para planejar a casa juntos</string>
+    <string name="aceitar_texto">Ao aceitar, você entra na casa de quem te convidou. Vocês dois passam a ver e editar o mesmo plano.</string>
+    <string name="aceitar_ja_tem_plano">Você já tem um plano. O app passa a mostrar a casa do convite, e o seu plano atual não é apagado: ele volta a aparecer se você sair da casa compartilhada.</string>
+    <string name="aceitar_codigo">Código do convite: %1$s</string>
+    <string name="aceitar_botao">Aceitar convite</string>
+    <string name="aceitar_agora_nao">Agora não</string>
+    <string name="aceitar_entrando">Entrando na casa…</string>
+    <string name="aceitar_erro_nao_encontrado">Este convite não existe mais. Ele pode ter sido cancelado ou já usado. Peça um convite novo.</string>
+    <string name="aceitar_erro_vencido">Este convite venceu. Cada convite vale 7 dias. Peça um convite novo.</string>
+    <string name="aceitar_erro_recusado">Não deu para entrar: a casa já tem duas pessoas ou o convite foi cancelado.</string>
+    <string name="aceitar_erro_internet">Sem conexão. Confira a internet e tente de novo.</string>
+    <string name="aceitar_erro">Algo deu errado. Tente de novo.</string>
+    <string name="aceitar_entre_primeiro">Você recebeu um convite. Entre ou crie sua conta e ele continua logo depois.</string>
+
+    <string name="perfil_juntos">Planejem a casa juntos</string>
+    <string name="perfil_juntos_valor_sozinho">Só você, por enquanto</string>
+    <string name="perfil_juntos_valor_dois">Você e %1$s</string>
+    <string name="perfil_recebi">Recebi um convite</string>
+    <string name="perfil_recebi_dica">Digite o código ou cole o link</string>
+    <string name="perfil_recebi_campo">Código do convite</string>
+    <string name="perfil_recebi_erro">O código tem 12 letras e números. Confira e tente de novo.</string>
+    <string name="perfil_recebi_continuar">Continuar</string>
+
+    <string name="painel_alterado_por">Última alteração: %1$s</string>
 </resources>

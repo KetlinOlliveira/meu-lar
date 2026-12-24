@@ -11,12 +11,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +42,7 @@ import com.ketlinolliveira.meular.ui.casa.dinheiroCurto
 import com.ketlinolliveira.meular.ui.componentes.BotaoPrincipal
 import com.ketlinolliveira.meular.ui.componentes.BotaoSecundario
 import com.ketlinolliveira.meular.ui.componentes.Cartao
+import com.ketlinolliveira.meular.ui.componentes.CampoTexto
 import com.ketlinolliveira.meular.ui.questionario.DialogoUf
 import com.ketlinolliveira.meular.ui.questionario.FORMATO_DATA
 import com.ketlinolliveira.meular.ui.questionario.rotulo
@@ -56,10 +59,12 @@ import com.ketlinolliveira.meular.ui.tema.Medidas
 fun PerfilTela(
     onEditar: (SecaoEdicao) -> Unit,
     onAbrirCatalogo: (() -> Unit)?,
+    onAbrirJuntos: () -> Unit,
     viewModel: PerfilViewModel = hiltViewModel(),
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     var escolhendoUf by rememberSaveable { mutableStateOf(false) }
+    var recebendoConvite by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -90,6 +95,29 @@ fun PerfilTela(
                     Text(atual.usuario.email, style = MaterialTheme.typography.bodyLarge, color = Cores.TextoSecundario)
                 }
 
+                Surface(shape = FormatoCartao, color = Cores.Cartao, contentColor = Cores.Texto, modifier = Modifier.fillMaxWidth()) {
+                    Column {
+                        val outro = atual.nomeOutro
+                        LinhaResposta(
+                            rotulo = stringResource(R.string.perfil_juntos),
+                            valor = when {
+                                outro == null -> stringResource(R.string.perfil_juntos_valor_sozinho)
+                                else -> stringResource(
+                                    R.string.perfil_juntos_valor_dois,
+                                    outro.ifEmpty { stringResource(R.string.juntos_sem_nome) },
+                                )
+                            },
+                            onClick = onAbrirJuntos,
+                        )
+                        Divisor()
+                        LinhaResposta(
+                            rotulo = stringResource(R.string.perfil_recebi),
+                            valor = stringResource(R.string.perfil_recebi_dica),
+                            onClick = { recebendoConvite = true },
+                        )
+                    }
+                }
+
                 Text(
                     stringResource(R.string.perfil_sua_casa),
                     style = MaterialTheme.typography.titleLarge,
@@ -113,6 +141,12 @@ fun PerfilTela(
                     color = Cores.TextoSecundario,
                 )
 
+                if (recebendoConvite) {
+                    DialogoRecebiConvite(
+                        onContinuar = { texto -> viewModel.receberConvite(texto).also { if (it) recebendoConvite = false } },
+                        onCancelar = { recebendoConvite = false },
+                    )
+                }
                 if (escolhendoUf) {
                     DialogoUf(
                         uf = Uf.entries.firstOrNull { it.name == atual.casa.uf },
@@ -221,3 +255,30 @@ private fun LinhaResposta(rotulo: String, valor: String, dica: String? = null, o
 
 @Composable
 private fun Divisor() = HorizontalDivider(color = Cores.Contorno.copy(alpha = 0.5f), modifier = Modifier.padding(horizontal = 20.dp))
+
+/** Digita o código ou cola o link. onContinuar devolve false quando o texto não tem um código. */
+@Composable
+private fun DialogoRecebiConvite(onContinuar: (String) -> Boolean, onCancelar: () -> Unit) {
+    var texto by rememberSaveable { mutableStateOf("") }
+    var invalido by rememberSaveable { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onCancelar,
+        title = { Text(stringResource(R.string.perfil_recebi)) },
+        text = {
+            CampoTexto(
+                rotulo = stringResource(R.string.perfil_recebi_campo),
+                valor = texto,
+                onMudar = { texto = it; invalido = false },
+                modifier = Modifier.fillMaxWidth(),
+                erro = if (invalido) stringResource(R.string.perfil_recebi_erro) else null,
+                dica = stringResource(R.string.perfil_recebi_dica),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { invalido = !onContinuar(texto) }, enabled = texto.isNotBlank()) {
+                Text(stringResource(R.string.perfil_recebi_continuar))
+            }
+        },
+        dismissButton = { TextButton(onClick = onCancelar) { Text(stringResource(R.string.cancelar)) } },
+    )
+}

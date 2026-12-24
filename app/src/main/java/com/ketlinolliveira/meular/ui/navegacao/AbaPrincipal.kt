@@ -26,6 +26,7 @@ object Rotas {
     const val CATALOGO = "catalogo"
     const val LISTA = "lista"
     const val LISTA_EDITAR = "lista/editar"
+    const val JUNTOS = "juntos"
     const val EDITAR = "editar/{${EditarCasaViewModel.ARG_SECAO}}"
 
     fun editar(secao: SecaoEdicao) = "editar/${secao.name}"

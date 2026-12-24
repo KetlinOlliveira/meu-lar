@@ -2,7 +2,9 @@ package com.ketlinolliveira.meular.ui
 
 import androidx.lifecycle.SavedStateHandle
 import com.ketlinolliveira.meular.dados.RepositorioCasaFalso
+import com.ketlinolliveira.meular.dados.ConvitePendenteFalso
 import com.ketlinolliveira.meular.dados.RepositorioContaFalso
+import com.ketlinolliveira.meular.dados.RepositorioMembrosFalso
 import com.ketlinolliveira.meular.dados.catalogo.RepositorioCatalogoFalso
 import com.ketlinolliveira.meular.dominio.ComQuem
 import com.ketlinolliveira.meular.dominio.Fase
@@ -257,7 +259,7 @@ class QuestionarioViewModelTest {
 
     @Test
     fun `raiz manda ao questionario quem nao tem casa e as abas quem tem`() {
-        val raiz = RaizViewModel(conta)
+        val raiz = RaizViewModel(conta, RepositorioMembrosFalso(), ConvitePendenteFalso())
         assertEquals(EstadoRaiz.SemCasa("ana"), raiz.estado.value)
 
         conta.usuarios.value = mapOf("ana" to Usuario("ana", "Ana", "ana@exemplo.com", casaAtivaId = null))

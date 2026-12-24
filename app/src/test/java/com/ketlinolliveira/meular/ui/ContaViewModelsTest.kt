@@ -1,7 +1,9 @@
 package com.ketlinolliveira.meular.ui
 
 import androidx.lifecycle.SavedStateHandle
+import com.ketlinolliveira.meular.dados.ConvitePendenteFalso
 import com.ketlinolliveira.meular.dados.RepositorioContaFalso
+import com.ketlinolliveira.meular.dados.RepositorioMembrosFalso
 import com.ketlinolliveira.meular.dominio.ErroCampo
 import com.ketlinolliveira.meular.dominio.ErroConta
 import com.ketlinolliveira.meular.dominio.Sessao
@@ -26,14 +28,14 @@ class ContaViewModelsTest {
     @Test
     fun `abrir o app ja logado confere o documento do usuario`() {
         val repo = RepositorioContaFalso(Sessao.Logado("ana", "ana@exemplo.com"))
-        RaizViewModel(repo)
+        RaizViewModel(repo, RepositorioMembrosFalso(), ConvitePendenteFalso())
         assertEquals(1, repo.chamadasGarantir)
     }
 
     @Test
     fun `abrir deslogado nao confere nada, e entrar confere`() {
         val repo = RepositorioContaFalso(Sessao.Deslogado)
-        val raiz = RaizViewModel(repo)
+        val raiz = RaizViewModel(repo, RepositorioMembrosFalso(), ConvitePendenteFalso())
         assertEquals(0, repo.chamadasGarantir)
 
         repo.estadoSessao.value = Sessao.Logado("ana", "ana@exemplo.com")
@@ -44,7 +46,7 @@ class ContaViewModelsTest {
     @Test
     fun `sair volta a sessao para deslogado`() {
         val repo = RepositorioContaFalso(Sessao.Logado("ana", "ana@exemplo.com"))
-        val raiz = RaizViewModel(repo)
+        val raiz = RaizViewModel(repo, RepositorioMembrosFalso(), ConvitePendenteFalso())
         repo.sair()
         assertEquals(EstadoRaiz.Deslogado, raiz.estado.value)
     }

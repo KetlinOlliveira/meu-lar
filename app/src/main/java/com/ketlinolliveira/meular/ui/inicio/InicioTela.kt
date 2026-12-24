@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -61,6 +63,7 @@ import java.util.Locale
 fun InicioTela(
     onAbrirCasa: () -> Unit,
     onInformarGuardar: () -> Unit,
+    onAbrirJuntos: () -> Unit,
     viewModel: InicioViewModel = hiltViewModel(),
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
@@ -78,6 +81,7 @@ fun InicioTela(
                 onAbrirItem = { viewModel.abrirItem(it); onAbrirCasa() },
                 onAbrirComodo = { viewModel.abrirComodo(it); onAbrirCasa() },
                 onInformarGuardar = onInformarGuardar,
+                onAbrirJuntos = onAbrirJuntos,
             )
         }
     }
@@ -89,6 +93,7 @@ private fun ConteudoInicio(
     onAbrirItem: (com.ketlinolliveira.meular.dominio.Item) -> Unit,
     onAbrirComodo: (String) -> Unit,
     onInformarGuardar: () -> Unit,
+    onAbrirJuntos: () -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -123,7 +128,7 @@ private fun ConteudoInicio(
             }
         }
 
-        item(key = "convite") { EntradaSuave(indice = 6) { CartaoConvite() } }
+        item(key = "convite") { EntradaSuave(indice = 6) { CartaoConvite(tela.aDois, onAbrirJuntos) } }
     }
 }
 
@@ -292,20 +297,27 @@ private fun CartaoComodo(comodo: ComodoInicio, onClick: () -> Unit) {
 }
 
 /** Convidar o parceiro chega numa etapa futura. */
+/** Convidar quem vai morar junto, ou, já a dois, o lembrete de que vocês planejam juntos. */
 @Composable
-private fun CartaoConvite() {
-    Cartao(modifier = Modifier.fillMaxWidth()) {
+private fun CartaoConvite(aDois: Boolean, onAbrir: () -> Unit) {
+    Cartao(modifier = Modifier.fillMaxWidth(), onClick = onAbrir) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(painterResource(R.drawable.ic_pessoas), contentDescription = null, tint = Cores.Apoio)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.inicio_convite_titulo), style = MaterialTheme.typography.titleMedium)
-                TextoSecundario(stringResource(R.string.inicio_convite_texto))
-            }
-            Surface(shape = FormatoPilula, color = Cores.Contorno, contentColor = Cores.Texto) {
                 Text(
-                    stringResource(R.string.em_breve),
-                    style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                    stringResource(if (aDois) R.string.inicio_juntos_titulo else R.string.inicio_convite_titulo),
+                    style = MaterialTheme.typography.titleMedium,
                 )
+                TextoSecundario(stringResource(if (aDois) R.string.inicio_juntos_texto else R.string.inicio_convite_texto))
+            }
+            if (!aDois) {
+                Surface(shape = FormatoPilula, color = Cores.Acao, contentColor = Cores.TextoSobreAcao) {
+                    Text(
+                        stringResource(R.string.inicio_convite_abrir),
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                    )
+                }
             }
         }
     }

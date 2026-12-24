@@ -26,6 +26,7 @@ import androidx.navigation.navArgument
 import com.ketlinolliveira.meular.ui.casa.CasaTela
 import com.ketlinolliveira.meular.ui.catalogo.CatalogoDebug
 import com.ketlinolliveira.meular.ui.componentes.ItemNavegacao
+import com.ketlinolliveira.meular.ui.convite.JuntosTela
 import com.ketlinolliveira.meular.ui.componentes.Movimento
 import com.ketlinolliveira.meular.ui.componentes.NavegacaoInferiorFlutuante
 import com.ketlinolliveira.meular.ui.inicio.InicioTela
@@ -85,10 +86,12 @@ fun NavegacaoPrincipal(navController: NavHostController = rememberNavController(
                         AbaPrincipal.INICIO -> InicioTela(
                             onAbrirCasa = { navController.irParaAba(AbaPrincipal.CASA) },
                             onInformarGuardar = { navController.navigate(Rotas.editar(SecaoEdicao.RITMO)) },
+                            onAbrirJuntos = { navController.navigate(Rotas.JUNTOS) },
                         )
                         AbaPrincipal.CASA -> CasaTela(onAbrirLista = { navController.navigate(Rotas.LISTA) })
                         AbaPrincipal.PERFIL -> PerfilTela(
                             onEditar = { navController.navigate(Rotas.editar(it)) },
+                            onAbrirJuntos = { navController.navigate(Rotas.JUNTOS) },
                             onAbrirCatalogo = if (CatalogoDebug.DISPONIVEL) {
                                 { navController.navigate(Rotas.CATALOGO) }
                             } else {
@@ -109,6 +112,9 @@ fun NavegacaoPrincipal(navController: NavHostController = rememberNavController(
                     onVoltar = { navController.popBackStack() },
                     onEditar = { navController.navigate(Rotas.LISTA_EDITAR) },
                 )
+            }
+            composable(Rotas.JUNTOS) {
+                JuntosTela(onVoltar = { navController.popBackStack() })
             }
             composable(Rotas.LISTA_EDITAR) {
                 EditarListaTela(onFechar = { navController.popBackStack() })

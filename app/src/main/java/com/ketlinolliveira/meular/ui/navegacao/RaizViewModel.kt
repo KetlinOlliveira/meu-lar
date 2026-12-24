@@ -2,15 +2,22 @@ package com.ketlinolliveira.meular.ui.navegacao
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ketlinolliveira.meular.dados.ConvitePendente
 import com.ketlinolliveira.meular.dados.RepositorioConta
+import com.ketlinolliveira.meular.dados.RepositorioMembros
 import com.ketlinolliveira.meular.dominio.Sessao
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
@@ -31,6 +38,8 @@ sealed interface EstadoRaiz {
 @HiltViewModel
 class RaizViewModel @Inject constructor(
     private val repositorio: RepositorioConta,
+    private val membros: RepositorioMembros,
+    convitePendente: ConvitePendente,
 ) : ViewModel() {
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -54,6 +63,30 @@ class RaizViewModel @Inject constructor(
         .distinctUntilChanged()
         // Quem não está logado vê a tela de entrar na hora, sem piscar.
         .stateIn(viewModelScope, SharingStarted.Eagerly, estadoInicial())
+
+    /** Código do convite esperando resposta (veio pelo link ou foi digitado no Perfil). */
+    val convite: StateFlow<String?> = convitePendente.codigo
+
+    private val _removida = MutableStateFlow(false)
+
+    /** A outra pessoa tirou esta da casa: a tela avisa uma vez. */
+    val removida: StateFlow<Boolean> = _removida.asStateFlow()
+
+    init {
+        // Quem foi removida continua com casaAtivaId apontando para a casa que não lê mais.
+        // Quando as regras passam a negar, troca para outra casa dela (ou o questionário) e avisa.
+        @OptIn(ExperimentalCoroutinesApi::class)
+        estado.flatMapLatest { atual ->
+            if (atual !is EstadoRaiz.ComCasa) emptyFlow()
+            else membros.observarAcesso(atual.casaId).filter { !it }.map { atual }
+        }.onEach { atual ->
+            if (membros.corrigirCasaAtiva(atual.uid, atual.casaId)) _removida.value = true
+        }.launchIn(viewModelScope)
+    }
+
+    fun avisoRemovidaVisto() {
+        _removida.value = false
+    }
 
     private fun estadoInicial(): EstadoRaiz =
         if (repositorio.sessaoAtual is Sessao.Logado) EstadoRaiz.Carregando else EstadoRaiz.Deslogado
