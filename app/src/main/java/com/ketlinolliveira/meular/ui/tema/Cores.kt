@@ -18,4 +18,8 @@ object Cores {
 
     /** Trilho da barra de progresso e bordas discretas. */
     val Contorno = Color(0xFF46536A)
+
+    // Uma cor para cada pessoa da casa, nos avatares e nos gráficos. Escolhidas para se distinguirem com daltonismo.
+    val PessoaVoce = Color(0xFF4FB396)
+    val PessoaOutra = Color(0xFFD97F33)
 }
