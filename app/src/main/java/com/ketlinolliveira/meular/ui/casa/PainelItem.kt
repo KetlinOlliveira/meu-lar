@@ -30,7 +30,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -47,7 +46,6 @@ import com.ketlinolliveira.meular.ui.componentes.CampoDinheiro
 import com.ketlinolliveira.meular.ui.componentes.EtiquetaPrioridade
 import com.ketlinolliveira.meular.ui.componentes.ImagemItem
 import com.ketlinolliveira.meular.ui.tema.Cores
-import com.ketlinolliveira.meular.ui.tema.FormatoCartao
 import com.ketlinolliveira.meular.ui.tema.Medidas
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -103,7 +101,7 @@ internal fun PainelItem(
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            ImagemItem(item.catalogoId, Modifier.fillMaxWidth().height(96.dp).clip(FormatoCartao), ladoDp = 400.dp)
+            ImagemItem(item.catalogoId, Modifier.fillMaxWidth().height(128.dp), ladoDp = 128.dp)
             Text(item.nome, style = MaterialTheme.typography.headlineSmall)
             EtiquetaPrioridade(item.prioridade)
             if (alteradoPor != null) {

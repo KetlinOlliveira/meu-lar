@@ -195,7 +195,7 @@ private fun CartaoItem(item: Item, alternavel: Boolean, onAlternar: () -> Unit) 
     ) {
         Column {
             Box {
-                ImagemItem(item.catalogoId, Modifier.fillMaxWidth().height(96.dp))
+                ImagemItem(item.catalogoId, Modifier.fillMaxWidth().height(104.dp).padding(top = 6.dp))
                 if (marcado) {
                     Surface(
                         shape = CircleShape,

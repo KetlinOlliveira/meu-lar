@@ -5,7 +5,6 @@ import android.content.res.Resources
 import android.graphics.BitmapFactory
 import android.util.LruCache
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -18,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -47,16 +47,31 @@ fun ImagemComodo(tipo: String, modifier: Modifier = Modifier, ladoDp: Dp = 140.d
     ImagemOuSubstituto("comodo_$tipo", ladoDp, modifier)
 }
 
+/** Quanto a imagem ocupa do quadro: um pouco menor, para sobrar uma folga em volta e nada encostar na borda. */
+private const val ESCALA_IMAGEM = 0.9f
+
+/**
+ * Sem fundo próprio: as imagens têm fundo transparente e aparecem sobre o cartão ou a tela.
+ * Fit mostra a imagem inteira no quadro, sem cortar, mesmo quando o quadro é mais largo que alto.
+ */
 @Composable
 private fun ImagemOuSubstituto(nome: String?, ladoDp: Dp, modifier: Modifier) {
     val id = idDrawable(nome)
-    Box(modifier.background(Cores.Fundo), contentAlignment = Alignment.Center) {
+    Box(modifier, contentAlignment = Alignment.Center) {
         if (id != 0) {
             val ladoPx = with(LocalDensity.current) { ladoDp.roundToPx() }
             val imagem = imagemReduzida(id, ladoPx)
             // Até decodificar (poucos milissegundos), fica só o fundo do quadro.
             if (imagem != null) {
-                Image(imagem, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                Image(
+                    imagem,
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize().graphicsLayer {
+                        scaleX = ESCALA_IMAGEM
+                        scaleY = ESCALA_IMAGEM
+                    },
+                )
             }
         } else {
             Icon(painterResource(R.drawable.ic_casa), contentDescription = null, tint = Cores.Contorno, modifier = Modifier.size(36.dp))

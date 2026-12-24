@@ -287,7 +287,7 @@ private fun CartaoComodo(comodo: ComodoInicio, onClick: () -> Unit) {
         contentColor = Cores.Texto,
     ) {
         Column {
-            ImagemComodo(comodo.comodo.tipo, Modifier.fillMaxWidth().height(80.dp))
+            ImagemComodo(comodo.comodo.tipo, Modifier.fillMaxWidth().height(100.dp).padding(top = 6.dp))
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(comodo.comodo.nome, style = MaterialTheme.typography.titleSmall, maxLines = 2)
                 Text(textoPorcentagem, style = MaterialTheme.typography.labelLarge, color = Cores.Apoio)

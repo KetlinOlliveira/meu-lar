@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -167,7 +166,7 @@ internal fun CarrosselComodos(
                 border = BorderStroke(if (selecionado) 2.dp else 1.dp, if (selecionado) Cores.Acao else Cores.Contorno),
             ) {
                 Column {
-                    ImagemComodo(comodo.tipo, Modifier.fillMaxWidth().height(64.dp))
+                    ImagemComodo(comodo.tipo, Modifier.fillMaxWidth().height(88.dp).padding(top = 6.dp))
                     Column(Modifier.padding(10.dp)) {
                         Text(comodo.nome, style = MaterialTheme.typography.titleSmall, maxLines = 2)
                         Text(
@@ -288,7 +287,7 @@ internal fun LinhaItem(item: Item, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            ImagemItem(item.catalogoId, Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)), ladoDp = 56.dp)
+            ImagemItem(item.catalogoId, Modifier.size(56.dp), ladoDp = 56.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(item.nome, style = MaterialTheme.typography.titleSmall)
                 EtiquetaPrioridade(item.prioridade)
