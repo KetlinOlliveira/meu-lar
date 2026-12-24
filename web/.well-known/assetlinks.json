@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ketlinolliveira.meular",
+      "sha256_cert_fingerprints": [
+        "47:59:C3:B2:EE:08:7D:6E:93:86:2C:B6:3F:71:0D:59:93:AC:BA:CB:18:50:CE:3D:5D:DF:66:BE:31:19:CE:3F",
+        "34:08:5F:FE:F6:71:7A:C3:25:80:68:E0:0E:4D:84:86:81:F1:2E:C9:28:9D:EF:3C:DE:9B:45:B8:CA:10:F5:B1"
+      ]
+    }
+  }
+]

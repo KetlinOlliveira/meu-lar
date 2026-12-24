@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15111F">
+  <!-- O convite é de quem recebeu o link: buscadores não devem guardar. -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Convite do Meu Lar</title>
+  <link rel="icon" href="/img/geral_chave.webp">
+  <link rel="stylesheet" href="/css/estilo.css">
+  <script type="module" src="/js/convite.js"></script>
+</head>
+<body>
+  <!-- Com o app instalado, o Android abre o link direto no app e esta página nem aparece. -->
+  <main class="pagina">
+    <section class="mensagem-simples">
+      <img src="/img/geral_chave.webp" alt="" width="96" height="96">
+      <h1>Você recebeu um convite</h1>
+      <p>Alguém quer planejar a casa junto com você no Meu Lar. Para aceitar, você precisa do app no celular Android.</p>
+    </section>
+
+    <section id="com-codigo" class="cartao" hidden>
+      <p>Código do convite</p>
+      <p id="codigo" class="destaque"></p>
+      <button id="copiar" class="botao secundario" type="button">Copiar código</button>
+      <p id="copiado" class="sucesso" role="status"></p>
+    </section>
+
+    <section id="sem-codigo" class="cartao" hidden>
+      <p class="erro">Este link não tem um código de convite válido. Confira o link com quem enviou.</p>
+    </section>
+
+    <h2 class="titulo-secao">Como aceitar</h2>
+    <ol>
+      <li>Instale o app Meu Lar. Ele não está na Play Store: peça o arquivo de instalação a quem te convidou.</li>
+      <li>Abra o app e entre ou crie sua conta.</li>
+      <li>Toque de novo no link do convite. Se ele abrir esta página outra vez, vá em Perfil, toque em <strong>Recebi um convite</strong> e digite o código.</li>
+    </ol>
+    <p class="nota">Cada convite vale 7 dias e serve para uma pessoa. Se venceu, peça um novo.</p>
+  </main>
+</body>
+</html>

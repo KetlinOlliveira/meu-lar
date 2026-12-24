@@ -19,12 +19,16 @@
   },
   "hosting": {
     "public": "publico",
-    "ignore": ["**/.*"],
+    "ignore": [],
     "cleanUrls": true,
     "rewrites": [
       {
         "source": "/l/**",
         "destination": "/lista.html"
+      },
+      {
+        "source": "/convite/**",
+        "destination": "/convite.html"
       }
     ],
     "headers": [
