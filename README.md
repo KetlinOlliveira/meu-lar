@@ -39,9 +39,9 @@ Este projeto surgiu de uma necessidade que eu identifiquei: ter um aplicativo gr
 - [x] Início, com a previsão e os 3 próximos passos, e edição das respostas no Perfil
 - [x] Lista de presentes para o chá de casa nova, com página pública e Pix
 - [x] Animações e acabamento
+- [x] Convite por link, QR Code ou código, para duas pessoas cuidarem da mesma casa
 
 **Próximas etapas**
-- [ ] Convite por link ou QR Code, para duas pessoas cuidarem da mesma casa
 - [ ] Tarefas da mudança
 
 ## Design
@@ -153,6 +153,9 @@ Você precisa do Android Studio e de uma conta no Firebase. O app roda em Androi
    npm run publicar-pagina -- --project ID-DO-SEU-PROJETO
    ```
    O link de cada lista fica em `https://ID-DO-SEU-PROJETO.web.app/l/...`.
+8. Para o link do convite abrir direto no app, troque `hostPagina` em `app/build.gradle.kts` pelo endereço do seu projeto e ponha em `web/.well-known/assetlinks.json` o SHA-256 da sua chave. Depois publique a página de novo.
+
+Para gerar o APK assinado e instalar no celular de outra pessoa, veja [docs/INSTALAR.md](docs/INSTALAR.md).
 
 **Testes**
 
