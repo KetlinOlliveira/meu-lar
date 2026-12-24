@@ -40,7 +40,9 @@ import com.ketlinolliveira.meular.ui.componentes.CampoTexto
 import com.ketlinolliveira.meular.ui.componentes.Cartao
 import com.ketlinolliveira.meular.ui.componentes.ContadorMaisMenos
 import com.ketlinolliveira.meular.ui.componentes.EtiquetaPrioridade
+import com.ketlinolliveira.meular.ui.componentes.Mascote
 import com.ketlinolliveira.meular.ui.componentes.OpcaoSelecionavel
+import com.ketlinolliveira.meular.ui.componentes.PoseGato
 import com.ketlinolliveira.meular.ui.componentes.SeletorSegmentado
 import com.ketlinolliveira.meular.ui.tema.Cores
 import com.ketlinolliveira.meular.ui.tema.Medidas
@@ -67,6 +69,17 @@ fun CatalogoComponentesTela(onVoltar: () -> Unit) {
                 Icon(painterResource(R.drawable.ic_voltar), contentDescription = stringResource(R.string.voltar))
             }
             Text(stringResource(R.string.catalogo_titulo), style = MaterialTheme.typography.headlineSmall)
+        }
+
+        Secao("Mascote (toque para pular)") {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                PoseGato.entries.forEach { pose ->
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Mascote(pose, ladoDp = 140.dp)
+                        Text(pose.name, style = MaterialTheme.typography.labelMedium, color = Cores.TextoSecundario)
+                    }
+                }
+            }
         }
 
         Secao("Botões") {

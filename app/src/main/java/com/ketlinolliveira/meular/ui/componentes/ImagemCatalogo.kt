@@ -85,7 +85,7 @@ private fun ImagemOuSubstituto(nome: String?, ladoDp: Dp, modifier: Modifier) {
  * e as já prontas ficam guardadas para voltarem na hora.
  */
 @Composable
-private fun imagemReduzida(id: Int, ladoPx: Int): ImageBitmap? {
+internal fun imagemReduzida(id: Int, ladoPx: Int): ImageBitmap? {
     val recursos = LocalResources.current
     val chave = "$id:$ladoPx"
     val imagem by produceState(initialValue = CacheImagens.cache.get(chave), chave) {
