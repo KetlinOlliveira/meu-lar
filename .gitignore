@@ -38,3 +38,6 @@ web/js/config.js
 
 # Cópia da página feita por firebase/copiar-pagina.mjs
 firebase/publico/
+
+# Imagens de referência das telas, só para consulta
+referencia-telas/
