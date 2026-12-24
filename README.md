@@ -133,7 +133,7 @@ web/            páginas do convite e da lista de presentes (HTML, CSS e JavaScr
 
 O app foi construído em etapas pequenas. Cada uma tem escopo fechado e um critério de "pronto", com testes para as regras importantes, antes de passar para a próxima. As telas mais visuais, como Início, Casa em 3D e Cofrinho, foram aprovadas em um protótipo antes de virar código.
 
-Uso o Claude como apoio na arquitetura, no código e nos ícones. O contexto e as regras que ele segue estão no [CLAUDE.md](CLAUDE.md).
+Uso o Claude como apoio no código e nos ícones. O contexto e as regras que ele segue estão no [CLAUDE.md](CLAUDE.md).
 
 ## Como rodar
 
