@@ -41,3 +41,7 @@ firebase/publico/
 
 # Imagens de referência das telas, só para consulta
 referencia-telas/
+
+# Pacote do trabalho da noite, fica fora do repositório
+noite-meu-lar/
+noite-meu-lar.zip

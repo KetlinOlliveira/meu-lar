@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Caixa fechada da tela de abertura do sistema (Android 12+). É igual ao primeiro quadro de Abertura.kt: se mudar um, mude o outro. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <path android:fillColor="#C98252" android:pathData="M73,92 H215 A3,3 0 0 1 218,95 V184 A12,12 0 0 1 206,196 H82 A12,12 0 0 1 70,184 V95 A3,3 0 0 1 73,92 Z" />
+    <path android:fillColor="#B06F43" android:pathData="M73,92 H215 A3,3 0 0 1 218,95 V101 H70 V95 A3,3 0 0 1 73,92 Z" />
+    <path android:fillColor="#F0D5B3" android:pathData="M131,92 H157 V122 A4,4 0 0 1 153,126 H135 A4,4 0 0 1 131,122 Z" />
+    <path android:fillColor="#B06F43" android:pathData="M89,174 H117 A2.5,2.5 0 0 1 117,179 H89 A2.5,2.5 0 0 1 89,174 Z M89,164 H105 A2.5,2.5 0 0 1 105,169 H89 A2.5,2.5 0 0 1 89,164 Z" />
+    <path android:fillColor="#DB9764" android:pathData="M71,87 H217 A4,4 0 0 1 221,91 V93 A4,4 0 0 1 217,97 H71 A4,4 0 0 1 67,93 V91 A4,4 0 0 1 71,87 Z" />
+    <path android:fillColor="#F0D5B3" android:pathData="M131,87 H157 V97 H131 Z" />
+</vector>
