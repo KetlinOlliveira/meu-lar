@@ -284,7 +284,9 @@ service cloud.firestore {
 
       // Convite não muda: para outra validade, cancele e crie outro.
       // Apagar: quem é da casa cancela, e quem acabou de entrar apaga no mesmo lote (getAfter).
-      allow delete: if membroDepois(resource.data.casaId);
+      // Apagar um convite que não existe mais (já usado) não muda nada: o app faz isso ao criar
+      // um convite novo, sem ler antes se o anterior ainda existe.
+      allow delete: if logadoComSenha() && (resource == null || membroDepois(resource.data.casaId));
     }
 
     // ---------- Lista de presentes ----------

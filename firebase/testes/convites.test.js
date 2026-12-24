@@ -106,6 +106,14 @@ describe('criar e cancelar o convite', () => {
     await assertFails(loteCriarConvite(ana(), { expiraEm: daqui(-60_000) }).commit());
   });
 
+  test('convite novo apaga o anterior no mesmo lote, mesmo que ele já tenha sido usado', async () => {
+    const db = ana();
+    await preparar('casas/casaAna', casaDa('ana', { ultimoConvite: OUTRO_CODIGO }));
+    const lote = loteCriarConvite(db);
+    lote.delete(doc(db, `convites/${OUTRO_CODIGO}`));
+    await assertSucceeds(lote.commit());
+  });
+
   test('casa já com 2 pessoas não cria convite', async () => {
     await preparar('casas/casaAna', casaDa('ana', { membros: ['ana', 'bia'] }));
     await assertFails(loteCriarConvite(ana()).commit());
