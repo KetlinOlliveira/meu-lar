@@ -8,11 +8,15 @@ import com.ketlinolliveira.meular.dados.RepositorioCasa
 import com.ketlinolliveira.meular.dados.observarCasaAtiva
 import com.ketlinolliveira.meular.dados.RepositorioConta
 import com.ketlinolliveira.meular.dados.catalogo.RepositorioCatalogo
+import com.ketlinolliveira.meular.dados.catalogo.RepositorioCenas
 import com.ketlinolliveira.meular.dominio.AcoesComodo
 import com.ketlinolliveira.meular.dominio.AcoesItem
 import com.ketlinolliveira.meular.dominio.Calculos
 import com.ketlinolliveira.meular.dominio.Casa
 import com.ketlinolliveira.meular.dominio.Catalogo
+import com.ketlinolliveira.meular.dominio.Cena
+import com.ketlinolliveira.meular.dominio.CenaMontada
+import com.ketlinolliveira.meular.dominio.Cenas
 import com.ketlinolliveira.meular.dominio.Comodo
 import com.ketlinolliveira.meular.dominio.Item
 import com.ketlinolliveira.meular.dominio.ItemCatalogo
@@ -71,6 +75,8 @@ data class TelaCasa(
     val catalogoDoItemAberto: ItemCatalogo?,
     /** Hoje todos os fatores estão sem fonte: a tela diz "estimativa nacional". */
     val estimativaNacional: Boolean,
+    /** Cena 3D do cômodo aberto. null quando o cômodo não tem cena (criado pela pessoa). */
+    val cenaAberta: CenaMontada? = null,
 ) {
     val resumoAberto: ResumoComodo? get() = comodoAberto?.let { resumos[it.id] }
     fun itensDoComodo(comodoId: String): Int = itens.count { it.comodoId == comodoId }
@@ -85,12 +91,14 @@ class CasaViewModel @Inject constructor(
     private val conta: RepositorioConta,
     private val casas: RepositorioCasa,
     private val catalogos: RepositorioCatalogo,
+    private val repositorioCenas: RepositorioCenas,
     private val relogio: Clock,
     private val abertura: AberturaCasa,
 ) : ViewModel() {
 
     private val tentativa = MutableStateFlow(0)
     private val catalogo = MutableStateFlow<Catalogo?>(null)
+    private val cenas = MutableStateFlow<Map<String, Cena>>(emptyMap())
 
     // Escolhas da tela: ficam no SavedStateHandle e voltam se o Android fechar o app.
     private val comodoEscolhido = estadoSalvo.getStateFlow<String?>(CHAVE_COMODO, null)
@@ -104,12 +112,13 @@ class CasaViewModel @Inject constructor(
     private val carga: Flow<CargaCasa> = tentativa.flatMapLatest { observarCasaAtiva(conta, casas) }
 
     val estado: StateFlow<EstadoCasa> = combine(
-        carga, catalogo, comodoEscolhido, filtroEscolhido, itemEscolhido,
-    ) { c, cat, comodoId, filtro, itemId ->
+        carga, combine(catalogo, cenas, ::Pair), comodoEscolhido, filtroEscolhido, itemEscolhido,
+    ) { c, (cat, cenasPorTipo), comodoId, filtro, itemId ->
         when (c) {
             CargaCasa.Carregando -> EstadoCasa.Carregando
             CargaCasa.Erro -> EstadoCasa.Erro
-            is CargaCasa.Pronta -> EstadoCasa.Pronta(montarTela(c, cat, comodoId, filtro?.let(Prioridade::valueOf), itemId))
+            is CargaCasa.Pronta ->
+                EstadoCasa.Pronta(montarTela(c, cat, cenasPorTipo, comodoId, filtro?.let(Prioridade::valueOf), itemId))
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EstadoCasa.Carregando)
 
@@ -133,6 +142,8 @@ class CasaViewModel @Inject constructor(
 
     init {
         viewModelScope.launch { catalogo.value = catalogos.catalogo() }
+        // Sem as cenas o app funciona igual, só sem o botão "Ver em 3D".
+        viewModelScope.launch { cenas.value = runCatching { repositorioCenas.cenas() }.getOrDefault(emptyMap()) }
         // O Início pediu para abrir um cômodo (e talvez um item): atende e apaga o pedido.
         viewModelScope.launch {
             abertura.pedido.filterNotNull().collect { pedido ->
@@ -262,7 +273,14 @@ class CasaViewModel @Inject constructor(
 
     // --- por dentro ---
 
-    private fun montarTela(c: CargaCasa.Pronta, cat: Catalogo?, comodoId: String?, filtro: Prioridade?, itemId: String?): TelaCasa {
+    private fun montarTela(
+        c: CargaCasa.Pronta,
+        cat: Catalogo?,
+        cenasPorTipo: Map<String, Cena>,
+        comodoId: String?,
+        filtro: Prioridade?,
+        itemId: String?,
+    ): TelaCasa {
         val (casa, comodos, itens) = c.dados
         val comodo = comodos.firstOrNull { it.id == comodoId } ?: comodos.firstOrNull()
         val aberto = itens.firstOrNull { it.id == itemId }
@@ -281,6 +299,8 @@ class CasaViewModel @Inject constructor(
             itemAberto = aberto,
             catalogoDoItemAberto = aberto?.catalogoId?.let { id -> cat?.itens?.firstOrNull { it.id == id } },
             estimativaNacional = cat?.ehEstimativaNacional(casa.uf) ?: true,
+            // Dois quartos usam a mesma cena, cada um com os seus itens.
+            cenaAberta = comodo?.let { co -> cenasPorTipo[co.tipo]?.let { Cenas.montar(it, co, itens) } },
         ).also {
             casaId = c.casaId
             ultimaTela = it

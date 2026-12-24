@@ -1,5 +1,6 @@
 package com.ketlinolliveira.meular.ui.casa
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import com.ketlinolliveira.meular.ui.componentes.PoseGato
 import com.ketlinolliveira.meular.ui.componentes.Mascote
@@ -83,8 +84,14 @@ private fun ConteudoCasa(tela: TelaCasa, viewModel: CasaViewModel, onAbrirLista:
     var dialogo by rememberSaveable { mutableStateOf<Dialogo?>(null) }
     var resolvidosAbertos by rememberSaveable { mutableStateOf(false) }
     var naoPrecisoAbertos by rememberSaveable { mutableStateOf(false) }
+    // Guarda de qual cômodo a cena está aberta: trocar de cômodo volta para a lista.
+    var cenaDoComodo by rememberSaveable { mutableStateOf<String?>(null) }
     val comodo = tela.comodoAberto
     val resumo = tela.resumoAberto
+    val cena = tela.cenaAberta
+    val vendoCena = comodo != null && cena != null && cenaDoComodo == comodo.id
+    // O voltar do Android sai da cena para a lista. Com o painel aberto, ele fecha o painel primeiro.
+    BackHandler(enabled = vendoCena && tela.itemAberto == null) { cenaDoComodo = null }
 
     // Compara o progresso de cada cômodo com a leitura anterior para saber quem acabou de chegar a 100%.
     var progressoAnterior by remember { mutableStateOf<Map<String, Progresso>?>(null) }
@@ -104,6 +111,14 @@ private fun ConteudoCasa(tela: TelaCasa, viewModel: CasaViewModel, onAbrirLista:
             acao = stringResource(R.string.casa_novo_comodo),
             onAcao = { dialogo = Dialogo.NOVO_COMODO },
             pose = PoseGato.CAIXA,
+        )
+    } else if (vendoCena && cena != null) {
+        VisaoCena(
+            nomeComodo = comodo.nome,
+            cena = cena,
+            painelAberto = tela.itemAberto != null,
+            onVoltar = { cenaDoComodo = null },
+            onTocarItem = viewModel::abrirItem,
         )
     } else {
         LazyColumn(
@@ -129,6 +144,7 @@ private fun ConteudoCasa(tela: TelaCasa, viewModel: CasaViewModel, onAbrirLista:
                         onAdicionarItem = { dialogo = Dialogo.NOVO_ITEM },
                         onRenomear = { dialogo = Dialogo.RENOMEAR_COMODO },
                         onRemover = { dialogo = Dialogo.REMOVER_COMODO },
+                        onVerCena = if (cena != null) ({ cenaDoComodo = comodo.id }) else null,
                     )
                 }
             }

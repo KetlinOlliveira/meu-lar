@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.ketlinolliveira.meular.dados.RepositorioCasaFalso
 import com.ketlinolliveira.meular.dados.RepositorioContaFalso
 import com.ketlinolliveira.meular.dados.catalogo.RepositorioCatalogoFalso
+import com.ketlinolliveira.meular.dados.catalogo.RepositorioCenasFalso
 import com.ketlinolliveira.meular.dominio.Casa
 import com.ketlinolliveira.meular.dominio.CasaCompleta
 import com.ketlinolliveira.meular.dominio.ComQuem
@@ -75,7 +76,7 @@ class CasaViewModelTest {
     }
 
     private fun TestScope.viewModel(estadoSalvo: SavedStateHandle = SavedStateHandle()): CasaViewModel {
-        val vm = CasaViewModel(estadoSalvo, conta, casas, RepositorioCatalogoFalso(), Clock.fixed(agora, ZoneOffset.UTC), abertura)
+        val vm = CasaViewModel(estadoSalvo, conta, casas, RepositorioCatalogoFalso(), RepositorioCenasFalso(), Clock.fixed(agora, ZoneOffset.UTC), abertura)
         // A tela só monta enquanto alguém observa, como a aba aberta faria.
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.estado.collect {} }
         return vm

@@ -71,6 +71,21 @@
     <string name="casa_comodo_progresso">%1$d de %2$d</string>
     <string name="casa_comodo_falta">faltam %1$s</string>
     <string name="casa_comodo_nada_falta">nada faltando</string>
+    <!-- Cena 3D do cômodo -->
+    <string name="cena_ver">Ver em 3D</string>
+    <plurals name="cena_contagem">
+        <item quantity="one">%1$d de %2$d item</item>
+        <item quantity="many">%1$d de %2$d itens</item>
+        <item quantity="other">%1$d de %2$d itens</item>
+    </plurals>
+    <string name="cena_dica">Toque em um item. O que está em cinza ainda falta.</string>
+    <string name="cena_ver_lista">Ver lista completa</string>
+    <string name="cena_itens_novos">Faltam itens novos do catálogo. Refaça o plano no Perfil para incluir.</string>
+    <string name="cena_item_descricao">%1$s, %2$s</string>
+    <string name="cena_estado_falta">falta</string>
+    <string name="cena_estado_comprei">comprado</string>
+    <string name="cena_estado_ja_tenho">já tenho</string>
+    <string name="cena_estado_nao_preciso">não preciso</string>
     <string name="casa_novo_comodo">Novo cômodo</string>
     <string name="casa_adicionar_item">Adicionar item</string>
     <string name="casa_opcoes_comodo">Opções do cômodo</string>

@@ -106,6 +106,28 @@ private fun decodificar(recursos: Resources, id: Int, ladoPx: Int): ImageBitmap?
     return BitmapFactory.decodeResource(recursos, id, opcoes)?.asImageBitmap()
 }
 
+/**
+ * Decodifica as imagens da cena 3D pelo nome, fora da thread da tela, todas com a mesma redução:
+ * assim o fundo e os recortes continuam encaixando. Devolve null se alguma não existir.
+ * Fica aqui para a busca pelo nome (getIdentifier) morar num lugar só.
+ */
+@SuppressLint("DiscouragedApi")
+internal suspend fun decodificarPorNome(recursos: Resources, pacote: String, nomes: List<String>, reducao: Int): Map<String, ImageBitmap>? =
+    withContext(Dispatchers.IO) {
+        val opcoes = BitmapFactory.Options().apply { inSampleSize = reducao }
+        val imagens = mutableMapOf<String, ImageBitmap>()
+        for (nome in nomes) {
+            val chave = "$nome:/$reducao"
+            val imagem = CacheImagens.cache.get(chave) ?: run {
+                val id = recursos.getIdentifier(nome, "drawable", pacote)
+                if (id == 0) return@withContext null
+                BitmapFactory.decodeResource(recursos, id, opcoes)?.asImageBitmap()?.also { CacheImagens.cache.put(chave, it) }
+            } ?: return@withContext null
+            imagens[nome] = imagem
+        }
+        imagens
+    }
+
 private object CacheImagens {
     // Até 1/8 da memória que o app pode usar, contada em KB.
     private val limiteKb = (Runtime.getRuntime().maxMemory() / 1024 / 8).toInt()

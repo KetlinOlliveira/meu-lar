@@ -50,6 +50,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.ketlinolliveira.meular.R
+import com.ketlinolliveira.meular.ui.componentes.BotaoSecundario
 import com.ketlinolliveira.meular.dominio.Comodo
 import com.ketlinolliveira.meular.dominio.Dinheiro
 import com.ketlinolliveira.meular.dominio.Item
@@ -208,6 +209,8 @@ internal fun CabecalhoComodo(
     onAdicionarItem: () -> Unit,
     onRenomear: () -> Unit,
     onRemover: () -> Unit,
+    /** null quando o cômodo não tem cena 3D (foi criado pela pessoa). */
+    onVerCena: (() -> Unit)? = null,
 ) {
     var menuAberto by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -249,6 +252,9 @@ internal fun CabecalhoComodo(
             modifier = Modifier.semantics { contentDescription = "$progresso · $falta" },
         )
         LinhaSemPreco(resumo.falta, comEstimativa = false)
+        if (onVerCena != null) {
+            BotaoSecundario(stringResource(R.string.cena_ver), onClick = onVerCena, modifier = Modifier.padding(top = 8.dp))
+        }
     }
 }
 
