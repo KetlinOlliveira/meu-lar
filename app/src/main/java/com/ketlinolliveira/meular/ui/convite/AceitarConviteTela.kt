@@ -1,5 +1,6 @@
 package com.ketlinolliveira.meular.ui.convite
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -43,6 +44,8 @@ fun AceitarConviteTela(
     viewModel: AceitarConviteViewModel = hiltViewModel(),
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
+    // Voltar é o mesmo que "Agora não".
+    BackHandler(enabled = !estado.enviando, onBack = viewModel::recusar)
     Column(
         modifier = Modifier
             .fillMaxSize()

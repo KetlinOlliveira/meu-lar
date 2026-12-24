@@ -58,9 +58,16 @@ fun Raiz(viewModel: RaizViewModel = hiltViewModel()) {
                 // A chave com o uid separa as respostas de cada conta no mesmo aparelho.
                 viewModel = hiltViewModel<QuestionarioViewModel>(key = "questionario_${atual.uid}"),
             )
-            is EstadoRaiz.ComCasa -> if (codigo != null) AceitarConviteTela(codigo, temPlano = true)
-            // Trocar de casa (entrar, sair ou ser removida) recomeça as abas do zero.
-            else key(atual.casaId) { NavegacaoPrincipal() }
+            is EstadoRaiz.ComCasa -> Box(Modifier.fillMaxSize()) {
+                // Trocar de casa (entrar, sair ou ser removida) recomeça as abas do zero.
+                key(atual.casaId) { NavegacaoPrincipal() }
+                // Por cima das abas: com "Agora não", a pessoa volta para onde estava.
+                if (codigo != null) {
+                    Surface(Modifier.fillMaxSize(), color = Cores.Fundo, contentColor = Cores.Texto) {
+                        AceitarConviteTela(codigo, temPlano = true)
+                    }
+                }
+            }
         }
 
         if (removida) {
